@@ -1,0 +1,6 @@
+@TFG.Api_HostAddress = http://localhost:5249
+
+GET {{TFG.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
