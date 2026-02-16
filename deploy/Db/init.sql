@@ -24,7 +24,7 @@ CREATE TABLE `user_info` (
             'zero',
             'one_to_two',
             'three_to_five',
-            'five_or_more'
+            'more_than_five'
         )),
         
     CONSTRAINT `chk_user_info_listening_method`
