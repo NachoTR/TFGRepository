@@ -8,13 +8,32 @@ CREATE TABLE `user` (
 CREATE TABLE `user_info` (
   `user_id` CHAR(36) NOT NULL,
 
-  `preferred_language` ENUM('en','es') NOT NULL DEFAULT 'es',
-
-  `annual_concert_attendance` ENUM('0','1-2','3-5','5+') NOT NULL,
+  `preferred_language` VARCHAR(2)  NOT NULL DEFAULT 'es',
   
-  `listening_method` ENUM('headphones','external_speakers','other') DEFAULT NULL,
+  `annual_concert_attendance` VARCHAR(20) NOT NULL,
+
+  `listening_method` VARCHAR(20) DEFAULT NULL,
 
   PRIMARY KEY (`user_id`),
+
+  CONSTRAINT `chk_user_info_preferred_language`
+        CHECK (`preferred_language` IN ('en', 'es')),
+        
+  CONSTRAINT `chk_user_info_annual_concert_attendance`
+        CHECK (`annual_concert_attendance` IN (
+            'zero',
+            'one_to_two',
+            'three_to_five',
+            'five_or_more'
+        )),
+        
+    CONSTRAINT `chk_user_info_listening_method`
+        CHECK (`listening_method` IS NULL 
+               OR `listening_method` IN (
+                   'headphones',
+                   'external_speakers',
+                   'other'
+               )),
 
   CONSTRAINT `fk_user_id`
     FOREIGN KEY (`user_id`)
