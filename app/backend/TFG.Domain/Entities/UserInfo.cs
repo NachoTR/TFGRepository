@@ -23,6 +23,7 @@ namespace TFG.Domain.Entities
         // Methods to set properties
         public void SetAttendance(AnnualConcertAttendance attendance) => AnnualConcertAttendance = attendance;
         public void AddGenre(MusicalGenre genre) => MusicalGenres.Add(genre);
+        public void SetLanguage(PreferredLanguage language) => PreferredLanguage = language;
     }
 
    
