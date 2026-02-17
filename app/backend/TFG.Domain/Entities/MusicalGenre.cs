@@ -10,5 +10,11 @@ namespace TFG.Domain.Entities
     {
         public int Id { get; private set; }
         public string MusicalGenreName { get; private set; }
+
+        public MusicalGenre(int id, string name)
+        {
+            Id = id;
+            MusicalGenreName = name;
+        }
     }
 }
