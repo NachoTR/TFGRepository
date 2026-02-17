@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TFG.Infrastructure.Persistence.Migrations.Enums
 {
-    internal enum AnnualConcertAttendance
+    public enum AnnualConcertAttendance
     {
         Zero,
         OneToTwo,

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TFG.Infrastructure.Persistence.Migrations.Enums
 {
-    internal enum PreferredLanguage
+    public enum PreferredLanguage
     {
         En,
         Es
