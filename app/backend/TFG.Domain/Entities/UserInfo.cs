@@ -14,10 +14,11 @@ namespace TFG.Domain.Entities
         public AnnualConcertAttendance AnnualConcertAttendance { get; private set; } // Enum
         public List<MusicalGenre> MusicalGenres { get; private set; } = new List<MusicalGenre>();
 
-        public UserInfo(Guid userId)
+        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance)
         {
             UserId = userId;
-            PreferredLanguage = PreferredLanguage.Es; // Default
+            PreferredLanguage = language;
+            AnnualConcertAttendance = attendance;
         }
 
         // Methods to set properties
