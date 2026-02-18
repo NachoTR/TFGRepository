@@ -3,20 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Persistence = TFG.Infrastructure.Persistence.Migrations;
+using Persistence = TFG.Infrastructure.Persistence.Entities;
 using Domain = TFG.Domain.Entities;
-using TFG.Infrastructure.Persistence.Migrations;
+using TFG.Infrastructure.Persistence.Entities;
 
 namespace TFG.Infrastructure.Mappers
 {
     internal static class UserMapper
     {
-        public static Persistence.Migrations.User ToPersistence(Domain.Entities.User domain)
+        public static Persistence.Entities.User ToPersistence(Domain.Entities.User domain)
         {
-            var userEntity = new Persistence.Migrations.User
+            var userEntity = new Persistence.Entities.User
             {
                 Id = domain.Id,
-                UserInfo = new Persistence.Migrations.UserInfo
+                UserInfo = new Persistence.Entities.UserInfo
                 {
                     UserId = domain.Id,
                     PreferredLanguage = domain.UserInfo.PreferredLanguage,
