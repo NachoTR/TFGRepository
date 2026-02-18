@@ -11,6 +11,6 @@ namespace TFG.Infrastructure.Persistence.Entities.Enums
         Zero,
         OneToTwo,
         ThreeToFive,
-        FiveOrMore
+        MoreThanFive
     }
 }
