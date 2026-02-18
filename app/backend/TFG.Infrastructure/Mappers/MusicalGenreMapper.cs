@@ -9,7 +9,7 @@ namespace TFG.Infrastructure.Mappers
 {
     internal static class MusicalGenreMapper
     {
-        public static Domain.Entities.MusicalGenre ToDomain(Persistence.Migrations.MusicalGenre entity)
+        public static Domain.Entities.MusicalGenre ToDomain(Persistence.Entities.MusicalGenre entity)
         {
             return new Domain.Entities.MusicalGenre(
                 entity.Id,
@@ -18,7 +18,7 @@ namespace TFG.Infrastructure.Mappers
         }
 
         public static IEnumerable<Domain.Entities.MusicalGenre> ToDomainList(
-          IEnumerable<Persistence.Migrations.MusicalGenre> entities)
+          IEnumerable<Persistence.Entities.MusicalGenre> entities)
         {
             return entities.Select(ToDomain);
         }

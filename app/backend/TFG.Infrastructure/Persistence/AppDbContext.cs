@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.Infrastructure.Persistence.Converters;
-using TFG.Infrastructure.Persistence.Migrations;
+using TFG.Infrastructure.Persistence.Entities;
 
 namespace TFG.Infrastructure.Persistence
 {

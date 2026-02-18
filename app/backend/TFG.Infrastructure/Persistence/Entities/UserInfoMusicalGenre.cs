@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TFG.Infrastructure.Persistence.Migrations
+namespace TFG.Infrastructure.Persistence.Entities
 {
     internal class UserInfoMusicalGenre
     {

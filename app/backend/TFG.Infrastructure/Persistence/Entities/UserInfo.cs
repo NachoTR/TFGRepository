@@ -5,9 +5,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Infrastructure.Persistence.Migrations.Enums;
+using TFG.Infrastructure.Persistence.Entities.Enums;
 
-namespace TFG.Infrastructure.Persistence.Migrations
+namespace TFG.Infrastructure.Persistence.Entities
 {
     internal class UserInfo
     {
