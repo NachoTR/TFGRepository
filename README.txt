@@ -1,2 +1,2 @@
-ES: Para ejecutar la aplicación en su maquina, ha de ejecutar el comando "npm install" dentro de las carpeta TFG/app/frontend/web y "npm install -D vitest @testing-library/react jsdom" dentro de la carpeta TFG/app/frontend/tests.
-EN: To execute the application in your machine, you must first run the command "npm install" inside the folder TFG/app/frontend/web and "npm install -D vitest @testing-library/react jsdom" inside the folder TFG/app/frontend/tests.
+ES: Para ejecutar la aplicación en su maquina, ha de ejecutar los comandos "npm install" y "npm install -D vitest @testing-library/react jsdom" dentro de la carpeta TFG/app/frontend/web.
+EN: To execute the application in your machine, you must first run the commands "npm install" and "npm install -D vitest @testing-library/react jsdom" inside the folder TFG/app/frontend/web.

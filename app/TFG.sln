@@ -8,12 +8,18 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{22E96190-4F56-4088-8211-7388B60AE0C4}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.Application", "backend\TFG.Application\TFG.Application.csproj", "{ECE6ED71-68FD-4BDD-876A-68232C9D13E5}"
+	ProjectSection(ProjectDependencies) = postProject
+		{3616DDAB-97FD-4A46-8BD5-64AD2582A478} = {3616DDAB-97FD-4A46-8BD5-64AD2582A478}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.BackendTests", "backend\TFG.BackendTests\TFG.BackendTests.csproj", "{1D067415-7DD0-44FE-8BF8-30AB9C6607F7}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.Domain", "backend\TFG.Domain\TFG.Domain.csproj", "{3616DDAB-97FD-4A46-8BD5-64AD2582A478}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.Infrastructure", "backend\TFG.Infrastructure\TFG.Infrastructure.csproj", "{B4DFABCE-B633-4C95-B6D6-67B59057AF9F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{3616DDAB-97FD-4A46-8BD5-64AD2582A478} = {3616DDAB-97FD-4A46-8BD5-64AD2582A478}
+	EndProjectSection
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "web", "frontend\web\web.esproj", "{09C18AEA-3368-4DF3-8137-539959F04436}"
 EndProject
