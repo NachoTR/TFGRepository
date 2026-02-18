@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TFG.Application\TFG.Application.csproj" />
+    <ProjectReference Include="..\TFG.Infrastructure\TFG.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
