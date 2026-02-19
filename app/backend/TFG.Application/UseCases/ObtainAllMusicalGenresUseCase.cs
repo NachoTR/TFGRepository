@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TFG.Application.DTOs.Responses;
+using TFG.Application.Interfaces;
+using TFG.Application.Mappers;
+using TFG.Domain.Interfaces;
+
+namespace TFG.Application.UseCases
+{
+    public class ObtainAllMusicalGenresUseCase : IObtainAllMusicalGenresUseCase
+    {
+
+        private readonly IMusicalGenreRepository _musicalGenreRepository;
+
+        public ObtainAllMusicalGenresUseCase(
+           IMusicalGenreRepository musicalGenreRepository)
+        {
+          
+            _musicalGenreRepository = musicalGenreRepository;
+        }
+
+        public async Task<ObtainAllMusicalGenresResponse> ExecuteAsync()
+        {
+
+            var musicalGenres = _musicalGenreRepository.GetAllAsync();
+
+            return MusicalGenreDTOMapper.ToObtainAllResponse(await musicalGenres);
+
+        }
+    }
+}

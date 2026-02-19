@@ -33,8 +33,8 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 .Where(g => names.Contains(g.MusicalGenreName))
                 .ToListAsync();
 
-            return entities.Select(e =>
-                new MusicalGenre(e.Id, e.MusicalGenreName));
+            return MusicalGenreMapper.ToDomainList(entities);
+               
         }
 
 
