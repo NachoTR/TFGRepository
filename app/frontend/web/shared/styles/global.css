@@ -1,0 +1,17 @@
+/* Tailwind directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global layout styles */
+body {
+    @apply bg-slate-50 text-slate-900;
+}
+
+.container {
+    @apply max-w-3xl mx-auto p-4;
+}
+
+.card {
+    @apply bg-white shadow rounded-lg p-6 mb-4;
+}
