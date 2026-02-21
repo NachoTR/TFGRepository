@@ -1,6 +1,6 @@
-import * as React from "react"; 
 import { useState, useEffect, type ReactNode } from "react";
 import { UserContext } from "./UserContext";
+import type { Language } from "../../utils/i18n";
 
 interface UserProviderProps {
     children: ReactNode;
@@ -11,9 +11,10 @@ export function UserProvider({ children }: UserProviderProps) {
         localStorage.getItem("userId")
     );
 
-    const [preferredLanguage, setPreferredLanguage] = useState<string>(() =>
-        localStorage.getItem("preferredLanguage") ?? "es"
-    );
+    const [preferredLanguage, setPreferredLanguage] = useState<Language>(() => { 
+        const stored = localStorage.getItem("preferredLanguage");
+        return stored === "en" ? "en" : "es";
+    });
 
     useEffect(() => {
         if (userId) {
