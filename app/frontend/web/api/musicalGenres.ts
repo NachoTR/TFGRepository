@@ -1,4 +1,4 @@
-import { API_BASE } from "./apiBase.ts";
+import { API_BASE } from "./apiBase";
 
 export async function fetchGenres() {
     const response = await fetch(`${API_BASE}/musical-genres`);
