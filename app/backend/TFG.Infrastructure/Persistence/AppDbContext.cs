@@ -31,10 +31,15 @@ namespace TFG.Infrastructure.Persistence
             // ────────────────────────────────────────────
             modelBuilder.Entity<User>(entity =>
             {
-                entity.ToTable("users");
+                entity.ToTable("user");
                 entity.HasKey(e => e.Id);
 
                 
+                entity.Property(e => e.Id)
+                      .HasColumnType("char(36)")
+                      .IsRequired();
+
+
             });
 
             // ────────────────────────────────────────────
@@ -42,13 +47,17 @@ namespace TFG.Infrastructure.Persistence
             // ────────────────────────────────────────────
             modelBuilder.Entity<UserInfo>(entity =>
             {
-                entity.ToTable("user_info");
+                
                 entity.HasKey(e => e.UserId);
 
                 entity.HasOne(e => e.User)
                       .WithOne(u => u.UserInfo)
                       .HasForeignKey<UserInfo>(e => e.UserId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(e => e.UserId)
+                      .HasColumnType("char(36)")
+                      .IsRequired();
 
                 // preferred_language
                 entity.Property(e => e.PreferredLanguage)
@@ -72,7 +81,22 @@ namespace TFG.Infrastructure.Persistence
                       .HasMaxLength(20)
                       .IsRequired(false);
 
-                
+                // CHECK constraints
+                entity.ToTable("user_info", t =>
+                {
+                    t.HasCheckConstraint(
+                        "chk_user_info_preferred_language",
+                        "`preferred_language` IN ('en','es')");
+
+                    t.HasCheckConstraint(
+                        "chk_user_info_annual_concert_attendance",
+                        "`annual_concert_attendance` IN ('zero','one_to_two','three_to_five','more_than_five')");
+
+                    t.HasCheckConstraint(
+                        "chk_user_info_listening_method",
+                        "`listening_method` IS NULL OR `listening_method` IN ('headphones','external_speakers','other')");
+                });
+
             });
 
             // ────────────────────────────────────────────
@@ -83,6 +107,9 @@ namespace TFG.Infrastructure.Persistence
                 entity.ToTable("musical_genre");
                 entity.HasKey(e => e.Id);
 
+                entity.Property(e => e.Id)
+                     .ValueGeneratedOnAdd();
+
                 entity.Property(e => e.MusicalGenreName)
                       .HasColumnName("musical_genre_name")
                       .HasMaxLength(50)
@@ -91,6 +118,7 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasIndex(e => e.MusicalGenreName)
                       .IsUnique()
                       .HasDatabaseName("uq_musical_genre_name");
+
             });
 
             // ────────────────────────────────────────────
