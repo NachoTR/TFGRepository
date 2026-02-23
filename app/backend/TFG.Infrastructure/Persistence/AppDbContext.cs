@@ -119,6 +119,14 @@ namespace TFG.Infrastructure.Persistence
                       .IsUnique()
                       .HasDatabaseName("uq_musical_genre_name");
 
+                /// SEED DATA
+                entity.HasData(
+                    new MusicalGenre { Id = 1, MusicalGenreName = "Rock" },
+                    new MusicalGenre { Id = 2, MusicalGenreName = "Pop" },
+                    new MusicalGenre { Id = 3, MusicalGenreName = "Jazz" }
+
+                );
+
             });
 
             // ────────────────────────────────────────────
