@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 
 export default function CreateProfile() {
-    const { preferredLanguage, setUserId } = useUser();
+    const { preferredLanguage, setUserId, userId } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
 
@@ -22,6 +22,12 @@ export default function CreateProfile() {
             .then((data) => setGenres(data.musicalGenres))
             .catch(console.error);
     }, []);
+
+    useEffect(() => {
+        if (userId) {
+            navigate("/account-created");
+        }
+    }, [userId, navigate]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
