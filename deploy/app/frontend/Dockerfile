@@ -1,0 +1,17 @@
+# Build
+FROM node:20 AS build
+WORKDIR /app
+
+# Copy package.json and package-lock.json
+COPY app/frontend/web/package*.json ./
+RUN npm install
+
+# Copy frontend
+COPY app/frontend/web .
+RUN npm run build
+
+# Nginx
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
