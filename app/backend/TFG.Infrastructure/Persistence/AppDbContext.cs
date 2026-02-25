@@ -64,7 +64,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasConversion(new PreferredLanguageConverter())
                       .HasColumnName("preferred_language")
                       .HasMaxLength(2)
-                      .HasDefaultValue("es")
                       .IsRequired();
 
                 // annual_concert_attendance
