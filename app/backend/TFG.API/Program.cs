@@ -37,6 +37,19 @@ builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenre
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ConfiguredPolicy", policy =>
+    {
+        policy.WithOrigins(allowedOrigins!)
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -50,7 +63,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-//app.UseHttpsRedirection();
+app.UseCors("ConfiguredPolicy");
 
 app.UseAuthorization();
 
