@@ -1,5 +1,7 @@
 import React from 'react';
+import { Routes, Route, Navigate } from "react-router-dom";
 import CreateProfile from '../features/create-profile/pages/CreateProfilePage';
+import AccountCreatedPage from "../features/create-profile/pages/AccountCreatedPage";
 
 const AppRouter: React.FC = () => {
     return (
@@ -9,7 +11,11 @@ const AppRouter: React.FC = () => {
             </header>
 
             <main>
-                <CreateProfile />
+                <Routes>
+                    <Route path="/" element={<CreateProfile />} />
+                    <Route path="/account-created" element={<AccountCreatedPage />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
             </main>
         </div>
     );
