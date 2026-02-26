@@ -33,6 +33,28 @@ namespace TFG.Infrastructure.Mappers
 
             return userEntity;
         }
+
+        public static Domain.Entities.User ToDomain(Persistence.Entities.User persistence)
+        {
+            var user = new Domain.Entities.User(
+              persistence.Id,
+              persistence.UserInfo.PreferredLanguage,
+              persistence.UserInfo.AnnualConcertAttendance
+            );
+
+            var genres = persistence.UserInfo.UserInfoMusicalGenres
+                .Select(x => new Domain.Entities.MusicalGenre(
+                    x.MusicalGenre.Id,
+                    x.MusicalGenre.MusicalGenreName
+                ));
+
+            foreach (var genre in genres)
+            {
+                user.UserInfo.AddGenre(genre);
+            }
+
+            return user;
+        }
     }
 
 }
