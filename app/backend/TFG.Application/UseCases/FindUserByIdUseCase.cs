@@ -28,7 +28,7 @@ namespace TFG.Application.UseCases
             if (user == null)
                 throw new AppException(404, "User not found","The user with the id " + id + " was not found","USER_NOT_FOUND");
 
-            return UserDTOMapper.FromDomainToFindUserByIdResponse(user);
+            return UserDTOMapper.FromDomainToFindByIdResponse(user);
         }
     }
 }

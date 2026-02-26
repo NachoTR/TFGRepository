@@ -45,14 +45,14 @@ namespace TFG.Application.Mappers
             return new User(userId, preferredLanguage, attendance);
         }
 
-        public static CreateUserResponse FromDomainToCreateUserResponse(User user)
+        public static CreateUserResponse FromDomainToCreateResponse(User user)
         {
            
 
             return new CreateUserResponse { Id =  user.Id };
         }
 
-        public static FindUserByIdResponse FromDomainToFindUserByIdResponse(User user)
+        public static FindUserByIdResponse FromDomainToFindByIdResponse(User user)
         {
             var preferredLanguage = user.UserInfo.PreferredLanguage switch
             {
