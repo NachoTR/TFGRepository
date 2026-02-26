@@ -13,3 +13,19 @@ export async function createUser(payload: Record<string, unknown>) {
     return response.json();
 }
 
+export async function getUserById(id: string) {
+    const response = await fetch(`${API_BASE}/users/${id}`);
+
+    if (!response.ok) {
+        if (response.status === 404) {
+            return null;
+        }
+
+        const error = await response.json();
+        throw new Error(error.description || "Failed to fetch user");
+    }
+
+    return response.json();
+}
+
+
