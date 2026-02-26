@@ -22,10 +22,19 @@ namespace TFG.Domain.Entities
             AnnualConcertAttendance = attendance;
         }
 
+        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod method)
+        {
+            UserId = userId;
+            PreferredLanguage = language;
+            AnnualConcertAttendance = attendance;
+            ListeningMethod = method;
+        }
+
         // Methods to set properties
         public void SetAttendance(AnnualConcertAttendance attendance) => AnnualConcertAttendance = attendance;
         public void AddGenre(MusicalGenre genre) => MusicalGenres.Add(genre);
         public void SetLanguage(PreferredLanguage language) => PreferredLanguage = language;
+        public void SetListeningMethod(ListeningMethod method) => ListeningMethod = method;
     }
 
    
