@@ -45,7 +45,7 @@ namespace TFG.Application.Mappers
             return new User(userId, preferredLanguage, attendance);
         }
 
-        public static CreateUserResponse FromCreateRequestToDomain(User user)
+        public static CreateUserResponse FromDomainToCreateUserResponse(User user)
         {
            
 
