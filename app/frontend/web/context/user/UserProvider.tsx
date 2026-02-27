@@ -57,6 +57,24 @@ export function UserProvider({ children }: UserProviderProps) {
 
     }, []);
 
+    useEffect(() => {
+        function handleStorageChange(event: StorageEvent) {
+            if (event.key === "userId") {
+                setUserId(event.newValue);
+            }
+
+            if (event.key === "preferredLanguage" && event.newValue) {
+                setPreferredLanguage(event.newValue as Language);
+            }
+        }
+
+        window.addEventListener("storage", handleStorageChange);
+
+        return () => {
+            window.removeEventListener("storage", handleStorageChange);
+        };
+    }, []);
+
     return (
         <UserContext.Provider
             value={{ userId, setUserId, preferredLanguage, setPreferredLanguage, isValidatingUser }}
