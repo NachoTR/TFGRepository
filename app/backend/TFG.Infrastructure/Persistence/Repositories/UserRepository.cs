@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -24,6 +25,23 @@ namespace TFG.Infrastructure.Persistence.Repositories
 
             await _context.Users.AddAsync(entity);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<User?> GetByIdAsync(Guid id)
+        {
+            var user = await _context.Users
+              .Include(u => u.UserInfo)
+               .ThenInclude(ui => ui.UserInfoMusicalGenres)
+                .ThenInclude(uimg => uimg.MusicalGenre)
+              .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                return null;
+            
+
+            return UserMapper.ToDomain(user);
+
+
         }
     }
 

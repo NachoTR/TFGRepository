@@ -11,7 +11,7 @@ namespace TFG.Application.Mappers
 {
     internal class MusicalGenreDTOMapper
     {
-        public static ObtainAllMusicalGenresResponse ToObtainAllResponse(IEnumerable<MusicalGenre> genres)
+        public static ObtainAllMusicalGenresResponse FromDomainToObtainAllResponse(IEnumerable<MusicalGenre> genres)
         {
             return new ObtainAllMusicalGenresResponse
             {

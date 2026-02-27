@@ -55,7 +55,7 @@ namespace TFG.Application.UseCases
 
             await _userRepository.AddAsync(user);
 
-           return UserDTOMapper.FromCreateRequestToDomain(user);
+           return UserDTOMapper.FromDomainToCreateResponse(user);
         }
     }
 }

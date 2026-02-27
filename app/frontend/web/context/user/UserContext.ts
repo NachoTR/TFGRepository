@@ -6,6 +6,7 @@ export interface UserContextType {
     setUserId: (id: string | null) => void;
     preferredLanguage: Language;
     setPreferredLanguage: (lang: Language) => void;
+    isValidatingUser: boolean;
 }
 
 export const UserContext = createContext<UserContextType | undefined>(

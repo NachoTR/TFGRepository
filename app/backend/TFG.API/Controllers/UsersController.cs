@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TFG.Application.DTOs.Requests;
+using TFG.Application.Exceptions;
 using TFG.Application.Interfaces;
+using TFG.Application.UseCases;
 
 
 namespace TFG.API.Controllers
@@ -11,10 +13,12 @@ namespace TFG.API.Controllers
     public class UsersController : ControllerBase
     {
         private readonly ICreateUserUseCase _createUser;
+        private readonly IFindUserByIdUseCase _findUserById;
 
-        public UsersController(ICreateUserUseCase createUser)
+        public UsersController(ICreateUserUseCase createUser, IFindUserByIdUseCase findUserById)
         {
             _createUser = createUser;
+            _findUserById = findUserById;
         }
 
         /// <summary>
@@ -26,6 +30,28 @@ namespace TFG.API.Controllers
         {
             var res = await _createUser.ExecuteAsync(request);
             return Ok(res);
+        }
+
+        /// <summary>
+        /// Allows to find a user by its GUID/UUID, returning it if its stored in the database.
+        /// </summary>
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetById(string id)
+        {
+            if (!Guid.TryParse(id, out var guid))
+            {
+                throw new AppException(
+                    400,
+                    "Invalid id format",
+                    "The provided id is not a valid GUID.",
+                    "INVALID_ID_FORMAT"
+                );
+            }
+
+            var response = await _findUserById.ExecuteAsync(guid);
+
+            return Ok(response);
         }
     }
 }

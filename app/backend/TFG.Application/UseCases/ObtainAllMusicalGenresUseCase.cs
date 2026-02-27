@@ -27,7 +27,7 @@ namespace TFG.Application.UseCases
 
             var musicalGenres = _musicalGenreRepository.GetAllAsync();
 
-            return MusicalGenreDTOMapper.ToObtainAllResponse(await musicalGenres);
+            return MusicalGenreDTOMapper.FromDomainToObtainAllResponse(await musicalGenres);
 
         }
     }

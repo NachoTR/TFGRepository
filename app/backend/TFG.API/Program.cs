@@ -32,6 +32,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //Use Cases
 builder.Services.AddScoped<ICreateUserUseCase, CreateUserUseCase>();
 builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenresUseCase>();
+builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 
 //Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
