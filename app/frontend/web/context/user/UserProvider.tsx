@@ -41,7 +41,7 @@ export function UserProvider({ children }: UserProviderProps) {
             try {
                 const user = await getUserById(userId);
 
-                // 404 (user not found)
+                // 404 or 400 error
                 if (!user) {
 
                     setUserId(null);
