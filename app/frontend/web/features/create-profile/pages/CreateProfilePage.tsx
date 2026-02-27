@@ -71,7 +71,7 @@ export default function CreateProfile() {
                         <label className="block mb-2 font-medium">
                             {t.attendanceLabel}
                         </label>
-                        {["zero", "one_two", "three_five", "five_plus"].map(
+                        {["zero", "one_to_two", "three_to_five", "more_than_five"].map(
                             (value) => (
                                 <label key={value} className="block">
                                     <input
