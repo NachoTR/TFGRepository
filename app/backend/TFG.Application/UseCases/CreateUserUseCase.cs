@@ -40,7 +40,7 @@ namespace TFG.Application.UseCases
 
             if (found.Count != requested.Count)
             {
-                throw new AppException(
+                throw new HttpException(
                     400,
                     "Invalid musical genres",
                     "One or more musical genres do not exist in the database.",

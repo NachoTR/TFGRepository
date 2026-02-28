@@ -26,7 +26,7 @@ namespace TFG.Application.UseCases
             var user = await _userRepository.GetByIdAsync(id);
 
             if (user == null)
-                throw new AppException(404, "User not found","The user with the id " + id + " was not found","USER_NOT_FOUND");
+                throw new HttpException(404, "User not found","The user with the id " + id + " was not found","USER_NOT_FOUND");
 
             return UserDTOMapper.FromDomainToFindByIdResponse(user);
         }

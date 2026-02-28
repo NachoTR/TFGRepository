@@ -15,4 +15,8 @@
     <ProjectReference Include="..\TFG.Infrastructure\TFG.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Exceptions\" />
+  </ItemGroup>
+
 </Project>

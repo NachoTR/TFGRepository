@@ -19,7 +19,7 @@ namespace TFG.API.Middleware
             {
                 await _next(context);
             }
-            catch (AppException ex)
+            catch (HttpException ex)
             {
                 await WriteErrorAsync(context, ex.StatusCode, ex.Title, ex.Message, ex.ErrorCode);
             }

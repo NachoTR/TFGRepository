@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace TFG.Application.Exceptions
 {
-    public class AppException : Exception
+    public class HttpException : Exception
     {
         public int StatusCode { get; }
         public string Title { get; }
         public string ErrorCode { get; }
 
-        public AppException(int statusCode, string title, string description, string errorCode)
+        public HttpException(int statusCode, string title, string description, string errorCode)
             : base(description)
         {
             StatusCode = statusCode;
