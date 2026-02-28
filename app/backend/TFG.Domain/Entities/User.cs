@@ -19,7 +19,7 @@ namespace TFG.Domain.Entities
             UserInfo = new UserInfo(id,language,attendance); // Initialize
         }
 
-        public User(Guid id, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod method)
+        public User(Guid id, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod? method)
         {
             Id = id;
             UserInfo = new UserInfo(id, language, attendance, method); // Initialize

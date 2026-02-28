@@ -13,7 +13,7 @@ namespace TFG.Domain.Entities
         public PreferredLanguage PreferredLanguage { get; private set; } // Enum
         public AnnualConcertAttendance AnnualConcertAttendance { get; private set; } // Enum
         public List<MusicalGenre> MusicalGenres { get; private set; } = new List<MusicalGenre>();
-        public ListeningMethod? ListeningMethod { get; set; }
+        public ListeningMethod? ListeningMethod { get; private set; }
 
         public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance)
         {
@@ -22,7 +22,7 @@ namespace TFG.Domain.Entities
             AnnualConcertAttendance = attendance;
         }
 
-        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod method)
+        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod? method)
         {
             UserId = userId;
             PreferredLanguage = language;
