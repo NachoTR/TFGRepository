@@ -46,7 +46,7 @@ namespace TFG.API.Controllers
         {
             if (!Guid.TryParse(id, out var guid))
             {
-                throw new AppException(
+                throw new HttpException(
                     400,
                     "Invalid id format",
                     "The provided id is not a valid GUID.",

@@ -20,7 +20,7 @@ namespace TFG.Application.Mappers
                 "es" => PreferredLanguage.Es,
                 "en" => PreferredLanguage.En,
                 null or "" => PreferredLanguage.Es,
-                _ => throw new AppException(
+                _ => throw new HttpException(
                     400,
                     "Invalid preferredLanguage",
                     "The preferredLanguage value is invalid.",
@@ -34,7 +34,7 @@ namespace TFG.Application.Mappers
                 "one_to_two" => AnnualConcertAttendance.OneToTwo,
                 "three_to_five" => AnnualConcertAttendance.ThreeToFive,
                 "more_than_five" => AnnualConcertAttendance.MoreThanFive,
-                _ => throw new AppException(
+                _ => throw new HttpException(
                     400,
                     "Invalid annualConcertAttendance",
                     "The annualConcertAttendance value is invalid.",

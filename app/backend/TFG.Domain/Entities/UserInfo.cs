@@ -30,9 +30,22 @@ namespace TFG.Domain.Entities
             ListeningMethod = method;
         }
 
+        // Methods to manage genres
+
+        public void AddGenre(MusicalGenre genre) => MusicalGenres.Add(genre);
+
+        public void AddMultipleGenres(IEnumerable<MusicalGenre> genres) => MusicalGenres.AddRange(genres);
+
+        public void ReplaceGenres(IEnumerable<MusicalGenre> genres)
+        {
+            MusicalGenres.Clear();
+            MusicalGenres.AddRange(genres);
+        }
+
+        public void ClearGenres() => MusicalGenres.Clear();
+
         // Methods to set properties
         public void SetAttendance(AnnualConcertAttendance attendance) => AnnualConcertAttendance = attendance;
-        public void AddGenre(MusicalGenre genre) => MusicalGenres.Add(genre);
         public void SetLanguage(PreferredLanguage language) => PreferredLanguage = language;
         public void SetListeningMethod(ListeningMethod method) => ListeningMethod = method;
     }
