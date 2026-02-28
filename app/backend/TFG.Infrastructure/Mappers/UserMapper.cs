@@ -21,6 +21,7 @@ namespace TFG.Infrastructure.Mappers
                     UserId = domain.Id,
                     PreferredLanguage = domain.UserInfo.PreferredLanguage,
                     AnnualConcertAttendance = domain.UserInfo.AnnualConcertAttendance,
+                    ListeningMethod = domain.UserInfo.ListeningMethod,
                     UserInfoMusicalGenres = domain.UserInfo.MusicalGenres
                         .Select(g => new UserInfoMusicalGenre
                         {
@@ -39,7 +40,8 @@ namespace TFG.Infrastructure.Mappers
             var user = new Domain.Entities.User(
               persistence.Id,
               persistence.UserInfo.PreferredLanguage,
-              persistence.UserInfo.AnnualConcertAttendance
+              persistence.UserInfo.AnnualConcertAttendance,
+              persistence.UserInfo.ListeningMethod
             );
 
             var genres = persistence.UserInfo.UserInfoMusicalGenres
