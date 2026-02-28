@@ -7,6 +7,12 @@ import Button from "../../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 
+type AttendanceValue =
+    | "zero"
+    | "one_to_two"
+    | "three_to_five"
+    | "more_than_five";
+
 export default function CreateProfile() {
     const { preferredLanguage, setUserId, userId } = useUser();
     const t = translations[preferredLanguage];
@@ -56,6 +62,17 @@ export default function CreateProfile() {
         }
     };
 
+    const attendanceOptions: {
+        value: AttendanceValue;
+        label: string;
+    }[] = [
+            { value: "zero", label: "0" },
+            { value: "one_to_two", label: "1-2" },
+            { value: "three_to_five", label: "3-5" },
+            { value: "more_than_five", label: "5+" },
+    ];
+
+
     return (
         <div className="container">
             <div className="card">
@@ -71,20 +88,20 @@ export default function CreateProfile() {
                         <label className="block mb-2 font-medium">
                             {t.attendanceLabel}
                         </label>
-                        {["zero", "one_two", "three_five", "five_plus"].map(
-                            (value) => (
-                                <label key={value} className="block">
+
+                        {attendanceOptions.map((option) => (
+                                <label key={option.value} className="block">
                                     <input
                                         type="radio"
                                         name="attendance"
-                                        value={value}
-                                        checked={attendance === value}
+                                        value={option.value}
+                                        checked={attendance === option.value}
                                         onChange={() =>
-                                            setAttendance(value)
+                                            setAttendance(option.value)
                                         }
                                         className="mr-2"
                                     />
-                                    {value}
+                                    {option.label}
                                 </label>
                             )
                         )}

@@ -29,7 +29,12 @@ namespace TFG.API.Controllers
         public async Task<IActionResult> Create([FromBody] CreateUserRequest request)
         {
             var res = await _createUser.ExecuteAsync(request);
-            return Ok(res);
+
+            return CreatedAtAction(
+              nameof(GetById),           
+              new { id = res.Id },       
+              res
+           );
         }
 
         /// <summary>
