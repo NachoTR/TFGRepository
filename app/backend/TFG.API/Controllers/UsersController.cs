@@ -14,11 +14,13 @@ namespace TFG.API.Controllers
     {
         private readonly ICreateUserUseCase _createUser;
         private readonly IFindUserByIdUseCase _findUserById;
+        private readonly IUpdateUserUseCase _updateUser;
 
-        public UsersController(ICreateUserUseCase createUser, IFindUserByIdUseCase findUserById)
+        public UsersController(ICreateUserUseCase createUser, IFindUserByIdUseCase findUserById, IUpdateUserUseCase updateUser)
         {
             _createUser = createUser;
             _findUserById = findUserById;
+            _updateUser = updateUser;
         }
 
         /// <summary>
@@ -57,6 +59,24 @@ namespace TFG.API.Controllers
             var response = await _findUserById.ExecuteAsync(guid);
 
             return Ok(response);
+        }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Update(string id, [FromBody] UpdateUserRequest request)
+        {
+            if (!Guid.TryParse(id, out var guid))
+            {
+                throw new HttpException(
+                    400,
+                    "Invalid id format",
+                    "The provided id is not a valid GUID.",
+                    "INVALID_ID_FORMAT"
+                );
+            }
+
+            await _updateUser.ExecuteAsync(guid, request);
+
+            return NoContent();
         }
     }
 }
