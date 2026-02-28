@@ -58,12 +58,15 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 throw new EntityNotFoundException("User with id: " + user.Id + "was not found");
             }
 
-            // Map simple fields
-            entity.UserInfo.PreferredLanguage = user.UserInfo.PreferredLanguage;
-            entity.UserInfo.AnnualConcertAttendance = user.UserInfo.AnnualConcertAttendance;
-            entity.UserInfo.ListeningMethod = user.UserInfo.ListeningMethod;
+            // Map received domain entity to persistence entity
+            var mappedEntity = UserMapper.ToPersistence(user);
 
-            // Sync genres (infra concern only)
+            //Add mapped values from mappedEntity to the DB tracked entity
+            _context.Entry(entity.UserInfo)
+                .CurrentValues
+                .SetValues(mappedEntity.UserInfo);
+
+            // Sync genres 
             entity.UserInfo.UserInfoMusicalGenres.Clear();
 
             foreach (var genre in user.UserInfo.MusicalGenres)
