@@ -48,12 +48,9 @@ namespace TFG.Application.UseCases
                 );
             }
 
-            foreach (var genre in genres)
-            {
-                user.UserInfo.AddGenre(genre);
-            }
-
-            await _userRepository.AddAsync(user);
+           user.UserInfo.AddMultipleGenres(genres);
+          
+           await _userRepository.AddAsync(user);
 
            return UserDTOMapper.FromDomainToCreateResponse(user);
         }
