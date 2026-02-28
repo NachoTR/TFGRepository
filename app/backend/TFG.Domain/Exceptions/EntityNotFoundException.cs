@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TFG.Application.Exceptions
+namespace TFG.Domain.Exceptions
 {
     public class EntityNotFoundException : Exception
     {
