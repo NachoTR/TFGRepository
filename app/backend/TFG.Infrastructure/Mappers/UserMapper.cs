@@ -48,11 +48,9 @@ namespace TFG.Infrastructure.Mappers
                     x.MusicalGenre.MusicalGenreName
                 ));
 
-            foreach (var genre in genres)
-            {
-                user.UserInfo.AddGenre(genre);
-            }
-
+            
+            user.UserInfo.AddMultipleGenres(genres);
+            
             return user;
         }
     }
