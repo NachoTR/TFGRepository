@@ -7,6 +7,7 @@ using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces;
 using TFG.Application.Mappers;
+using TFG.Domain.Exceptions;
 using TFG.Domain.Interfaces;
 
 namespace TFG.Application.UseCases
@@ -66,8 +67,22 @@ namespace TFG.Application.UseCases
                 }
             }
 
-            // Update user in database
-            await _userRepository.UpdateAsync(updatedUser);
+            
+            try
+            {
+                // Update user in database
+                await _userRepository.UpdateAsync(updatedUser);
+            }
+            catch (EntityNotFoundException)
+            {
+                throw new HttpException(
+                    404,
+                    "User not found",
+                    "The user does not exist.",
+                    "USER_NOT_FOUND"
+                );
+            }
         }
     }
 }
+
