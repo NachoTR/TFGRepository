@@ -29,4 +29,18 @@ export async function getUserById(id: string) {
     return response.json();
 }
 
+export async function updateUser(id: string, payload: Record<string, unknown>) {
+
+    const response = await fetch(`${API_BASE}/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.description || "Failed to update user");
+    }
+}
+
 
