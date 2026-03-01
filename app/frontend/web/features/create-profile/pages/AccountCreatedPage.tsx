@@ -29,7 +29,7 @@ export default function AccountCreatedPage() {
 
                 </p>
 
-                <Button onClick={() => navigate("/edit-user")}>
+                <Button onClick={() => navigate("/edit-profile")}>
                     {t.editTitle}
                 </Button>
             </div>
