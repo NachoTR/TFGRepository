@@ -46,15 +46,8 @@ namespace TFG.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetById(string id)
         {
-            if (!Guid.TryParse(id, out var guid))
-            {
-                throw new HttpException(
-                    400,
-                    "Invalid id format",
-                    "The provided id is not a valid GUID.",
-                    "INVALID_ID_FORMAT"
-                );
-            }
+
+            var guid = ParseGuidOrThrow(id);
 
             var response = await _findUserById.ExecuteAsync(guid);
 
@@ -63,6 +56,16 @@ namespace TFG.API.Controllers
 
         [HttpPatch("{id}")]
         public async Task<IActionResult> Update(string id, [FromBody] UpdateUserRequest request)
+        {
+
+            var guid = ParseGuidOrThrow(id);
+
+            await _updateUser.ExecuteAsync(guid, request);
+
+            return NoContent();
+        }
+
+        private static Guid ParseGuidOrThrow(string id)
         {
             if (!Guid.TryParse(id, out var guid))
             {
@@ -74,9 +77,7 @@ namespace TFG.API.Controllers
                 );
             }
 
-            await _updateUser.ExecuteAsync(guid, request);
-
-            return NoContent();
+            return guid;
         }
     }
 }
