@@ -15,32 +15,8 @@ namespace TFG.Application.Mappers
     {
         public static User FromCreateRequestToDomain(Guid userId, CreateUserRequest request)
         {
-            var preferredLanguage = request.PreferredLanguage switch
-            {
-                "es" => PreferredLanguage.Es,
-                "en" => PreferredLanguage.En,
-                null or "" => PreferredLanguage.Es,
-                _ => throw new HttpException(
-                    400,
-                    "Invalid preferredLanguage",
-                    "The preferredLanguage value is invalid.",
-                    "INVALID_PREFERRED_LANGUAGE"
-                )
-            };
-
-            var attendance = request.AnnualConcertAttendance switch
-            {
-                "zero" => AnnualConcertAttendance.Zero,
-                "one_to_two" => AnnualConcertAttendance.OneToTwo,
-                "three_to_five" => AnnualConcertAttendance.ThreeToFive,
-                "more_than_five" => AnnualConcertAttendance.MoreThanFive,
-                _ => throw new HttpException(
-                    400,
-                    "Invalid annualConcertAttendance",
-                    "The annualConcertAttendance value is invalid.",
-                    "INVALID_ATTENDANCE"
-                )
-            };
+            var preferredLanguage = MapPreferredLanguage(request.PreferredLanguage);
+            var attendance = MapAttendance(request.AnnualConcertAttendance);
 
             return new User(userId, preferredLanguage, attendance);
         }
@@ -48,58 +24,19 @@ namespace TFG.Application.Mappers
         public static User MapUpdateRequestToDomain(User existingUser, UpdateUserRequest request)
         {
             // Map PreferredLanguage
-            var preferredLanguage = existingUser.UserInfo.PreferredLanguage;
-            if (request.PreferredLanguage != null) {
-
-                preferredLanguage = request.PreferredLanguage switch
-                {
-                    "es" => PreferredLanguage.Es,
-                    "en" => PreferredLanguage.En,
-                    _ => throw new HttpException(
-                        400,
-                        "Invalid preferredLanguage",
-                        "The preferredLanguage value is invalid.",
-                        "INVALID_PREFERRED_LANGUAGE"
-                    )
-                };
-            }
+            var preferredLanguage = request.PreferredLanguage != null
+              ? MapPreferredLanguage(request.PreferredLanguage)
+              : existingUser.UserInfo.PreferredLanguage;
 
             // Map AnnualConcertAttendance
-            var attendance = existingUser.UserInfo.AnnualConcertAttendance;
-            if (request.AnnualConcertAttendance != null)
-            {
-                attendance = request.AnnualConcertAttendance switch
-                {
-                    "zero" => AnnualConcertAttendance.Zero,
-                    "one_to_two" => AnnualConcertAttendance.OneToTwo,
-                    "three_to_five" => AnnualConcertAttendance.ThreeToFive,
-                    "more_than_five" => AnnualConcertAttendance.MoreThanFive,
-                    _ => throw new HttpException(
-                        400,
-                        "Invalid annualConcertAttendance",
-                        "The annualConcertAttendance value is invalid.",
-                        "INVALID_ATTENDANCE"
-                    )
-                };
-            }
+            var attendance = request.AnnualConcertAttendance != null
+              ? MapAttendance(request.AnnualConcertAttendance)
+              : existingUser.UserInfo.AnnualConcertAttendance;
 
             // Map ListeningMethod
-            var listeningMethod = existingUser.UserInfo.ListeningMethod;
-            if (request.ListeningMethod != null)
-            {
-                listeningMethod = request.ListeningMethod switch
-                {
-                    "external_speakers" => ListeningMethod.ExternalSpeakers,
-                    "headphones" => ListeningMethod.Headphones,
-                    "other" => ListeningMethod.Other,
-                    _ => throw new HttpException(
-                        400,
-                        "Invalid listeningMethod",
-                        "The listeningMethod value is invalid.",
-                        "INVALID_LISTENING_METHOD"
-                    )
-                };
-            }
+            var listeningMethod = request.ListeningMethod != null
+              ? MapListeningMethod(request.ListeningMethod)
+              : existingUser.UserInfo.ListeningMethod;
 
             var updatedUser = new User(
                existingUser.Id,
@@ -157,6 +94,70 @@ namespace TFG.Application.Mappers
                 ListeningMethod = listeningMethod,
                 MusicalGenres = musicalGenres
             };
+        }
+
+        private static readonly Dictionary<string, PreferredLanguage> PreferredLanguageMap =
+          new(StringComparer.OrdinalIgnoreCase)
+          {
+            { "es", PreferredLanguage.Es },
+            { "en", PreferredLanguage.En }
+          };
+
+        private static readonly Dictionary<string, AnnualConcertAttendance> AttendanceMap =
+          new(StringComparer.OrdinalIgnoreCase)
+          {
+            { "zero", AnnualConcertAttendance.Zero },
+            { "one_to_two", AnnualConcertAttendance.OneToTwo },
+            { "three_to_five", AnnualConcertAttendance.ThreeToFive },
+            { "more_than_five", AnnualConcertAttendance.MoreThanFive }
+          };
+
+        private static readonly Dictionary<string, ListeningMethod> ListeningMethodMap =
+          new(StringComparer.OrdinalIgnoreCase)
+          {
+            { "external_speakers", ListeningMethod.ExternalSpeakers },
+            { "headphones", ListeningMethod.Headphones },
+            { "other", ListeningMethod.Other }
+          };
+
+        private static PreferredLanguage MapPreferredLanguage(string? value)
+        {
+            
+            if (PreferredLanguageMap.TryGetValue(value, out var result))
+                return result;
+
+            throw new HttpException(
+                400,
+                "Invalid preferredLanguage",
+                "The preferredLanguage value is invalid.",
+                "INVALID_PREFERRED_LANGUAGE"
+            );
+        }
+
+        private static AnnualConcertAttendance MapAttendance(string value)
+        {
+            if (AttendanceMap.TryGetValue(value, out var result))
+                return result;
+
+            throw new HttpException(
+                400,
+                "Invalid annualConcertAttendance",
+                "The annualConcertAttendance value is invalid.",
+                "INVALID_ATTENDANCE"
+            );
+        }
+
+        private static ListeningMethod MapListeningMethod(string value)
+        {
+            if (ListeningMethodMap.TryGetValue(value, out var result))
+                return result;
+
+            throw new HttpException(
+                400,
+                "Invalid listeningMethod",
+                "The listeningMethod value is invalid.",
+                "INVALID_LISTENING_METHOD"
+            );
         }
     }
 }
