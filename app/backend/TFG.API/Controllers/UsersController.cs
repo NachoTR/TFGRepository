@@ -15,12 +15,13 @@ namespace TFG.API.Controllers
         private readonly ICreateUserUseCase _createUser;
         private readonly IFindUserByIdUseCase _findUserById;
         private readonly IUpdateUserUseCase _updateUser;
+        private readonly IDeleteUserUseCase _deleteUser;
 
-        public UsersController(ICreateUserUseCase createUser, IFindUserByIdUseCase findUserById, IUpdateUserUseCase updateUser)
+        public UsersController(ICreateUserUseCase createUser, IFindUserByIdUseCase findUserById, IUpdateUserUseCase updateUser, IDeleteUserUseCase deleteUser)
         {
             _createUser = createUser;
             _findUserById = findUserById;
-            _updateUser = updateUser;
+            _deleteUser = deleteUser;
         }
 
         /// <summary>
@@ -64,6 +65,18 @@ namespace TFG.API.Controllers
 
             return NoContent();
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id)
+        {
+
+            var guid = ParseGuidOrThrow(id);
+
+            await _deleteUser.ExecuteAsync(guid);
+
+            return NoContent();
+        }
+
 
         private static Guid ParseGuidOrThrow(string id)
         {

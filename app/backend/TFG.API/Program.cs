@@ -34,6 +34,7 @@ builder.Services.AddScoped<ICreateUserUseCase, CreateUserUseCase>();
 builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenresUseCase>();
 builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
+builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
 
 //Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();

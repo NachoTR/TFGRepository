@@ -42,5 +42,15 @@ export async function updateUser(id: string, payload: Record<string, unknown>) {
         throw new Error(error.description || "Failed to update user");
     }
 }
+export async function deleteUser(id: string) {
+    const response = await fetch(`${API_BASE}/users/${id}`, {
+        method: "DELETE",
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.description || "Failed to delete user");
+    }
+}
 
 
