@@ -10,6 +10,12 @@ type TranslationKeys = {
     acceptConsent: string;
     accountCreatedTitle: string;
     accountCreatedDescription: string;
+
+    // Edit profile text
+    editTitle: string;
+    deleteButton: string;
+    updateButton: string;
+    deleteWarning: string;
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -28,6 +34,13 @@ Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. P
         accountCreatedTitle: "Cuenta creada correctamente",
         accountCreatedDescription:
             "Tus preferencias han sido guardadas. Tu identificador es:",
+
+
+        // Edit profile text
+        editTitle: "Editar cuenta",
+        deleteButton: "Eliminar cuenta",
+        updateButton: "Actualizar datos",
+        deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
     },
     en: {
         title: "Create account",
@@ -44,5 +57,12 @@ My data will not be used for advertising purposes nor will it be shared with thi
         accountCreatedTitle: "Account successfully created",
         accountCreatedDescription:
             "Your preferences have been saved. Your identifier is:",
+
+
+        // Edit profile text
+        editTitle: "Edit account",
+        deleteButton: "Delete account",
+        updateButton: "Update data",
+        deleteWarning: "This action is irreversible. Do you want to continue?",
     },
 };
