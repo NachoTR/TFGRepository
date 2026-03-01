@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { UserContext } from "./UserContext";
 import type { Language } from "../../utils/i18n";
 import { getUserById } from "../../api/users";
+import { updateUser } from "../../api/users";
 
 interface UserProviderProps {
     children: ReactNode;
@@ -74,6 +75,22 @@ export function UserProvider({ children }: UserProviderProps) {
             window.removeEventListener("storage", handleStorageChange);
         };
     }, []);
+
+    useEffect(() => {
+        async function syncLanguage() {
+            if (!userId) return;
+
+            try {
+                await updateUser(userId, {
+                    preferredLanguage: preferredLanguage,
+                });
+            } catch (error) {
+                console.error("Failed to sync language:", error);
+            }
+        }
+
+        syncLanguage();
+    }, [preferredLanguage, userId]);
 
     return (
         <UserContext.Provider
