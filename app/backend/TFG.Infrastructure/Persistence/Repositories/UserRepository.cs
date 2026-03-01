@@ -39,7 +39,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
 
             if (user == null)
                 return null;
-            
+
 
             return UserMapper.ToDomain(user);
 
@@ -79,6 +79,22 @@ namespace TFG.Infrastructure.Persistence.Repositories
             }
 
             await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var entity = await _context.Users
+              .Include(u => u.UserInfo)
+              .ThenInclude(ui => ui.UserInfoMusicalGenres)
+              .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (entity == null)
+            {
+                throw new EntityNotFoundException("User with id: " + id + "was not found");
+            }
+
+            await _context.Users.Where(u => u.Id == id).ExecuteDeleteAsync();
+
         }
     }
 
