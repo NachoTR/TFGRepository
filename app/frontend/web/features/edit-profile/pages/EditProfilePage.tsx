@@ -154,8 +154,8 @@ export default function EditProfilePage() {
                         <button
                             type="button"
                             onClick={handleDelete}
-                            className="bg-red-600 text-white px-4 py-2 rounded"
-                        >
+                            style={{ backgroundColor: "#c20e0e", color: "white" }}
+                           >
                             {t.deleteButton}
                         </button>
                     </div>
