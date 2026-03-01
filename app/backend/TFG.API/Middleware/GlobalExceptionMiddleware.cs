@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using Microsoft.Extensions.Logging;
+using System.Text.Json;
 using TFG.Application.DTOs.Responses.Errors;
 using TFG.Application.Exceptions;
 
@@ -7,10 +8,12 @@ namespace TFG.API.Middleware
     public class GlobalExceptionMiddleware
     {
         private readonly RequestDelegate _next;
+        private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
-        public GlobalExceptionMiddleware(RequestDelegate next)
+        public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
         {
             _next = next;
+            _logger = logger;
         }
 
         public async Task Invoke(HttpContext context)
@@ -23,8 +26,10 @@ namespace TFG.API.Middleware
             {
                 await WriteErrorAsync(context, ex.StatusCode, ex.Title, ex.Message, ex.ErrorCode);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "A non-controlled exception happened");
+
                 await WriteErrorAsync(
                     context,
                     statusCode: 500,
