@@ -22,6 +22,7 @@ namespace TFG.API.Controllers
             _createUser = createUser;
             _findUserById = findUserById;
             _deleteUser = deleteUser;
+            _updateUser = updateUser;
         }
 
         /// <summary>
