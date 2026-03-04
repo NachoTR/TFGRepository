@@ -24,5 +24,7 @@ namespace TFG.Domain.Entities
             Id = id;
             UserInfo = new UserInfo(id, language, attendance, method); // Initialize
         }
+
+        private User() { } // EF Core
     }
 }

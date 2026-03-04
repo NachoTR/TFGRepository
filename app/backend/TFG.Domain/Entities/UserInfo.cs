@@ -10,9 +10,12 @@ namespace TFG.Domain.Entities
     public class UserInfo
     {
         public Guid UserId { get; private set; }
-        public PreferredLanguage PreferredLanguage { get; private set; } // Enum
-        public AnnualConcertAttendance AnnualConcertAttendance { get; private set; } // Enum
-        public List<MusicalGenre> MusicalGenres { get; private set; } = new List<MusicalGenre>();
+        public PreferredLanguage PreferredLanguage { get; private set; } 
+        public AnnualConcertAttendance AnnualConcertAttendance { get; private set; }
+
+        private readonly List<MusicalGenre> _musicalGenres = new();
+        public IReadOnlyCollection<MusicalGenre> MusicalGenres => _musicalGenres.AsReadOnly();
+
         public ListeningMethod? ListeningMethod { get; private set; }
 
         public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance)
@@ -30,19 +33,21 @@ namespace TFG.Domain.Entities
             ListeningMethod = method;
         }
 
+        private UserInfo() { } // EF Core
+
         // Methods to manage genres
 
-        public void AddGenre(MusicalGenre genre) => MusicalGenres.Add(genre);
+        public void AddGenre(MusicalGenre genre) => _musicalGenres.Add(genre);
 
-        public void AddMultipleGenres(IEnumerable<MusicalGenre> genres) => MusicalGenres.AddRange(genres);
+        public void AddMultipleGenres(IEnumerable<MusicalGenre> genres) => _musicalGenres.AddRange(genres);
 
         public void ReplaceGenres(IEnumerable<MusicalGenre> genres)
         {
-            MusicalGenres.Clear();
-            MusicalGenres.AddRange(genres);
+            _musicalGenres.Clear();
+            _musicalGenres.AddRange(genres);
         }
 
-        public void ClearGenres() => MusicalGenres.Clear();
+        public void ClearGenres() => _musicalGenres.Clear();
 
         // Methods to set properties
         public void SetAttendance(AnnualConcertAttendance attendance) => AnnualConcertAttendance = attendance;

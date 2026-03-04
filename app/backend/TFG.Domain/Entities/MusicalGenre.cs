@@ -16,5 +16,7 @@ namespace TFG.Domain.Entities
             Id = id;
             MusicalGenreName = name;
         }
+
+        private MusicalGenre() { } // EF Core
     }
 }

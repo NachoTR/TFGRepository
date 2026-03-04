@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Domain.Entities;
 using TFG.Infrastructure.Persistence.Converters;
-using TFG.Infrastructure.Persistence.Entities;
 
 namespace TFG.Infrastructure.Persistence
 {
@@ -20,8 +20,7 @@ namespace TFG.Infrastructure.Persistence
         internal DbSet<User> Users => Set<User>();
         internal DbSet<UserInfo> UserInfos => Set<UserInfo>();
         internal DbSet<MusicalGenre> MusicalGenres => Set<MusicalGenre>();
-        internal DbSet<UserInfoMusicalGenre> UserInfoMusicalGenres => Set<UserInfoMusicalGenre>();
-
+       
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -33,12 +32,16 @@ namespace TFG.Infrastructure.Persistence
             {
                 entity.ToTable("user");
                 entity.HasKey(e => e.Id);
-
                 
                 entity.Property(e => e.Id)
                       .HasColumnType("char(36)")
+                      .HasColumnName("id")
                       .IsRequired();
 
+                entity.HasOne(u => u.UserInfo)
+                  .WithOne()
+                  .HasForeignKey<UserInfo>(ui => ui.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
 
             });
 
@@ -48,15 +51,10 @@ namespace TFG.Infrastructure.Persistence
             modelBuilder.Entity<UserInfo>(entity =>
             {
                 
-                entity.HasKey(e => e.UserId);
-
-                entity.HasOne(e => e.User)
-                      .WithOne(u => u.UserInfo)
-                      .HasForeignKey<UserInfo>(e => e.UserId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                entity.HasKey(e => e.UserId).HasName("user_id");
 
                 entity.Property(e => e.UserId)
-                      .HasColumnType("char(36)")
+                      .HasColumnName("user_id")
                       .IsRequired();
 
                 // preferred_language
@@ -96,6 +94,24 @@ namespace TFG.Infrastructure.Persistence
                         "`listening_method` IS NULL OR `listening_method` IN ('headphones','external_speakers','other')");
                 });
 
+                entity.HasMany(u => u.MusicalGenres)
+                      .WithMany()
+                      .UsingEntity<Dictionary<string, object>>(
+                          "user_info_musical_genre",
+                          j => j
+                              .HasOne<MusicalGenre>()
+                              .WithMany()
+                              .HasForeignKey("musical_genre_id"),
+                          j => j
+                              .HasOne<UserInfo>()
+                              .WithMany()
+                              .HasForeignKey("user_id")
+                      );
+
+                entity.Navigation(u => u.MusicalGenres)
+                      .HasField("_musicalGenres")
+                      .UsePropertyAccessMode(PropertyAccessMode.Field);
+
             });
 
             // ────────────────────────────────────────────
@@ -107,7 +123,8 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasKey(e => e.Id);
 
                 entity.Property(e => e.Id)
-                     .ValueGeneratedOnAdd();
+                      .HasColumnName("id")
+                      .ValueGeneratedOnAdd();
 
                 entity.Property(e => e.MusicalGenreName)
                       .HasColumnName("musical_genre_name")
@@ -120,32 +137,13 @@ namespace TFG.Infrastructure.Persistence
 
                 /// SEED DATA
                 entity.HasData(
-                    new MusicalGenre { Id = 1, MusicalGenreName = "Rock" },
-                    new MusicalGenre { Id = 2, MusicalGenreName = "Pop" },
-                    new MusicalGenre { Id = 3, MusicalGenreName = "Jazz" }
-
+                   new MusicalGenre(1,"Rock"),
+                   new MusicalGenre(2,"Pop"),
+                   new MusicalGenre(3,"Jazz")
                 );
 
             });
 
-            // ────────────────────────────────────────────
-            // user_info_musical_genre (Junction table between user_info and musical_genre)
-            // ────────────────────────────────────────────
-            modelBuilder.Entity<UserInfoMusicalGenre>(entity =>
-            {
-                entity.ToTable("user_info_musical_genre");
-                entity.HasKey(e => new { e.UserId, e.MusicalGenreId });
-
-                entity.HasOne(e => e.UserInfo)
-                      .WithMany(u => u.UserInfoMusicalGenres)
-                      .HasForeignKey(e => e.UserId)
-                      .OnDelete(DeleteBehavior.Cascade);
-
-                entity.HasOne(e => e.MusicalGenre)
-                      .WithMany(g => g.UserInfoMusicalGenres)
-                      .HasForeignKey(e => e.MusicalGenreId)
-                      .OnDelete(DeleteBehavior.Cascade);
-            });
         }
     }
 }
