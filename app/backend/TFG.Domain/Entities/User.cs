@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Domain.Entities.Surveys;
 using TFG.Infrastructure.Persistence.Entities.Enums;
 
 namespace TFG.Domain.Entities
@@ -12,6 +13,10 @@ namespace TFG.Domain.Entities
         public Guid Id { get; private set; }
 
         public UserInfo UserInfo { get; private set; }
+
+        // Surveys answered by the user.
+        private readonly List<UserSurvey> _userSurveys = new();
+        public IReadOnlyCollection<UserSurvey> UserSurveys => _userSurveys.AsReadOnly();
 
         public User(Guid id, PreferredLanguage language, AnnualConcertAttendance attendance)
         {
