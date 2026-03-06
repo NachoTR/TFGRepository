@@ -18,7 +18,7 @@ namespace TFG.Application.Mappers
             {
                 SurveyId = survey.Id,
                 SurveyTitle = survey.Title,
-                OriginalAudioUrl = survey.OriginalAudio.FilePath
+                OriginalAudioUrl = $"/audio_files/{survey.OriginalAudio.FilePath}"
             };
         }
     }
