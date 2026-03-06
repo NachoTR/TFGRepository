@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using TFG.API.Middleware;
 using TFG.Application.Interfaces;
 using TFG.Application.UseCases;
@@ -57,6 +58,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "../../audio_files")),
+    RequestPath = "/audio_files"
+});
 
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
