@@ -18,22 +18,20 @@ namespace TFG.Domain.Entities.Surveys
         public int MusicalGenreId { get; private set; }
         public MusicalGenre MusicalGenre { get; private set; } = null!;
 
-        // Original reference audio (not used in ranking logic).
-        public int OriginalAudioId { get; private set; }
-        public Audio OriginalAudio { get; private set; } = null!;
+        // Audios that are part of the survey.
+        private readonly List<Audio> _Audios = new();
+        public IReadOnlyCollection<Audio> Audios => _Audios.AsReadOnly();
 
-        // Processed audios that participate in ranking.
-        private readonly List<Audio> _processedAudios = new();
-        public IReadOnlyCollection<Audio> ProcessedAudios => _processedAudios.AsReadOnly();
+        //Obtains the original audio of the survey.
+        public Audio OriginalAudio() { return this.Audios.FirstOrDefault(a => a.IsOriginal); }
 
         private Survey() { } // EF Core
 
-        public Survey(int id,string title, int musicalGenreId, int originalAudioId)
+        public Survey(int id,string title, int musicalGenreId)
         {
             Id = id;
             Title = title;
             MusicalGenreId = musicalGenreId;
-            OriginalAudioId = originalAudioId;
         }
     }
 }

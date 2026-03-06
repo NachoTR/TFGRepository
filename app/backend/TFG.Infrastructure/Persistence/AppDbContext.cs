@@ -257,17 +257,7 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("musical_genre_id")
                       .IsRequired();
 
-                entity.Property(e => e.OriginalAudioId)
-                      .HasColumnName("original_audio_id")
-                      .IsRequired();
-
-                entity.HasOne(e => e.OriginalAudio)
-                      .WithOne()
-                      .HasForeignKey<Survey>(e => e.OriginalAudioId)
-                      .HasConstraintName("fk_original_audio_survey")
-                      .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasMany(e => e.ProcessedAudios)
+                entity.HasMany(e => e.Audios)
                       .WithOne(a => a.Survey)
                       .HasForeignKey(a => a.SurveyId)
                       .HasConstraintName("fk_audio_survey")

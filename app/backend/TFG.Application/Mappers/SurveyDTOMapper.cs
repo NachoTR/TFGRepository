@@ -14,11 +14,13 @@ namespace TFG.Application.Mappers
     {
         public static SurveyIntroResponse FromDomainToIntroResponse(Survey survey)
         {
+            var originalAudio = survey.OriginalAudio();
+
             return new SurveyIntroResponse
             {
                 SurveyId = survey.Id,
                 SurveyTitle = survey.Title,
-                OriginalAudioUrl = $"/audios/{survey.OriginalAudio.FilePath}"
+                OriginalAudioUrl = $"/audios/{originalAudio.FilePath}"
             };
         }
     }

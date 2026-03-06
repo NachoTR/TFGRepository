@@ -21,8 +21,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
         public async Task<Survey?> GetSurveyAsync(int surveyId)
         {
             return await _context.Surveys
-                .Include(s => s.OriginalAudio)
-                .Include(s => s.ProcessedAudios)
+                .Include(s => s.Audios)
                 .ThenInclude(a => a.Room)
                 .Include(s => s.MusicalGenre)
                 .FirstOrDefaultAsync(s => s.Id == surveyId);
