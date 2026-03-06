@@ -55,6 +55,11 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 3,
                             MusicalGenreName = "Jazz"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            MusicalGenreName = "Flamenco"
                         });
                 });
 
@@ -93,6 +98,47 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_audio_room_processed", "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FilePath = "flamenco-1/original.mp3",
+                            IsOriginal = true,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FilePath = "flamenco-1/processed/lonja.mp3",
+                            IsOriginal = false,
+                            RoomId = 2,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FilePath = "flamenco-1/processed/parainfo.mp3",
+                            IsOriginal = false,
+                            RoomId = 1,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FilePath = "flamenco-1/processed/teatro.mp3",
+                            IsOriginal = false,
+                            RoomId = 4,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            FilePath = "flamenco-1/processed/torrent.mp3",
+                            IsOriginal = false,
+                            RoomId = 3,
+                            SurveyId = 1
+                        });
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Room", b =>
@@ -123,6 +169,40 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("room", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Gmid = 8.5m,
+                            LF = 0.24m,
+                            Name = "Parainfo",
+                            TRmid = 1.19m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Gmid = 13.5m,
+                            LF = 0.18m,
+                            Name = "Lonja",
+                            TRmid = 3.08m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Gmid = 6m,
+                            LF = 0.18m,
+                            Name = "Torrent",
+                            TRmid = 1.87m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Gmid = -2m,
+                            LF = 0.01m,
+                            Name = "Teatro",
+                            TRmid = 0.35m
+                        });
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
@@ -136,10 +216,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("musical_genre_id");
 
-                    b.Property<int>("OriginalAudioId")
-                        .HasColumnType("int")
-                        .HasColumnName("original_audio_id");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -150,10 +226,15 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MusicalGenreId");
 
-                    b.HasIndex("OriginalAudioId")
-                        .IsUnique();
-
                     b.ToTable("survey", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MusicalGenreId = 4,
+                            Title = "Flamenco 1"
+                        });
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
@@ -323,7 +404,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_room_audio");
 
                     b.HasOne("TFG.Domain.Entities.Surveys.Survey", "Survey")
-                        .WithMany("ProcessedAudios")
+                        .WithMany("Audios")
                         .HasForeignKey("SurveyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -342,16 +423,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TFG.Domain.Entities.Surveys.Audio", "OriginalAudio")
-                        .WithOne()
-                        .HasForeignKey("TFG.Domain.Entities.Surveys.Survey", "OriginalAudioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_original_audio_survey");
-
                     b.Navigation("MusicalGenre");
-
-                    b.Navigation("OriginalAudio");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
@@ -451,7 +523,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
                 {
-                    b.Navigation("ProcessedAudios");
+                    b.Navigation("Audios");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>

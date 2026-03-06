@@ -151,7 +151,8 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasData(
                    new MusicalGenre(1,"Rock"),
                    new MusicalGenre(2,"Pop"),
-                   new MusicalGenre(3,"Jazz")
+                   new MusicalGenre(3,"Jazz"),
+                   new MusicalGenre(4, "Flamenco")
                 );
 
             });
@@ -204,6 +205,19 @@ namespace TFG.Infrastructure.Persistence
                         "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)"
                     );
                 });
+
+                // SEED DATA (Id, SurveyId, FilePath, IsOriginal, RoomId)
+                entity.HasData(
+
+                    // Original audio
+                    new Audio(1, 1, "flamenco-1/original.mp3", true, null),
+
+                    // Processed audio
+                    new Audio(2, 1, "flamenco-1/processed/lonja.mp3", false, 2),
+                    new Audio(3, 1, "flamenco-1/processed/parainfo.mp3", false, 1),
+                    new Audio(4, 1, "flamenco-1/processed/teatro.mp3", false, 4),
+                    new Audio(5, 1, "flamenco-1/processed/torrent.mp3", false, 3)
+                );
             });
 
             // ────────────────────────────────────────────
@@ -234,6 +248,14 @@ namespace TFG.Infrastructure.Persistence
                 entity.Property(e => e.LF)
                       .HasColumnName("lf")
                       .HasColumnType("decimal(4,4)");
+
+                // SEED DATA (Id, Name, TRmid, Gmid, LF)
+                entity.HasData(
+                    new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
+                    new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
+                    new Room(3, "Torrent", 1.87m, 6m, 0.18m),
+                    new Room(4, "Teatro", 0.35m, -2m, 0.01m)
+                );
             });
 
             // ────────────────────────────────────────────
@@ -262,6 +284,9 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey(a => a.SurveyId)
                       .HasConstraintName("fk_audio_survey")
                       .OnDelete(DeleteBehavior.Cascade);
+
+                // SEED DATA (Id, Title, MusicalGenreId)
+                entity.HasData(new Survey(1, "Flamenco 1", 4));
             });
 
             // ────────────────────────────────────────────
