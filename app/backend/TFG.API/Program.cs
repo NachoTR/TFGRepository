@@ -62,8 +62,8 @@ var app = builder.Build();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
-        Path.Combine(Directory.GetCurrentDirectory(), "../../audio_files")),
-    RequestPath = "/audio_files"
+        Path.Combine(Directory.GetCurrentDirectory(), "../../audios")),
+    RequestPath = "/audios"
 });
 
 // Add global exception handling middleware
