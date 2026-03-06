@@ -26,8 +26,9 @@ namespace TFG.Domain.Entities.Surveys
 
         private Room() { } // EF Core
 
-        public Room(string name, decimal trmid, decimal gmid, decimal lf)
+        public Room(int id,string name, decimal trmid, decimal gmid, decimal lf)
         {
+            Id = id;
             Name = name;
             TRmid = trmid;
             Gmid = gmid;

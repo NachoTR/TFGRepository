@@ -27,7 +27,7 @@ namespace TFG.Domain.Entities.Surveys
 
         private Audio() { } // EF Core
 
-        public Audio(int surveyId, string filePath, bool isOriginal, int? roomId = null)
+        public Audio(int id, int surveyId, string filePath, bool isOriginal, int? roomId = null)
         {
             if (!isOriginal && roomId is null)
                 throw new ArgumentException("Original audio must have a Room.");
@@ -35,6 +35,7 @@ namespace TFG.Domain.Entities.Surveys
             if (isOriginal && roomId is not null)
                 throw new ArgumentException("Processed audio cannot have a Room.");
 
+            Id = id;
             SurveyId = surveyId;
             FilePath = filePath;
             IsOriginal = isOriginal;

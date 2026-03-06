@@ -28,8 +28,9 @@ namespace TFG.Domain.Entities.Surveys
 
         private Survey() { } // EF Core
 
-        public Survey(string title, int musicalGenreId, int originalAudioId)
+        public Survey(int id,string title, int musicalGenreId, int originalAudioId)
         {
+            Id = id;
             Title = title;
             MusicalGenreId = musicalGenreId;
             OriginalAudioId = originalAudioId;
