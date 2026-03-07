@@ -239,15 +239,15 @@ namespace TFG.Infrastructure.Persistence
 
                 entity.Property(e => e.TRmid)
                       .HasColumnName("trmid")
-                      .HasColumnType("decimal(4,4)");
+                      .HasColumnType("decimal(6,2)");
 
                 entity.Property(e => e.Gmid)
                       .HasColumnName("gmid")
-                      .HasColumnType("decimal(4,4)");
+                      .HasColumnType("decimal(6,2)");
 
                 entity.Property(e => e.LF)
                       .HasColumnName("lf")
-                      .HasColumnType("decimal(4,4)");
+                      .HasColumnType("decimal(6,2)");
 
                 // SEED DATA (Id, Name, TRmid, Gmid, LF)
                 entity.HasData(

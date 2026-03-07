@@ -20,9 +20,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     name = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    trmid = table.Column<decimal>(type: "decimal(4,4)", nullable: false),
-                    gmid = table.Column<decimal>(type: "decimal(4,4)", nullable: false),
-                    lf = table.Column<decimal>(type: "decimal(4,4)", nullable: false)
+                    trmid = table.Column<decimal>(type: "decimal(6,2)", nullable: false),
+                    gmid = table.Column<decimal>(type: "decimal(6,2)", nullable: false),
+                    lf = table.Column<decimal>(type: "decimal(6,2)", nullable: false)
                 },
                 constraints: table =>
                 {
