@@ -49,7 +49,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
             entity.UserInfo.SetAttendance(user.UserInfo.AnnualConcertAttendance);
             entity.UserInfo.SetLanguage(user.UserInfo.PreferredLanguage);
 
-            if (entity.UserInfo.ListeningMethod != null)
+            if (user.UserInfo.ListeningMethod != null)
             {
                 entity.UserInfo.SetListeningMethod(user.UserInfo.ListeningMethod.Value);
             }
