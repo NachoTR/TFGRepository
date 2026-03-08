@@ -10,6 +10,7 @@ type TranslationKeys = {
     acceptConsent: string;
     accountCreatedTitle: string;
     accountCreatedDescription: string;
+    loading: string;
 
     // Edit profile text
     editTitle: string;
@@ -42,6 +43,8 @@ Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. P
         accountCreatedTitle: "Cuenta creada correctamente",
         accountCreatedDescription:
             "Tus preferencias han sido guardadas. Tu identificador es:",
+
+        loading: "Cargando...",
 
 
         // Edit profile text
@@ -80,6 +83,8 @@ My data will not be used for advertising purposes nor will it be shared with thi
         accountCreatedTitle: "Account successfully created",
         accountCreatedDescription:
             "Your preferences have been saved. Your identifier is:",
+
+        loading: "Loading...",
 
 
         // Edit profile text
