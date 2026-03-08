@@ -30,4 +30,8 @@ RUN dotnet publish TFG.API.csproj -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+
+# Copy audios folder
+COPY ../../app/audios /audios/
+
 ENTRYPOINT ["dotnet", "TFG.API.dll"]

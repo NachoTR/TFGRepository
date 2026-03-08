@@ -16,6 +16,14 @@ type TranslationKeys = {
     deleteButton: string;
     updateButton: string;
     deleteWarning: string;
+
+    //Survey intro text
+    surveyInstructions: string
+    listeningMethodLabel: string
+    headphones: string
+    speakers: string
+    other: string
+    startSurvey: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -41,6 +49,21 @@ Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. P
         deleteButton: "Eliminar cuenta",
         updateButton: "Actualizar datos",
         deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
+
+
+        //Survey intro text
+        surveyInstructions: `Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo.
+
+Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto.
+
+Si es posible, utiliza auriculares o altavoces externos para escuchar las canciones.
+
+Si no dispones de auriculares de buena calidad o de altavoces externos y estás escuchando desde el altavoz del móvil u otro dispositivo de baja calidad, por favor selecciona la opción Otro.`,
+        listeningMethodLabel: "Método de escucha",
+        headphones: "Auriculares",
+        speakers: "Altavoces",
+        other: "Otro",
+        startSurvey: "Comenzar encuesta"
     },
     en: {
         title: "Create account",
@@ -64,5 +87,19 @@ My data will not be used for advertising purposes nor will it be shared with thi
         deleteButton: "Delete account",
         updateButton: "Update data",
         deleteWarning: "This action is irreversible. Do you want to continue?",
+
+        // Survey intro text
+        surveyInstructions: `To obtain more reliable results, try to complete the survey in a quiet environment without background noise.
+
+Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert.
+
+If possible, use headphones or external speakers to listen to the tracks.
+
+If you do not have good quality headphones or external speakers and you are listening from a mobile phone speaker or another low-quality device, please select the option Other.`,
+        listeningMethodLabel: "Listening method",
+        headphones: "Headphones",
+        speakers: "Speakers",
+        other: "Other",
+        startSurvey: "Start survey"
     },
 };

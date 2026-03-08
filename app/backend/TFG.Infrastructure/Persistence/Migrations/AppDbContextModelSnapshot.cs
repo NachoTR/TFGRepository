@@ -55,7 +55,263 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 3,
                             MusicalGenreName = "Jazz"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            MusicalGenreName = "Flamenco"
                         });
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Audio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("file_path");
+
+                    b.Property<bool>("IsOriginal")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_original");
+
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int")
+                        .HasColumnName("room_id");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("SurveyId");
+
+                    b.ToTable("audio", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_audio_room_processed", "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FilePath = "flamenco-1/original.mp3",
+                            IsOriginal = true,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FilePath = "flamenco-1/processed/lonja.mp3",
+                            IsOriginal = false,
+                            RoomId = 2,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FilePath = "flamenco-1/processed/parainfo.mp3",
+                            IsOriginal = false,
+                            RoomId = 1,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FilePath = "flamenco-1/processed/teatro.mp3",
+                            IsOriginal = false,
+                            RoomId = 4,
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            FilePath = "flamenco-1/processed/torrent.mp3",
+                            IsOriginal = false,
+                            RoomId = 3,
+                            SurveyId = 1
+                        });
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Room", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Gmid")
+                        .HasColumnType("decimal(4,4)")
+                        .HasColumnName("gmid");
+
+                    b.Property<decimal>("LF")
+                        .HasColumnType("decimal(4,4)")
+                        .HasColumnName("lf");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("TRmid")
+                        .HasColumnType("decimal(4,4)")
+                        .HasColumnName("trmid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("room", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Gmid = 8.5m,
+                            LF = 0.24m,
+                            Name = "Parainfo",
+                            TRmid = 1.19m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Gmid = 13.5m,
+                            LF = 0.18m,
+                            Name = "Lonja",
+                            TRmid = 3.08m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Gmid = 6m,
+                            LF = 0.18m,
+                            Name = "Torrent",
+                            TRmid = 1.87m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Gmid = -2m,
+                            LF = 0.01m,
+                            Name = "Teatro",
+                            TRmid = 0.35m
+                        });
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("MusicalGenreId")
+                        .HasColumnType("int")
+                        .HasColumnName("musical_genre_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MusicalGenreId");
+
+                    b.ToTable("survey", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MusicalGenreId = 4,
+                            Title = "Flamenco 1"
+                        });
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("UserId", "SurveyId");
+
+                    b.HasIndex("SurveyId");
+
+                    b.ToTable("user_survey", (string)null);
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyRanking", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.Property<int>("AudioId")
+                        .HasColumnType("int")
+                        .HasColumnName("audio_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int")
+                        .HasColumnName("position");
+
+                    b.HasKey("UserId", "SurveyId", "AudioId")
+                        .HasName("pk_user_survey_ranking");
+
+                    b.HasIndex("AudioId");
+
+                    b.ToTable("user_survey_ranking", (string)null);
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveySnapshot", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.Property<string>("AnnualConcertAttendance")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("annual_concert_attendance");
+
+                    b.Property<string>("ListeningMethod")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("listening_method");
+
+                    b.HasKey("UserId", "SurveyId")
+                        .HasName("pk_user_survey_snapshot");
+
+                    b.ToTable("user_survey_snapshot", (string)null);
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
@@ -121,6 +377,109 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.ToTable("user_info_musical_genre");
                 });
 
+            modelBuilder.Entity("user_survey_snapshot_musical_genre", b =>
+                {
+                    b.Property<Guid>("user_id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("survey_id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("musical_genre_id")
+                        .HasColumnType("int");
+
+                    b.HasKey("user_id", "survey_id", "musical_genre_id");
+
+                    b.HasIndex("musical_genre_id");
+
+                    b.ToTable("user_survey_snapshot_musical_genre", (string)null);
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Audio", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_room_audio");
+
+                    b.HasOne("TFG.Domain.Entities.Surveys.Survey", "Survey")
+                        .WithMany("Audios")
+                        .HasForeignKey("SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_audio_survey");
+
+                    b.Navigation("Room");
+
+                    b.Navigation("Survey");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.MusicalGenre", "MusicalGenre")
+                        .WithMany()
+                        .HasForeignKey("MusicalGenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MusicalGenre");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.Survey", "Survey")
+                        .WithMany()
+                        .HasForeignKey("SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_survey_user_survey");
+
+                    b.HasOne("TFG.Domain.Entities.User", "User")
+                        .WithMany("UserSurveys")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_user_survey");
+
+                    b.Navigation("Survey");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyRanking", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.Audio", "Audio")
+                        .WithMany()
+                        .HasForeignKey("AudioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_audio_user_survey_ranking");
+
+                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", "UserSurvey")
+                        .WithMany("Rankings")
+                        .HasForeignKey("UserId", "SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_survey_user_survey_ranking");
+
+                    b.Navigation("Audio");
+
+                    b.Navigation("UserSurvey");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveySnapshot", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", "UserSurvey")
+                        .WithOne("Snapshot")
+                        .HasForeignKey("TFG.Domain.Entities.Surveys.UserSurveySnapshot", "UserId", "SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_survey_user_survey_snapshot");
+
+                    b.Navigation("UserSurvey");
+                });
+
             modelBuilder.Entity("TFG.Domain.Entities.UserInfo", b =>
                 {
                     b.HasOne("TFG.Domain.Entities.User", null)
@@ -145,10 +504,42 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("user_survey_snapshot_musical_genre", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.MusicalGenre", null)
+                        .WithMany()
+                        .HasForeignKey("musical_genre_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_musical_genre_user_survey_snapshot_musical_genre");
+
+                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurveySnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("user_id", "survey_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_survey_snapshot_user_survey_snapshot_musical_genre");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
+                {
+                    b.Navigation("Audios");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
+                {
+                    b.Navigation("Rankings");
+
+                    b.Navigation("Snapshot")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
                 {
                     b.Navigation("UserInfo")
                         .IsRequired();
+
+                    b.Navigation("UserSurveys");
                 });
 #pragma warning restore 612, 618
         }

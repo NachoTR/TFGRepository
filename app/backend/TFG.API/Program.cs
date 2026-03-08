@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using TFG.API.Middleware;
 using TFG.Application.Interfaces;
 using TFG.Application.UseCases;
@@ -35,10 +36,12 @@ builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenre
 builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
 builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
+builder.Services.AddScoped<IGetSurveyIntroUseCase, GetSurveyIntroUseCase>();
 
 //Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
+builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -55,6 +58,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "../../audios")),
+    RequestPath = "/audios"
+});
 
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
