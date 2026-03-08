@@ -58,7 +58,7 @@ export function SurveyIntroPage({ surveyId }: Props) {
     }
 
     if (!survey) {
-        return <div>Loading...</div>;
+        return <div>{ t.loading}</div>;
     }
 
     return (
