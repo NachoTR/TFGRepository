@@ -70,7 +70,7 @@ export function SurveyIntroPage({ surveyId }: Props) {
 
                 
                 <h2 className="text-lg font-semibold mb-4">
-                    {survey.title}
+                    {survey.surveyTitle}
                 </h2>
 
                
