@@ -67,6 +67,7 @@ namespace TFG.Domain.Entities.Surveys
             Progress.GoBack();
         }
 
+        // Completes the survey, storing the final rankings and user snapshot. Can only be called if the survey is finished.
         public void Complete(UserSurveySnapshot snapshot)
         {
             if (Progress == null || !Progress.IsFinished)
@@ -88,5 +89,14 @@ namespace TFG.Domain.Entities.Surveys
 
             Progress = null;
         }
+
+        // Cancels the ongoing survey, if any.
+        public void Cancel()
+        {
+            Progress = null;
+
+            StartedAt = null;
+        }
+
     }
 }
