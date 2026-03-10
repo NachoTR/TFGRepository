@@ -307,9 +307,8 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("survey_id");
 
                 entity.Property(e => e.StartedAt)
-                      .HasColumnName("started_at")
-                      .IsRequired();
-
+                      .HasColumnName("started_at");
+                     
                 entity.Property(e => e.CompletedAt)
                       .HasColumnName("completed_at");
 
@@ -328,6 +327,8 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey<UserSurveySnapshot>(s => new { s.UserId, s.SurveyId })
                       .HasConstraintName("fk_snapshot_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
+
+               
             });
 
             // ────────────────────────────────────────────
@@ -442,13 +443,34 @@ namespace TFG.Infrastructure.Persistence
                 entity.Property(e => e.SurveyId)
                       .HasColumnName("survey_id");
 
-                entity.Property(e => e.CurrentIndex)
-                      .HasColumnName("current_index")
-                      .IsRequired();
-
                 entity.Property(e => e.IsFinished)
                       .HasColumnName("is_finished")
                       .IsRequired();
+
+                entity.Property(e => e.StartedAt)
+                      .HasColumnName("started_at")
+                      .IsRequired();
+
+                // Persist _nextIndex as a backing field
+                entity.Property<int>("_nextIndex")
+                      .HasColumnName("next_index")
+                      .IsRequired();
+
+                // Persist _sortedPrefix as CSV
+                entity.Property<List<int>>("_sortedPrefix")
+                      .HasColumnName("sorted_prefix")
+                      .HasConversion(
+                          v => string.Join(",", v),
+                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(int.Parse)
+                                .ToList()
+                      )
+                      .Metadata.SetValueComparer(
+                          new ValueComparer<List<int>>(
+                              (c1, c2) => c1.SequenceEqual(c2),
+                              c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v)),
+                              c => c.ToList()
+                      ));
 
                 // Store the current audio order as CSV string
                 entity.Property<List<int>>("_currentOrder")

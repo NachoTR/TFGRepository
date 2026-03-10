@@ -251,7 +251,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("completed_at");
 
-                    b.Property<DateTime>("StartedAt")
+                    b.Property<DateTime?>("StartedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("started_at");
 
@@ -272,18 +272,27 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("survey_id");
 
-                    b.Property<int>("CurrentIndex")
-                        .HasColumnType("int")
-                        .HasColumnName("current_index");
-
                     b.Property<bool>("IsFinished")
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_finished");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("started_at");
 
                     b.Property<string>("_currentOrder")
                         .IsRequired()
                         .HasColumnType("longtext")
                         .HasColumnName("current_order");
+
+                    b.Property<int>("_nextIndex")
+                        .HasColumnType("int")
+                        .HasColumnName("next_index");
+
+                    b.Property<string>("_sortedPrefix")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("sorted_prefix");
 
                     b.HasKey("UserId", "SurveyId")
                         .HasName("pk_user_survey_progress");
@@ -559,8 +568,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Rankings");
 
-                    b.Navigation("Snapshot")
-                        .IsRequired();
+                    b.Navigation("Snapshot");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
