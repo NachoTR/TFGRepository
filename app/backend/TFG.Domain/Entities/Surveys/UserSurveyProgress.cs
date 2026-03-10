@@ -22,10 +22,12 @@ public class UserSurveyProgress
     public int CurrentIndex => _nextIndex - 1;
     public bool IsFinished { get; private set; }
 
+    public DateTime StartedAt { get; private set; }
+
     private UserSurveyProgress() { } // EF Core
 
     // Creates a new progress with a completely random initial order.
-    public static UserSurveyProgress CreateNew(Guid userId, int surveyId, List<int> processedAudioIds)
+    internal static UserSurveyProgress CreateNew(Guid userId, int surveyId, List<int> processedAudioIds)
     {
         if (processedAudioIds == null || processedAudioIds.Count < 2)
             throw new ArgumentException("At least 2 processed audios are required.", nameof(processedAudioIds));
@@ -47,7 +49,7 @@ public class UserSurveyProgress
     }
 
     // Returns the next pair of audios to show to the user
-    public (int leftAudioId, int rightAudioId) GetNextPair()
+    internal (int leftAudioId, int rightAudioId) GetNextPair()
     {
         if (IsFinished) throw new InvalidOperationException("Survey is finished.");
         return (_sortedPrefix[_sortedPrefix.Count - 1], _currentOrder[_nextIndex]);
@@ -55,7 +57,7 @@ public class UserSurveyProgress
 
     // Records the user's choice and updates the order (insertion-sort based step).
     // Returns true if the survey is finished.
-    public bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
+    internal bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
     {
         if (IsFinished) return true;
 
@@ -76,6 +78,7 @@ public class UserSurveyProgress
         }
 
         _nextIndex++;
+
         if (_sortedPrefix.Count == _currentOrder.Count)
             IsFinished = true;
 
@@ -84,24 +87,25 @@ public class UserSurveyProgress
 
    
     // Reverts to the previous comparison pair.
-    public void GoBack()
+    internal void GoBack()
     {
         if (_nextIndex <= 1) return;
 
         _nextIndex--;
+
         int removed = _sortedPrefix[_sortedPrefix.Count - 1];
         _sortedPrefix.RemoveAt(_sortedPrefix.Count - 1);
+
         IsFinished = false;
     }
 
     // Returns the final ranking positions (1 = most preferred).
-    public List<UserSurveyRanking> GenerateFinalRankings()
+    internal IReadOnlyList<int> GetFinalOrder()
     {
         if (!IsFinished)
-            throw new Exception("Survey is not finished yet.");
+            throw new InvalidOperationException("Survey not finished.");
 
-        return _sortedPrefix
-            .Select((audioId, index) => new UserSurveyRanking(UserId, SurveyId, audioId, index + 1))
-            .ToList();
+        return _sortedPrefix.AsReadOnly();
     }
+
 }
