@@ -7,7 +7,7 @@ namespace TFG.Domain.Entities.Surveys;
 
 
 // Represents the transient progress of a user while completing a survey via pairwise comparisons.
-// This entity contains the business logic for the ranking algorithm (bubble-sort style driven by user choices).
+// This entity contains the business logic for the ranking algorithm (insertion-sort style driven by user choices).
 public class UserSurveyProgress
 {
     public Guid UserId { get; private set; }
@@ -16,16 +16,15 @@ public class UserSurveyProgress
     private readonly List<int> _currentOrder = new();
     public IReadOnlyList<int> CurrentOrder => _currentOrder.AsReadOnly();
 
-    public int CurrentIndex { get; private set; }
-    public bool IsFinished { get; private set; }
+    private readonly List<int> _sortedPrefix = new(); // already sorted audios
+    private int _nextIndex; // index of the next audio to insert
 
-    private bool _swapOccurredInCurrentPass;
+    public int CurrentIndex => _nextIndex - 1;
+    public bool IsFinished { get; private set; }
 
     private UserSurveyProgress() { } // EF Core
 
-    
-    // Factory method that creates a new progress with a completely random initial order.
-    // Ensures the first two audios are always random.
+    // Creates a new progress with a completely random initial order.
     public static UserSurveyProgress CreateNew(Guid userId, int surveyId, List<int> processedAudioIds)
     {
         if (processedAudioIds == null || processedAudioIds.Count < 2)
@@ -42,55 +41,57 @@ public class UserSurveyProgress
         UserId = userId;
         SurveyId = surveyId;
         _currentOrder = initialOrder;
-        CurrentIndex = 0;
+        _nextIndex = 1; // start with the second audio to insert
+        _sortedPrefix.Add(_currentOrder[0]); // first audio is already "sorted"
         IsFinished = false;
-        _swapOccurredInCurrentPass = false;
     }
 
-    // Current pair number.
-    public int CurrentPairNumber => (CurrentIndex / 2) + 1;
+    // Returns the next pair of audios to show to the user
+    public (int leftAudioId, int rightAudioId) GetNextPair()
+    {
+        if (IsFinished) throw new InvalidOperationException("Survey is finished.");
+        return (_sortedPrefix[_sortedPrefix.Count - 1], _currentOrder[_nextIndex]);
+    }
 
-    // Records the user's choice and updates the order (bubble-sort based step).
+    // Records the user's choice and updates the order (insertion-sort based step).
     // Returns true if the survey is finished.
     public bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
     {
         if (IsFinished) return true;
-        if (CurrentIndex >= _currentOrder.Count - 1)
-            throw new Exception("No more comparisons available.");
 
-        if (_currentOrder[CurrentIndex] != leftAudioId || _currentOrder[CurrentIndex + 1] != rightAudioId)
-            throw new Exception("Invalid comparison pair.");
+        var (expectedLeft, expectedRight) = GetNextPair();
+        if (leftAudioId != expectedLeft || rightAudioId != expectedRight)
+            throw new Exception("Invalid audio pair.");
 
+        int currentAudio = expectedRight;
+
+        // Insert the chosen audio in the "sorted" prefix according to preference
         if (preferRight)
         {
-            (_currentOrder[CurrentIndex], _currentOrder[CurrentIndex + 1]) = (_currentOrder[CurrentIndex + 1], _currentOrder[CurrentIndex]);
-            _swapOccurredInCurrentPass = true;
+            _sortedPrefix.Insert(_sortedPrefix.Count - 1, currentAudio);
         }
-
-        CurrentIndex += 2;
-
-        if (CurrentIndex >= _currentOrder.Count - 1)
+        else
         {
-            if (!_swapOccurredInCurrentPass)
-                IsFinished = true;
-            else
-            {
-                CurrentIndex = 0;
-                _swapOccurredInCurrentPass = false;
-            }
+            _sortedPrefix.Add(currentAudio);
         }
+
+        _nextIndex++;
+        if (_sortedPrefix.Count == _currentOrder.Count)
+            IsFinished = true;
 
         return IsFinished;
     }
 
    
-    // Reverts to the previous comparison pair (supports browser back button).
+    // Reverts to the previous comparison pair.
     public void GoBack()
     {
-        if (CurrentIndex < 2) return;
-        CurrentIndex -= 2;
+        if (_nextIndex <= 1) return;
+
+        _nextIndex--;
+        int removed = _sortedPrefix[_sortedPrefix.Count - 1];
+        _sortedPrefix.RemoveAt(_sortedPrefix.Count - 1);
         IsFinished = false;
-        _swapOccurredInCurrentPass = true;
     }
 
     // Returns the final ranking positions (1 = most preferred).
@@ -99,7 +100,7 @@ public class UserSurveyProgress
         if (!IsFinished)
             throw new Exception("Survey is not finished yet.");
 
-        return _currentOrder
+        return _sortedPrefix
             .Select((audioId, index) => new UserSurveyRanking(UserId, SurveyId, audioId, index + 1))
             .ToList();
     }
