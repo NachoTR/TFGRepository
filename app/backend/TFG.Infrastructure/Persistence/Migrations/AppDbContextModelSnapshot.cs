@@ -149,11 +149,11 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<decimal>("Gmid")
-                        .HasColumnType("decimal(4,4)")
+                        .HasColumnType("decimal(6,2)")
                         .HasColumnName("gmid");
 
                     b.Property<decimal>("LF")
-                        .HasColumnType("decimal(4,4)")
+                        .HasColumnType("decimal(6,2)")
                         .HasColumnName("lf");
 
                     b.Property<string>("Name")
@@ -163,7 +163,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnName("name");
 
                     b.Property<decimal>("TRmid")
-                        .HasColumnType("decimal(4,4)")
+                        .HasColumnType("decimal(6,2)")
                         .HasColumnName("trmid");
 
                     b.HasKey("Id");
@@ -260,6 +260,35 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasIndex("SurveyId");
 
                     b.ToTable("user_survey", (string)null);
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyProgress", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.Property<int>("CurrentIndex")
+                        .HasColumnType("int")
+                        .HasColumnName("current_index");
+
+                    b.Property<bool>("IsFinished")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_finished");
+
+                    b.Property<string>("_currentOrder")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("current_order");
+
+                    b.HasKey("UserId", "SurveyId")
+                        .HasName("pk_user_survey_progress");
+
+                    b.ToTable("user_survey_progress", (string)null);
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyRanking", b =>

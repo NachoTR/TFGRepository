@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,7 +32,8 @@ namespace TFG.Infrastructure.Persistence
         internal DbSet<UserSurvey> UserSurveys => Set<UserSurvey>();
         internal DbSet<UserSurveyRanking> UserSurveyRankings => Set<UserSurveyRanking>();
         internal DbSet<UserSurveySnapshot> UserSurveySnapshots => Set<UserSurveySnapshot>();
-        
+        internal DbSet<UserSurveyProgress> UserSurveyProgresses => Set<UserSurveyProgress>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -422,6 +424,47 @@ namespace TFG.Infrastructure.Persistence
                     }
                 );
                     
+            });
+
+            // ────────────────────────────────────────────
+            // user_survey_progress (transient state during survey completion)
+            // ────────────────────────────────────────────
+            modelBuilder.Entity<UserSurveyProgress>(entity =>
+            {
+                entity.ToTable("user_survey_progress");
+
+                entity.HasKey(e => new { e.UserId, e.SurveyId })
+                      .HasName("pk_user_survey_progress");
+
+                entity.Property(e => e.UserId)
+                      .HasColumnName("user_id");
+
+                entity.Property(e => e.SurveyId)
+                      .HasColumnName("survey_id");
+
+                entity.Property(e => e.CurrentIndex)
+                      .HasColumnName("current_index")
+                      .IsRequired();
+
+                entity.Property(e => e.IsFinished)
+                      .HasColumnName("is_finished")
+                      .IsRequired();
+
+                // Store the current audio order as CSV string
+                entity.Property<List<int>>("_currentOrder")
+                      .HasColumnName("current_order")
+                      .HasConversion(
+                          v => string.Join(",", v),
+                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(int.Parse)
+                                .ToList()
+                      )
+                      .Metadata.SetValueComparer(
+                          new ValueComparer<List<int>>(
+                              (c1, c2) => c1.SequenceEqual(c2),
+                              c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v)),
+                              c => c.ToList()
+                      ));
             });
         }
     }
