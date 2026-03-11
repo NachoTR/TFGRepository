@@ -40,11 +40,16 @@ builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
 builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
 builder.Services.AddScoped<IGetSurveyIntroUseCase, GetSurveyIntroUseCase>();
+builder.Services.AddScoped<IGetNextComparisonUseCase, GetNextComparisonUseCase>();
+builder.Services.AddScoped<IRecordChoiceUseCase, RecordChoiceUseCase>();
+builder.Services.AddScoped<IGoBackUseCase, GoBackUseCase>();
+builder.Services.AddScoped<ICancelProgressUseCase, CancelProgressUseCase>();
 
 //Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
+builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
 
 //Services
 StaticFileUrlService.Configure(builder.Configuration);

@@ -5,13 +5,14 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
+using TFG.Application.Interfaces.Surveys;
 using TFG.Application.Mappers;
 using TFG.Domain.Entities.Surveys;
 using TFG.Domain.Interfaces;
 
 namespace TFG.Application.UseCases.Surveys
 {
-    public class GetNextComparisonUseCase
+    public class GetNextComparisonUseCase : IGetNextComparisonUseCase
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
         private readonly ISurveyRepository _surveyRepository;
