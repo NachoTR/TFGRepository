@@ -22,7 +22,7 @@ namespace TFG.Application.UseCases
 
         public async Task<SurveyIntroResponse> ExecuteAsync(int surveyId)
         {
-            var survey = await _surveyRepository.GetAsync(surveyId);
+            var survey = await _surveyRepository.GetByIdAsync(surveyId);
 
             if (survey == null)
             {

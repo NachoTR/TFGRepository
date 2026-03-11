@@ -18,7 +18,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
             _context = context;
         }
 
-        public async Task<Survey?> GetAsync(int surveyId)
+        public async Task<Survey?> GetByIdAsync(int surveyId)
         {
             return await _context.Surveys
                 .Include(s => s.Audios)

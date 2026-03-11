@@ -9,7 +9,7 @@ namespace TFG.Domain.Interfaces
 {
     public interface IUserSurveyRepository
     {
-        Task<UserSurvey> GetAsync(Guid userId, int surveyId);
+        Task<UserSurvey> GetByIdAsync(Guid userId, int surveyId);
         Task UpdateAsync(UserSurvey userSurvey);
     }
 }
