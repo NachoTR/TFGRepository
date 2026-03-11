@@ -37,9 +37,9 @@ namespace TFG.API.Controllers
         }
 
         [HttpPost("{surveyId}/next-comparison")]
-        public async Task<IActionResult> GetNextComparison(int surveyId, [FromBody] Guid userId)
+        public async Task<IActionResult> GetNextComparison(int surveyId, [FromBody] GetNextComparisonRequest request)
         {
-            var response = await _getNextComparison.ExecuteAsync(userId, surveyId);
+            var response = await _getNextComparison.ExecuteAsync(request.UserId, surveyId);
             return Ok(response);
         }
 
