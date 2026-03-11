@@ -301,10 +301,13 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasKey(e => new { e.UserId, e.SurveyId });
                       
                 entity.Property(e => e.UserId)
-                      .HasColumnName("user_id");
+                      .HasColumnName("user_id")
+                      .HasColumnType("char(36)")
+                      .IsRequired();
 
                 entity.Property(e => e.SurveyId)
-                      .HasColumnName("survey_id");
+                      .HasColumnName("survey_id")
+                      .IsRequired();
 
                 entity.Property(e => e.StartedAt)
                       .HasColumnName("started_at");
@@ -328,7 +331,13 @@ namespace TFG.Infrastructure.Persistence
                       .HasConstraintName("fk_snapshot_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
 
-               
+                entity.HasOne(e => e.Progress)
+                      .WithOne() 
+                      .HasForeignKey<UserSurveyProgress>(p => new { p.UserId, p.SurveyId })
+                      .HasConstraintName("fk_progress_user_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
+
+
             });
 
             // ────────────────────────────────────────────
@@ -438,7 +447,16 @@ namespace TFG.Infrastructure.Persistence
                       .HasName("pk_user_survey_progress");
 
                 entity.Property(e => e.UserId)
-                      .HasColumnName("user_id");
+                      .HasColumnName("user_id")
+                      .HasColumnType("char(36)")
+                      .HasCharSet("utf8mb4")
+                      .HasCollation("utf8mb4_unicode_ci");
+
+                entity.HasOne<UserSurvey>()
+                      .WithOne()
+                      .HasForeignKey<UserSurveyProgress>(p => new { p.UserId, p.SurveyId })
+                      .HasConstraintName("fk_progress_user_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(e => e.SurveyId)
                       .HasColumnName("survey_id");

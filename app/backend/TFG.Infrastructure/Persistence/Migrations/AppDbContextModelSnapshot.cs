@@ -485,6 +485,16 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyProgress", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", null)
+                        .WithOne("Progress")
+                        .HasForeignKey("TFG.Domain.Entities.Surveys.UserSurveyProgress", "UserId", "SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_progress_user_survey");
+                });
+
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyRanking", b =>
                 {
                     b.HasOne("TFG.Domain.Entities.Surveys.Audio", "Audio")
@@ -566,6 +576,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurvey", b =>
                 {
+                    b.Navigation("Progress");
+
                     b.Navigation("Rankings");
 
                     b.Navigation("Snapshot");
