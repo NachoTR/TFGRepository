@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.Surveys;
 
 namespace TFG.API.Controllers
 {

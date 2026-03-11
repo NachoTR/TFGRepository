@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 
-namespace TFG.Application.Interfaces
+namespace TFG.Application.Interfaces.Surveys
 {
     public interface IGetSurveyIntroUseCase
     {
