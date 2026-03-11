@@ -25,6 +25,12 @@ namespace TFG.Domain.Entities.Surveys
         private readonly List<UserSurveyRanking> _rankings = new();
         public IReadOnlyCollection<UserSurveyRanking> Rankings => _rankings.AsReadOnly();
 
+        // 1-based iteration count (1 = first iteration/comparison, 2 = second iteration/comparison and so on
+        public int CurrentIteration => Progress.CurrentIndex + 1;
+
+        // Indicates whether the audio list is sorted and the survey can be finalized.
+        public bool IsSorted => Progress.IsFinished;
+
         // Progress tracking entity for ongoing surveys.
         public UserSurveyProgress? Progress { get; private set; }
 
