@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ namespace TFG.Domain.Interfaces
 {
     public interface IUserSurveyRepository
     {
+        Task AddAsync(UserSurvey userSurvey);
         Task<UserSurvey> GetByIdAsync(Guid userId, int surveyId);
         Task UpdateAsync(UserSurvey userSurvey);
     }

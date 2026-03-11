@@ -18,6 +18,12 @@ namespace TFG.Infrastructure.Persistence.Repositories
             _context = context;
         }
 
+        public async Task AddAsync(UserSurvey userSurvey)
+        {
+            await _context.UserSurveys.AddAsync(userSurvey);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<UserSurvey> GetByIdAsync(Guid userId, int surveyId)
         {
             return await _context.UserSurveys
