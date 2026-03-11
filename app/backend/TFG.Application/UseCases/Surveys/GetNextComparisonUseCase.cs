@@ -27,26 +27,38 @@ namespace TFG.Application.UseCases.Surveys
         {
             var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
-            
-            if (userSurvey == null || userSurvey.Progress == null)
-            {
-                // If the user survey doesn't exist (the user is doing it for the first time or redoing it), create it
-                if (userSurvey == null)
-                {
-                    userSurvey = new UserSurvey(userId, surveyId);
-                }
+            var survey = await _surveyRepository.GetByIdAsync(surveyId)
+                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
-                var survey = await _surveyRepository.GetByIdAsync(surveyId)
-                             ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
+            // Extract the ids of the processed audios that are part of the survey (exclude the original audio,
+            // which is not part of the comparisons)
+            var processedIds = survey.Audios.Where(a => !a.IsOriginal).Select(a => a.Id).ToList();
 
-                var processedIds = survey.Audios.Where(a => !a.IsOriginal).Select(a => a.Id).ToList();
+            // If the user survey doesn't exist (the user is doing it for the first time),
+            // create it and add it to the database
+            if (userSurvey == null){
+                
+                userSurvey = new UserSurvey(userId, surveyId);
 
                 // Start the survey with its processed audio ids
                 userSurvey.Start(processedIds);
+
+                await _userSurveyRepository.AddAsync(userSurvey);
+
+            }
+            // The survey exists but there is no active progress
+            // This can happen if the user cancelled the survey or finished it
+            // and is now starting it again.
+            else if (userSurvey.Progress == null)
+            {
+                // Restart the survey progress
+                userSurvey.Start(processedIds);
+
+                // Persist the updated state
                 await _userSurveyRepository.UpdateAsync(userSurvey);
             }
 
-            // True if the the survey audios are sorted (notify the client that the survey is completed)
+            // True if the survey audios are sorted (notify the client that the survey is completed)
             if (userSurvey.IsSorted)
                 return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
                 userSurvey, null, null);
@@ -55,9 +67,8 @@ namespace TFG.Application.UseCases.Surveys
             var (leftId, rightId) = userSurvey.GetNextPair();
 
             // Get the audio entities for the next comparison
-            var surveyForMapping = await _surveyRepository.GetByIdAsync(surveyId);
-            var left = surveyForMapping!.Audios.First(a => a.Id == leftId);
-            var right = surveyForMapping.Audios.First(a => a.Id == rightId);
+            var left = survey.Audios.First(a => a.Id == leftId);
+            var right = survey.Audios.First(a => a.Id == rightId);
 
             return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
                 userSurvey, left, right);
