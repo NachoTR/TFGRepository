@@ -104,5 +104,11 @@ namespace TFG.Domain.Entities.Surveys
             StartedAt = null;
         }
 
+        // Returns the next pair of audio IDs to compare, or throws if the survey is not started.
+        public (int leftAudioId, int rightAudioId) GetNextPair()
+        {
+            return Progress?.GetNextPair() ?? throw new InvalidOperationException("Survey not started.");
+        }
+
     }
 }
