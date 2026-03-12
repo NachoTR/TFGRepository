@@ -24,6 +24,8 @@ public class UserSurveyProgress
 
     public DateTime StartedAt { get; private set; }
 
+    public UserSurvey UserSurvey { get; set; }
+
     private UserSurveyProgress() { } // EF Core
 
     // Creates a new progress with a completely random initial order.

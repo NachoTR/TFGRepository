@@ -332,7 +332,7 @@ namespace TFG.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(e => e.Progress)
-                      .WithOne() 
+                      .WithOne(p => p.UserSurvey) 
                       .HasForeignKey<UserSurveyProgress>(p => new { p.UserId, p.SurveyId })
                       .HasConstraintName("fk_progress_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
@@ -451,12 +451,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnType("char(36)")
                       .HasCharSet("utf8mb4")
                       .HasCollation("utf8mb4_unicode_ci");
-
-                entity.HasOne<UserSurvey>()
-                      .WithOne()
-                      .HasForeignKey<UserSurveyProgress>(p => new { p.UserId, p.SurveyId })
-                      .HasConstraintName("fk_progress_user_survey")
-                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(e => e.SurveyId)
                       .HasColumnName("survey_id");

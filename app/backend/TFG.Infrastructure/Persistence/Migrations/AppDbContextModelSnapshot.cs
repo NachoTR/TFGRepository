@@ -266,7 +266,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("char(36)")
-                        .HasColumnName("user_id");
+                        .HasColumnName("user_id")
+                        .UseCollation("utf8mb4_unicode_ci");
+
+                    MySqlPropertyBuilderExtensions.HasCharSet(b.Property<Guid>("UserId"), "utf8mb4");
 
                     b.Property<int>("SurveyId")
                         .HasColumnType("int")
@@ -487,12 +490,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyProgress", b =>
                 {
-                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", null)
+                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", "UserSurvey")
                         .WithOne("Progress")
                         .HasForeignKey("TFG.Domain.Entities.Surveys.UserSurveyProgress", "UserId", "SurveyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_progress_user_survey");
+
+                    b.Navigation("UserSurvey");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyRanking", b =>
