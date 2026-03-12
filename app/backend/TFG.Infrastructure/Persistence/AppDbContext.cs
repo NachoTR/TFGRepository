@@ -53,9 +53,15 @@ namespace TFG.Infrastructure.Persistence
                       .IsRequired();
 
                 entity.HasOne(u => u.UserInfo)
-                  .WithOne()
-                  .HasForeignKey<UserInfo>(ui => ui.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                      .WithOne()
+                      .HasForeignKey<UserInfo>(ui => ui.UserId)
+                      .HasConstraintName("fk_user_info_user")
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.UserSurveys)
+                      .WithOne(u => u.User)
+                      .HasForeignKey(e => e.UserId)
+                      .HasConstraintName("fk_user_survey_user");
 
             });
 
@@ -281,6 +287,12 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("musical_genre_id")
                       .IsRequired();
 
+                entity.HasMany(e => e.UserSurveys)
+                      .WithOne(us => us.Survey)
+                      .HasForeignKey(us => us.SurveyId)
+                      .HasConstraintName("fk_user_survey_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
+
                 entity.HasMany(e => e.Audios)
                       .WithOne(a => a.Survey)
                       .HasForeignKey(a => a.SurveyId)
@@ -315,16 +327,7 @@ namespace TFG.Infrastructure.Persistence
                 entity.Property(e => e.CompletedAt)
                       .HasColumnName("completed_at");
 
-                entity.HasOne(e => e.User)
-                      .WithMany(u => u.UserSurveys)
-                      .HasForeignKey(e => e.UserId)
-                      .HasConstraintName("fk_user_user_survey");
-
-                entity.HasOne(e => e.Survey)
-                      .WithMany()
-                      .HasForeignKey(e => e.SurveyId)
-                      .HasConstraintName("fk_survey_user_survey");
-
+                
                 entity.HasOne(e => e.Snapshot)
                       .WithOne(s => s.UserSurvey)
                       .HasForeignKey<UserSurveySnapshot>(s => new { s.UserId, s.SurveyId })
@@ -332,12 +335,17 @@ namespace TFG.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(e => e.Progress)
-                      .WithOne(p => p.UserSurvey) 
-                      .HasForeignKey<UserSurveyProgress>(p => new { p.UserId, p.SurveyId })
+                      .WithOne(s => s.UserSurvey) 
+                      .HasForeignKey<UserSurveyProgress>(s => new { s.UserId, s.SurveyId })
                       .HasConstraintName("fk_progress_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
 
-
+               entity.HasMany(e => e.Rankings)
+                     .WithOne(s => s.UserSurvey)
+                     .HasForeignKey(e => new { e.UserId, e.SurveyId })
+                     .HasConstraintName("fk_ranking_user_survey")
+                     .OnDelete(DeleteBehavior.Cascade);
+               
             });
 
             // ────────────────────────────────────────────
@@ -363,12 +371,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("position")
                       .IsRequired();
 
-                entity.HasOne(e => e.UserSurvey)
-                      .WithMany(us => us.Rankings)
-                      .HasForeignKey(e => new { e.UserId, e.SurveyId })
-                      .HasConstraintName("fk_user_survey_user_survey_ranking")
-                      .OnDelete(DeleteBehavior.Cascade);
-
                 entity.HasOne(e => e.Audio)
                       .WithMany()
                       .HasForeignKey(e => e.AudioId)
@@ -376,6 +378,9 @@ namespace TFG.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.Restrict);
             });
 
+            // ────────────────────────────────────────────
+            // user_survey_snapshot
+            // ────────────────────────────────────────────
             modelBuilder.Entity<UserSurveySnapshot>(entity =>
             {
                 entity.ToTable("user_survey_snapshot");
@@ -398,12 +403,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("listening_method")
                       .HasConversion(new ListeningMethodConverter())
                       .IsRequired();
-
-                entity.HasOne(e => e.UserSurvey)
-                      .WithOne(us => us.Snapshot)
-                      .HasForeignKey<UserSurveySnapshot>(e => new { e.UserId, e.SurveyId })
-                      .HasConstraintName("fk_user_survey_user_survey_snapshot")
-                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasMany(e => e.MusicalGenres)
                 .WithMany()
@@ -447,11 +446,8 @@ namespace TFG.Infrastructure.Persistence
                       .HasName("pk_user_survey_progress");
 
                 entity.Property(e => e.UserId)
-                      .HasColumnName("user_id")
-                      .HasColumnType("char(36)")
-                      .HasCharSet("utf8mb4")
-                      .HasCollation("utf8mb4_unicode_ci");
-
+                      .HasColumnName("user_id");
+                      
                 entity.Property(e => e.SurveyId)
                       .HasColumnName("survey_id");
 
