@@ -46,8 +46,8 @@ namespace TFG.API.Controllers
         [HttpPost("{surveyId}/record-choice")]
         public async Task<IActionResult> RecordChoice(int surveyId, [FromBody] RecordChoiceRequest request)
         {
-            var response = await _recordChoice.ExecuteAsync(surveyId, request);
-            return Ok(response);
+            bool finished = await _recordChoice.ExecuteAsync(surveyId, request);
+            return Ok(finished);
         }
 
         [HttpPost("{surveyId}/go-back")]

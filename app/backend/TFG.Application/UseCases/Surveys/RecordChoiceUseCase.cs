@@ -16,20 +16,14 @@ namespace TFG.Application.UseCases.Surveys
     public class RecordChoiceUseCase : IRecordChoiceUseCase
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
-        private readonly IUserRepository _userRepository;
-        private readonly ISurveyRepository _surveyRepository;
-
-        public RecordChoiceUseCase(
-            IUserSurveyRepository userSurveyRepository,
-            IUserRepository userRepository,
-            ISurveyRepository surveyRepository)
-        {
+        
+        public RecordChoiceUseCase(IUserSurveyRepository userSurveyRepository){
+            
             _userSurveyRepository = userSurveyRepository;
-            _userRepository = userRepository;
-            _surveyRepository = surveyRepository;
+           
         }
 
-        public async Task<GetNextComparisonResponse> ExecuteAsync(int surveyId, RecordChoiceRequest request)
+        public async Task<bool> ExecuteAsync(int surveyId, RecordChoiceRequest request)
         {
             
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId)
@@ -40,23 +34,7 @@ namespace TFG.Application.UseCases.Surveys
 
             await _userSurveyRepository.UpdateAsync(userSurvey);
 
-            if (Finished){
-
-                // Notify the client that the survey is complete 
-                return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
-                userSurvey, null, null);
-
-            }
-
-            var (leftId, rightId) = userSurvey.GetNextPair();
-
-            var survey = await _surveyRepository.GetByIdAsync(surveyId);
-            var left = survey!.Audios.First(a => a.Id == leftId);
-            var right = survey.Audios.First(a => a.Id == rightId);
-
-            // Give to the client the next comparison to solve
-            return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
-                userSurvey, left, right);
+            return Finished;
         }
     }
 }

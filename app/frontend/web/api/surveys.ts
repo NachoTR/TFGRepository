@@ -45,7 +45,7 @@ export async function recordChoice(surveyId: number, userId: string, payload: {
         throw new Error(error.description ||"Failed to record choice");
     }
 
-    return response.json();
+    return response.json() as Promise<boolean>;
 }
 
 export async function goBack(surveyId: number, userId: string) {
