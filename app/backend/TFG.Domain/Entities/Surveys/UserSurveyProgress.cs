@@ -6,21 +6,37 @@ using TFG.Domain.Exceptions;
 namespace TFG.Domain.Entities.Surveys;
 
 
-// Represents the transient progress of a user while completing a survey via pairwise comparisons.
-// This entity contains the business logic for the ranking algorithm (insertion-sort style driven by user choices).
+// Represents the the progress of a user ranking 4 audios using a decision tree.
+// This entity contains the business logic for the ranking algorithm and maintains state for each iteration, allowing for unlimited backward navigation.
 public class UserSurveyProgress
 {
     public Guid UserId { get; private set; }
     public int SurveyId { get; private set; }
 
-    private readonly List<int> _currentOrder = new();
-    public IReadOnlyList<int> CurrentOrder => _currentOrder.AsReadOnly();
-
-    private readonly List<int> _sortedPrefix = new(); // already sorted audios
-    private int _nextIndex; // index of the next audio to insert
-
-    public int CurrentIndex => _nextIndex - 1;
+    // The initial and randomized order of audios for this survey.
+    private readonly List<int> _initialOrder = new();
+    
+    // Indicates if the survey has been fully completed (all 5 comparisons done).
     public bool IsFinished { get; private set; }
+
+    // Zero-based internal iteration counter (0..4)
+    private int _iteration;
+
+    // Returns the current iteration in 1-based counting (1..5).
+    public int Iteration => _iteration + 1;
+
+    // Decision tree state variables
+    private int _winnerAB;
+    private int _loserAB;
+    private int _winnerCD;
+    private int _loserCD;
+    private int _top;
+    private int _mid1;
+    private int _mid2;
+    private int _bottom;
+
+    // Stack of previous states to allow unlimited GoBack functionality.
+    private readonly Stack<StateSnapshot> _history = new();
 
     public DateTime StartedAt { get; private set; }
 
@@ -29,13 +45,13 @@ public class UserSurveyProgress
     private UserSurveyProgress() { } // EF Core
 
     // Creates a new progress with a completely random initial order.
-    internal static UserSurveyProgress CreateNew(Guid userId, int surveyId, List<int> processedAudioIds)
+    internal static UserSurveyProgress CreateNew(Guid userId, int surveyId, List<int> audioIds)
     {
-        if (processedAudioIds == null || processedAudioIds.Count < 2)
-            throw new ArgumentException("At least 2 processed audios are required.", nameof(processedAudioIds));
+        if (audioIds.Count != 4)
+            throw new ArgumentException("Decision tree requires exactly 4 audios.");
 
         var rng = new Random();
-        var shuffled = processedAudioIds.OrderBy(_ => rng.Next()).ToList();
+        var shuffled = audioIds.OrderBy(_ => rng.Next()).ToList();
 
         return new UserSurveyProgress(userId, surveyId, shuffled);
     }
@@ -44,61 +60,82 @@ public class UserSurveyProgress
     {
         UserId = userId;
         SurveyId = surveyId;
-        _currentOrder = initialOrder;
-        _nextIndex = 1; // start with the second audio to insert
-        _sortedPrefix.Add(_currentOrder[0]); // first audio is already "sorted"
+        StartedAt = DateTime.UtcNow;
+        _initialOrder = initialOrder;
+        _iteration = 0;
         IsFinished = false;
     }
 
     // Returns the next pair of audios to show to the user
     internal (int leftAudioId, int rightAudioId) GetNextPair()
     {
-        if (IsFinished) throw new InvalidOperationException("Survey is finished.");
-        return (_sortedPrefix[_sortedPrefix.Count - 1], _currentOrder[_nextIndex]);
+       
+
+        return _iteration switch
+        {
+            0 => (_initialOrder[0], _initialOrder[1]),
+            1 => (_initialOrder[2], _initialOrder[3]),
+            2 => (_winnerAB, _winnerCD),
+            3 => (_loserAB, _loserCD),
+            4 => (_mid1, _mid2),
+            _ => throw new InvalidOperationException("Invalid iteration state.")
+        };
     }
 
-    // Records the user's choice and updates the order (insertion-sort based step).
+    // Records the user's choice and updates the order.
     // Returns true if the survey is finished.
+    // Updates the decision tree and iteration counter.
     internal bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
     {
         if (IsFinished) return true;
 
         var (expectedLeft, expectedRight) = GetNextPair();
         if (leftAudioId != expectedLeft || rightAudioId != expectedRight)
-            throw new Exception("Invalid audio pair.");
+            throw new ArgumentException("Invalid audio pair.");
 
-        int currentAudio = expectedRight;
+        SaveSnapshot(); // Save state for GoBack
 
-        // Insert the chosen audio in the "sorted" prefix according to preference
-        if (preferRight)
+        int winner = preferRight ? rightAudioId : leftAudioId;
+        int loser = preferRight ? leftAudioId : rightAudioId;
+
+        // Update tree based on iteration
+        switch (_iteration)
         {
-            _sortedPrefix.Insert(_sortedPrefix.Count - 1, currentAudio);
-        }
-        else
-        {
-            _sortedPrefix.Add(currentAudio);
+            case 0: _winnerAB = winner; _loserAB = loser; break;
+            case 1: _winnerCD = winner; _loserCD = loser; break;
+            case 2: _top = winner; _mid1 = loser; break;
+            case 3: _mid2 = winner; _bottom = loser; break;
+            case 4:
+                // Ensure mid1/mid2 order is correct
+                if (_mid2 == winner)
+                    (_mid1, _mid2) = (_mid2, _mid1);
+                break;
         }
 
-        _nextIndex++;
-
-        if (_sortedPrefix.Count == _currentOrder.Count)
-            IsFinished = true;
+        _iteration++;
+        if (_iteration > 4) IsFinished = true;
 
         return IsFinished;
+
     }
 
-   
     // Reverts to the previous comparison pair.
     internal void GoBack()
     {
-        if (_nextIndex <= 1) return;
+        if (_history.Count == 0) return;
 
-        _nextIndex--;
+        var s = _history.Pop();
 
-        int removed = _sortedPrefix[_sortedPrefix.Count - 1];
-        _sortedPrefix.RemoveAt(_sortedPrefix.Count - 1);
-
-        IsFinished = false;
+        _iteration = s.Iteration;
+        _winnerAB = s.WinnerAB;
+        _loserAB = s.LoserAB;
+        _winnerCD = s.WinnerCD;
+        _loserCD = s.LoserCD;
+        _top = s.Top;
+        _mid1 = s.Mid1;
+        _mid2 = s.Mid2;
+        _bottom = s.Bottom;
+        IsFinished = s.IsFinished;
     }
 
     // Returns the final ranking positions (1 = most preferred).
@@ -107,7 +144,39 @@ public class UserSurveyProgress
         if (!IsFinished)
             throw new InvalidOperationException("Survey not finished.");
 
-        return _sortedPrefix.AsReadOnly();
+        return new List<int> { _top, _mid1, _mid2, _bottom };
     }
 
+    // Saves the current state into the history stack for GoBack functionality.
+    private void SaveSnapshot()
+    {
+        _history.Push(new StateSnapshot
+        {
+            Iteration = _iteration,
+            WinnerAB = _winnerAB,
+            LoserAB = _loserAB,
+            WinnerCD = _winnerCD,
+            LoserCD = _loserCD,
+            Top = _top,
+            Mid1 = _mid1,
+            Mid2 = _mid2,
+            Bottom = _bottom,
+            IsFinished = IsFinished
+        });
+    }
+
+    // Serializable snapshot used for persisting history.
+    private class StateSnapshot
+    {
+        public int Iteration { get; set; }
+        public int WinnerAB { get; set; }
+        public int LoserAB { get; set; }
+        public int WinnerCD { get; set; }
+        public int LoserCD { get; set; }
+        public int Top { get; set; }
+        public int Mid1 { get; set; }
+        public int Mid2 { get; set; }
+        public int Bottom { get; set; }
+        public bool IsFinished { get; set; }
+    }
 }

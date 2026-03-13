@@ -26,10 +26,10 @@ namespace TFG.Domain.Entities.Surveys
         public IReadOnlyCollection<UserSurveyRanking> Rankings => _rankings.AsReadOnly();
 
         // 1-based iteration count (1 = first iteration/comparison, 2 = second iteration/comparison and so on
-        public int CurrentIteration => Progress.CurrentIndex + 1;
+        public int CurrentIteration => Progress?.Iteration ?? 0;
 
         // Indicates whether the audio list is sorted and the survey can be finalized.
-        public bool IsSorted => Progress.IsFinished;
+        public bool IsSorted => Progress?.IsFinished ?? false;
 
         // Progress tracking entity for ongoing surveys.
         public UserSurveyProgress? Progress { get; private set; }
@@ -40,22 +40,19 @@ namespace TFG.Domain.Entities.Surveys
         {
             UserId = userId;
             SurveyId = surveyId;
-            StartedAt = DateTime.UtcNow;
+          
         }
 
-        // Starts a new survey for the user with the given audio IDs to rank.
+        // Starts a new survey for the user with the survey audio IDs to rank.
         public void Start(List<int> audioIds)
         {
-            if (Progress != null)
-                throw new InvalidOperationException("Survey already in progress.");
-
+           
             Progress = UserSurveyProgress.CreateNew(UserId, SurveyId, audioIds);
 
-            StartedAt = Progress.StartedAt;
-
-            CompletedAt = null;
         }
 
+
+        // Returns true if the survey is finished after recording the user's choice.
         public bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
         {
             if (Progress == null)
@@ -76,22 +73,20 @@ namespace TFG.Domain.Entities.Surveys
         // Completes the survey, storing the final rankings and user snapshot. Can only be called if the survey is finished.
         public void Complete(UserSurveySnapshot snapshot)
         {
-            if (Progress == null || !Progress.IsFinished)
-                throw new InvalidOperationException("Survey not finished.");
+            if (Progress == null)
+                throw new InvalidOperationException("Survey not started.");
 
             var order = Progress.GetFinalOrder();
 
-            var rankings = order
-                .Select((audioId, index) =>
-                    new UserSurveyRanking(UserId, SurveyId, audioId, index + 1))
-                .ToList();
+            _rankings.Clear();
+
+            for (int i = 0; i < order.Count; i++)
+                _rankings.Add(new UserSurveyRanking(UserId, SurveyId, order[i], i + 1));
 
             Snapshot = snapshot;
 
+            StartedAt = Progress.StartedAt;
             CompletedAt = DateTime.UtcNow;
-
-            _rankings.Clear();
-            _rankings.AddRange(rankings);
 
             Progress = null;
         }
@@ -99,14 +94,15 @@ namespace TFG.Domain.Entities.Surveys
         // Cancels the ongoing survey, if any.
         public void Cancel()
         {
+            
             Progress = null;
 
-            StartedAt = null;
         }
 
         // Returns the next pair of audio IDs to compare, or throws if the survey is not started.
         public (int leftAudioId, int rightAudioId) GetNextPair()
         {
+            
             return Progress?.GetNextPair() ?? throw new InvalidOperationException("Survey not started.");
         }
 
