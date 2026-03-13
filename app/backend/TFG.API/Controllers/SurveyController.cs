@@ -53,8 +53,8 @@ namespace TFG.API.Controllers
         [HttpPost("{surveyId}/go-back")]
         public async Task<IActionResult> GoBack(int surveyId, [FromBody] GoBackRequest request)
         {
-            var response = await _goBack.ExecuteAsync(surveyId, request);
-            return Ok(response);
+            await _goBack.ExecuteAsync(surveyId, request);
+            return NoContent();
         }
 
         [HttpDelete("{surveyId}/progress")]

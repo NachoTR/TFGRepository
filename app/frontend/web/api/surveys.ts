@@ -61,7 +61,6 @@ export async function goBack(surveyId: number, userId: string) {
         throw new Error(error.description || "Failed to go back");
     }
 
-    return response.json();
 }
 
 export async function cancelSurveyProgress(surveyId: number, userId: string) {
