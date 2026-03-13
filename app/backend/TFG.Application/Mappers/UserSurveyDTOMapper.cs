@@ -12,13 +12,13 @@ namespace TFG.Application.Mappers
 {
     internal class UserSurveyDTOMapper
     {
-        public static NextComparisonResponse FromDomainToNextComparisonResponse(
+        public static GetNextComparisonResponse FromDomainToGetNextComparisonResponse(
               UserSurvey userSurvey,
               Audio? leftAudio,
               Audio? rightAudio
             )
         {
-            return new NextComparisonResponse
+            return new GetNextComparisonResponse
             {
                 SurveyId = userSurvey.SurveyId,
                 LeftAudio = leftAudio == null ? null : new ProcessedAudioDto

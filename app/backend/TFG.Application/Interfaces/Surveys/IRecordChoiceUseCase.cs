@@ -10,6 +10,6 @@ namespace TFG.Application.Interfaces.Surveys
 {
     public interface IRecordChoiceUseCase
     {
-        Task<NextComparisonResponse> ExecuteAsync(int surveyId, RecordChoiceRequest request);
+        Task<GetNextComparisonResponse> ExecuteAsync(int surveyId, RecordChoiceRequest request);
     }
 }

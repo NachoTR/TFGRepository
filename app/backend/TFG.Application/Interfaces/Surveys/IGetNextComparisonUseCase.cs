@@ -9,6 +9,6 @@ namespace TFG.Application.Interfaces.Surveys
 {
     public interface IGetNextComparisonUseCase
     {
-        Task<NextComparisonResponse> ExecuteAsync(Guid userId, int surveyId);
+        Task<GetNextComparisonResponse> ExecuteAsync(Guid userId, int surveyId);
     }
 }

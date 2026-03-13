@@ -29,7 +29,7 @@ namespace TFG.Application.UseCases.Surveys
             _surveyRepository = surveyRepository;
         }
 
-        public async Task<NextComparisonResponse> ExecuteAsync(int surveyId, RecordChoiceRequest request)
+        public async Task<GetNextComparisonResponse> ExecuteAsync(int surveyId, RecordChoiceRequest request)
         {
             
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId)
@@ -50,7 +50,7 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.UpdateAsync(userSurvey);
 
                 // Notify the client that the survey is complete 
-                return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
+                return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, null, null);
             }
 
@@ -61,7 +61,7 @@ namespace TFG.Application.UseCases.Surveys
             var right = survey.Audios.First(a => a.Id == rightId);
 
             // Give to the client the next comparison to solve
-            return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
+            return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, left, right);
         }
     }

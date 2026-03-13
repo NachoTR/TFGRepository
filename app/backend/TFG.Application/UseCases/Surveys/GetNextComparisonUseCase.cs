@@ -23,7 +23,7 @@ namespace TFG.Application.UseCases.Surveys
             _surveyRepository = surveyRepository;
         }
 
-        public async Task<NextComparisonResponse> ExecuteAsync(Guid userId, int surveyId)
+        public async Task<GetNextComparisonResponse> ExecuteAsync(Guid userId, int surveyId)
         {
             var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
@@ -60,7 +60,7 @@ namespace TFG.Application.UseCases.Surveys
 
             // True if the survey audios are sorted (notify the client that the survey is completed)
             if (userSurvey.IsSorted)
-                return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
+                return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, null, null);
 
             // Get the audio ids for the next comparison
@@ -70,7 +70,7 @@ namespace TFG.Application.UseCases.Surveys
             var left = survey.Audios.First(a => a.Id == leftId);
             var right = survey.Audios.First(a => a.Id == rightId);
 
-            return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
+            return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, left, right);
         }
     }

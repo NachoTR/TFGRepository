@@ -23,7 +23,7 @@ namespace TFG.Application.UseCases.Surveys
             _surveyRepository = surveyRepository;
         }
 
-        public async Task<NextComparisonResponse> ExecuteAsync(int surveyId, GoBackRequest request)
+        public async Task<GetNextComparisonResponse> ExecuteAsync(int surveyId, GoBackRequest request)
         {
             
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId)
@@ -39,7 +39,7 @@ namespace TFG.Application.UseCases.Surveys
             var right = survey.Audios.First(a => a.Id == rightId);
 
             // Send to the client the previous comparison.
-            return UserSurveyDTOMapper.FromDomainToNextComparisonResponse(
+            return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, left, right);
         }
     }

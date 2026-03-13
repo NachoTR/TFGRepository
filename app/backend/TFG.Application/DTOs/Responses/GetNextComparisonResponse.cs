@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TFG.Application.DTOs.Responses
 {
-    public class NextComparisonResponse
+    public class GetNextComparisonResponse
     {
         public int SurveyId { get; set; }
         public ProcessedAudioDto? LeftAudio { get; set; } = null!;
