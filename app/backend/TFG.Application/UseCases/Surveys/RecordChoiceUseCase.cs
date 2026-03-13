@@ -36,22 +36,16 @@ namespace TFG.Application.UseCases.Surveys
                              ?? throw new HttpException(400, "Survey not started","Survey not started. Please, execute get next comparison first", "SURVEY_NOT_STARTED");
 
             // Record the user's choice for the current comparison
-            userSurvey.RecordChoice(request.PreferRight);
+            bool Finished = userSurvey.RecordChoice(request.PreferRight);
 
             await _userSurveyRepository.UpdateAsync(userSurvey);
 
-            // If the audio preference list is sorted, complete the survey and save the user info snapshot
-            if (userSurvey.IsSorted)
-            {
-                var user = await _userRepository.GetByIdAsync(request.UserId)
-                           ?? throw new HttpException(404, "User not found", "The user with the id " + request.UserId + " was not found", "USER_NOT_FOUND");
-
-                userSurvey.Complete();
-                await _userSurveyRepository.UpdateAsync(userSurvey);
+            if (Finished){
 
                 // Notify the client that the survey is complete 
                 return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, null, null);
+
             }
 
             var (leftId, rightId) = userSurvey.GetNextPair();

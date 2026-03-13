@@ -55,7 +55,14 @@ namespace TFG.Domain.Entities.Surveys
             if (Progress == null)
                 throw new InvalidOperationException("Survey not started.");
 
-            return Progress.RecordChoice(preferRight);
+            
+            if(Progress.RecordChoice(preferRight)) {
+
+                Complete();
+                return true;
+            }
+
+            return false;
         }
 
         // Allows the user to go back to the previous comparison step (if not at the beginning).
@@ -68,7 +75,7 @@ namespace TFG.Domain.Entities.Surveys
         }
 
         // Completes the survey, storing the final rankings and user snapshot. Can only be called if the survey is finished.
-        public void Complete()
+        private void Complete()
         {
             if (Progress == null)
                 throw new InvalidOperationException("Survey not started.");
