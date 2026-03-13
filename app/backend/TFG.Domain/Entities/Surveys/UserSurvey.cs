@@ -50,12 +50,12 @@ namespace TFG.Domain.Entities.Surveys
 
 
         // Returns true if the survey is finished after recording the user's choice.
-        public bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
+        public bool RecordChoice(bool preferRight)
         {
             if (Progress == null)
                 throw new InvalidOperationException("Survey not started.");
 
-            return Progress.RecordChoice(leftAudioId, rightAudioId, preferRight);
+            return Progress.RecordChoice(preferRight);
         }
 
         // Allows the user to go back to the previous comparison step (if not at the beginning).

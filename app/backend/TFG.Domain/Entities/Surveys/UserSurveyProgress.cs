@@ -85,18 +85,16 @@ public class UserSurveyProgress
     // Records the user's choice and updates the order.
     // Returns true if the survey is finished.
     // Updates the decision tree and iteration counter.
-    internal bool RecordChoice(int leftAudioId, int rightAudioId, bool preferRight)
+    internal bool RecordChoice(bool preferRight)
     {
         if (IsFinished) return true;
 
-        var (expectedLeft, expectedRight) = GetNextPair();
-        if (leftAudioId != expectedLeft || rightAudioId != expectedRight)
-            throw new ArgumentException("Invalid audio pair.");
-
+        var (LeftAudioId, RightAudioId) = GetNextPair();
+        
         SaveSnapshot(); // Save state for GoBack
 
-        int winner = preferRight ? rightAudioId : leftAudioId;
-        int loser = preferRight ? leftAudioId : rightAudioId;
+        int winner = preferRight ? RightAudioId : LeftAudioId;
+        int loser = preferRight ? LeftAudioId : RightAudioId;
 
         // Update tree based on iteration
         switch (_iteration)
