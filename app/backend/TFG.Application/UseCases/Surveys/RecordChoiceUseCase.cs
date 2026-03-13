@@ -35,8 +35,10 @@ namespace TFG.Application.UseCases.Surveys
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId)
                              ?? throw new HttpException(400, "Survey not started","Survey not started. Please, execute get next comparison first", "SURVEY_NOT_STARTED");
 
+            var (leftId, rightId) = userSurvey.GetNextPair();
+
             // Record the user's choice for the current comparison
-            userSurvey.RecordChoice(request.LeftAudioId, request.RightAudioId, request.PreferRight);
+            userSurvey.RecordChoice(leftId, rightId, request.PreferRight);
 
             await _userSurveyRepository.UpdateAsync(userSurvey);
 
@@ -54,7 +56,7 @@ namespace TFG.Application.UseCases.Surveys
                 userSurvey, null, null);
             }
 
-            var (leftId, rightId) = userSurvey.GetNextPair();
+          
             var survey = await _surveyRepository.GetByIdAsync(surveyId);
             var left = survey!.Audios.First(a => a.Id == leftId);
             var right = survey.Audios.First(a => a.Id == rightId);

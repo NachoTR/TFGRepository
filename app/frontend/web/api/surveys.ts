@@ -31,9 +31,7 @@ export async function getNextComparison(surveyId: number, userId: string) {
 }
 
 export async function recordChoice(surveyId: number, userId: string, payload: {
-    leftAudioId: number;
-    rightAudioId: number;
-    preferRight: boolean;
+   preferRight: boolean;
 }) {
 
     const response = await fetch(`${API_BASE}/surveys/${surveyId}/record-choice`, {
