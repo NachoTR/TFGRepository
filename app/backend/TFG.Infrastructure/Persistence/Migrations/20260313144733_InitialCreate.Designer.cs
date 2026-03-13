@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260313132045_InitialCreate")]
+    [Migration("20260313144733_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -361,32 +361,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.ToTable("user_survey_ranking", (string)null);
                 });
 
-            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveySnapshot", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("user_id");
-
-                    b.Property<int>("SurveyId")
-                        .HasColumnType("int")
-                        .HasColumnName("survey_id");
-
-                    b.Property<string>("AnnualConcertAttendance")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("annual_concert_attendance");
-
-                    b.Property<string>("ListeningMethod")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("listening_method");
-
-                    b.HasKey("UserId", "SurveyId")
-                        .HasName("pk_user_survey_snapshot");
-
-                    b.ToTable("user_survey_snapshot", (string)null);
-                });
-
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -448,24 +422,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasIndex("user_id");
 
                     b.ToTable("user_info_musical_genre");
-                });
-
-            modelBuilder.Entity("user_survey_snapshot_musical_genre", b =>
-                {
-                    b.Property<Guid>("user_id")
-                        .HasColumnType("char(36)");
-
-                    b.Property<int>("survey_id")
-                        .HasColumnType("int");
-
-                    b.Property<int>("musical_genre_id")
-                        .HasColumnType("int");
-
-                    b.HasKey("user_id", "survey_id", "musical_genre_id");
-
-                    b.HasIndex("musical_genre_id");
-
-                    b.ToTable("user_survey_snapshot_musical_genre", (string)null);
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Audio", b =>
@@ -553,18 +509,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("UserSurvey");
                 });
 
-            modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveySnapshot", b =>
-                {
-                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurvey", "UserSurvey")
-                        .WithOne("Snapshot")
-                        .HasForeignKey("TFG.Domain.Entities.Surveys.UserSurveySnapshot", "UserId", "SurveyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_snapshot_user_survey");
-
-                    b.Navigation("UserSurvey");
-                });
-
             modelBuilder.Entity("TFG.Domain.Entities.UserInfo", b =>
                 {
                     b.HasOne("TFG.Domain.Entities.User", null)
@@ -590,23 +534,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("user_survey_snapshot_musical_genre", b =>
-                {
-                    b.HasOne("TFG.Domain.Entities.MusicalGenre", null)
-                        .WithMany()
-                        .HasForeignKey("musical_genre_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_musical_genre_user_survey_snapshot_musical_genre");
-
-                    b.HasOne("TFG.Domain.Entities.Surveys.UserSurveySnapshot", null)
-                        .WithMany()
-                        .HasForeignKey("user_id", "survey_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_survey_snapshot_user_survey_snapshot_musical_genre");
-                });
-
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
                 {
                     b.Navigation("Audios");
@@ -619,8 +546,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("Progress");
 
                     b.Navigation("Rankings");
-
-                    b.Navigation("Snapshot");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>

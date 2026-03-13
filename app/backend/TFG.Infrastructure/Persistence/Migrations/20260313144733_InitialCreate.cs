@@ -255,55 +255,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
-            migrationBuilder.CreateTable(
-                name: "user_survey_snapshot",
-                columns: table => new
-                {
-                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    survey_id = table.Column<int>(type: "int", nullable: false),
-                    annual_concert_attendance = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    listening_method = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_user_survey_snapshot", x => new { x.user_id, x.survey_id });
-                    table.ForeignKey(
-                        name: "fk_snapshot_user_survey",
-                        columns: x => new { x.user_id, x.survey_id },
-                        principalTable: "user_survey",
-                        principalColumns: new[] { "user_id", "survey_id" },
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "user_survey_snapshot_musical_genre",
-                columns: table => new
-                {
-                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    survey_id = table.Column<int>(type: "int", nullable: false),
-                    musical_genre_id = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_user_survey_snapshot_musical_genre", x => new { x.user_id, x.survey_id, x.musical_genre_id });
-                    table.ForeignKey(
-                        name: "fk_musical_genre_user_survey_snapshot_musical_genre",
-                        column: x => x.musical_genre_id,
-                        principalTable: "musical_genre",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_user_survey_snapshot_user_survey_snapshot_musical_genre",
-                        columns: x => new { x.user_id, x.survey_id },
-                        principalTable: "user_survey_snapshot",
-                        principalColumns: new[] { "user_id", "survey_id" },
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
             migrationBuilder.InsertData(
                 table: "musical_genre",
                 columns: new[] { "id", "musical_genre_name" },
@@ -378,11 +329,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 name: "IX_user_survey_ranking_audio_id",
                 table: "user_survey_ranking",
                 column: "audio_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_user_survey_snapshot_musical_genre_musical_genre_id",
-                table: "user_survey_snapshot_musical_genre",
-                column: "musical_genre_id");
         }
 
         /// <inheritdoc />
@@ -398,22 +344,16 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 name: "user_survey_ranking");
 
             migrationBuilder.DropTable(
-                name: "user_survey_snapshot_musical_genre");
-
-            migrationBuilder.DropTable(
                 name: "user_info");
 
             migrationBuilder.DropTable(
                 name: "audio");
 
             migrationBuilder.DropTable(
-                name: "user_survey_snapshot");
+                name: "user_survey");
 
             migrationBuilder.DropTable(
                 name: "room");
-
-            migrationBuilder.DropTable(
-                name: "user_survey");
 
             migrationBuilder.DropTable(
                 name: "survey");

@@ -28,8 +28,6 @@ namespace TFG.Infrastructure.Persistence.Repositories
         {
             return await _context.UserSurveys
             .Include(us => us.Progress)
-            .Include(us => us.Snapshot)
-            .ThenInclude(uss => uss.MusicalGenres)
             .Include(us => us.Rankings)
             .FirstOrDefaultAsync(us => us.UserId == userId && us.SurveyId == surveyId);
         }
@@ -38,8 +36,6 @@ namespace TFG.Infrastructure.Persistence.Repositories
         {
             var entity = await _context.UserSurveys
                 .Include(us => us.Progress)
-                .Include(us => us.Snapshot)
-                .ThenInclude(uss => uss.MusicalGenres)
                 .Include(us => us.Rankings)
                 .FirstOrDefaultAsync(us => us.UserId == userSurvey.UserId && us.SurveyId == userSurvey.SurveyId);
 

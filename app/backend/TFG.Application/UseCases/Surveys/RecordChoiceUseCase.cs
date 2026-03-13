@@ -46,14 +46,7 @@ namespace TFG.Application.UseCases.Surveys
                 var user = await _userRepository.GetByIdAsync(request.UserId)
                            ?? throw new HttpException(404, "User not found", "The user with the id " + request.UserId + " was not found", "USER_NOT_FOUND");
 
-                // Save current user info 
-                var snapshot = new UserSurveySnapshot(
-                    request.UserId, surveyId,
-                    user.UserInfo.AnnualConcertAttendance,
-                    user.UserInfo.ListeningMethod,
-                    user.UserInfo.MusicalGenres);
-
-                userSurvey.Complete(snapshot);
+                userSurvey.Complete();
                 await _userSurveyRepository.UpdateAsync(userSurvey);
 
                 // Notify the client that the survey is complete 

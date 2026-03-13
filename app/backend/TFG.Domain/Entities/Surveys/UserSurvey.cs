@@ -19,9 +19,6 @@ namespace TFG.Domain.Entities.Surveys
         public DateTime? StartedAt { get; private set; }
         public DateTime? CompletedAt { get; private set; }
 
-        // Snapshot of user configuration at completion.
-        public UserSurveySnapshot? Snapshot { get; private set; }
-
         private readonly List<UserSurveyRanking> _rankings = new();
         public IReadOnlyCollection<UserSurveyRanking> Rankings => _rankings.AsReadOnly();
 
@@ -71,7 +68,7 @@ namespace TFG.Domain.Entities.Surveys
         }
 
         // Completes the survey, storing the final rankings and user snapshot. Can only be called if the survey is finished.
-        public void Complete(UserSurveySnapshot snapshot)
+        public void Complete()
         {
             if (Progress == null)
                 throw new InvalidOperationException("Survey not started.");
@@ -82,8 +79,6 @@ namespace TFG.Domain.Entities.Surveys
 
             for (int i = 0; i < order.Count; i++)
                 _rankings.Add(new UserSurveyRanking(UserId, SurveyId, order[i], i + 1));
-
-            Snapshot = snapshot;
 
             StartedAt = Progress.StartedAt;
             CompletedAt = DateTime.UtcNow;
