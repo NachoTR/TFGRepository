@@ -4,11 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TFG.Domain.Entities;
 using TFG.Domain.Entities.Surveys;
 using TFG.Infrastructure.Persistence.Converters;
 using TFG.Infrastructure.Persistence.Entities.Enums;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace TFG.Infrastructure.Persistence
 {
@@ -435,6 +437,8 @@ namespace TFG.Infrastructure.Persistence
                     
             });
 
+            var options = new JsonSerializerOptions();
+
             // ────────────────────────────────────────────
             // user_survey_progress (transient state during survey completion)
             // ────────────────────────────────────────────
@@ -459,42 +463,64 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("started_at")
                       .IsRequired();
 
-                // Persist _nextIndex as a backing field
-                entity.Property<int>("_nextIndex")
-                      .HasColumnName("next_index")
-                      .IsRequired();
+                entity.Property<int>("_iteration")
+                      .HasColumnName("iteration");
 
-                // Persist _sortedPrefix as CSV
-                entity.Property<List<int>>("_sortedPrefix")
-                      .HasColumnName("sorted_prefix")
+                entity.Property<int>("_winnerAB")
+                      .HasColumnName("winner_ab");
+
+                entity.Property<int>("_loserAB")
+                      .HasColumnName("loser_ab");
+
+                entity.Property<int>("_winnerCD")
+                      .HasColumnName("winner_cd");
+
+                entity.Property<int>("_loserCD")
+                      .HasColumnName("loser_cd");
+
+                entity.Property<int>("_top")
+                      .HasColumnName("top");
+
+                entity.Property<int>("_mid1")
+                      .HasColumnName("mid1");
+
+                entity.Property<int>("_mid2")
+                      .HasColumnName("mid2");
+
+                entity.Property<int>("_bottom")
+                      .HasColumnName("bottom");
+
+                var historyComparer = new ValueComparer<Stack<UserSurveyProgress.StateSnapshot>>(
+                      (a, b) => a.SequenceEqual(b),
+                      c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v.GetHashCode())),
+                      c => new Stack<UserSurveyProgress.StateSnapshot>(c.Reverse())
+                );
+
+                // Persist history
+                entity.Property<Stack<UserSurveyProgress.StateSnapshot>>("_history")
+                      .HasColumnName("history")
+                      .HasConversion(
+                          v => JsonSerializer.Serialize(v.ToList(), options),
+                          v => new Stack<UserSurveyProgress.StateSnapshot>(
+                                JsonSerializer.Deserialize<List<UserSurveyProgress.StateSnapshot>>(v, options)
+                                ?? new List<UserSurveyProgress.StateSnapshot>())
+                      )
+                      .Metadata.SetValueComparer(historyComparer);
+
+                var initialOrderComparer = new ValueComparer<List<int>>(
+                      (a, b) => a.SequenceEqual(b),
+                      c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v)),
+                      c => c.ToList()
+                );
+
+                // Store the initial audio order as CSV string
+                entity.Property<List<int>>("_initialOrder")
+                      .HasColumnName("initial_order")
                       .HasConversion(
                           v => string.Join(",", v),
-                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                                .Select(int.Parse)
-                                .ToList()
+                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList()
                       )
-                      .Metadata.SetValueComparer(
-                          new ValueComparer<List<int>>(
-                              (c1, c2) => c1.SequenceEqual(c2),
-                              c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v)),
-                              c => c.ToList()
-                      ));
-
-                // Store the current audio order as CSV string
-                entity.Property<List<int>>("_currentOrder")
-                      .HasColumnName("current_order")
-                      .HasConversion(
-                          v => string.Join(",", v),
-                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                                .Select(int.Parse)
-                                .ToList()
-                      )
-                      .Metadata.SetValueComparer(
-                          new ValueComparer<List<int>>(
-                              (c1, c2) => c1.SequenceEqual(c2),
-                              c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v)),
-                              c => c.ToList()
-                      ));
+                      .Metadata.SetValueComparer(initialOrderComparer);
             });
         }
     }

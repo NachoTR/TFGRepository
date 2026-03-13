@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260312130342_InitialCreate")]
+    [Migration("20260313132045_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -283,19 +283,51 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("started_at");
 
-                    b.Property<string>("_currentOrder")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("current_order");
-
-                    b.Property<int>("_nextIndex")
+                    b.Property<int>("_bottom")
                         .HasColumnType("int")
-                        .HasColumnName("next_index");
+                        .HasColumnName("bottom");
 
-                    b.Property<string>("_sortedPrefix")
+                    b.Property<string>("_history")
                         .IsRequired()
                         .HasColumnType("longtext")
-                        .HasColumnName("sorted_prefix");
+                        .HasColumnName("history");
+
+                    b.Property<string>("_initialOrder")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("initial_order");
+
+                    b.Property<int>("_iteration")
+                        .HasColumnType("int")
+                        .HasColumnName("iteration");
+
+                    b.Property<int>("_loserAB")
+                        .HasColumnType("int")
+                        .HasColumnName("loser_ab");
+
+                    b.Property<int>("_loserCD")
+                        .HasColumnType("int")
+                        .HasColumnName("loser_cd");
+
+                    b.Property<int>("_mid1")
+                        .HasColumnType("int")
+                        .HasColumnName("mid1");
+
+                    b.Property<int>("_mid2")
+                        .HasColumnType("int")
+                        .HasColumnName("mid2");
+
+                    b.Property<int>("_top")
+                        .HasColumnType("int")
+                        .HasColumnName("top");
+
+                    b.Property<int>("_winnerAB")
+                        .HasColumnType("int")
+                        .HasColumnName("winner_ab");
+
+                    b.Property<int>("_winnerCD")
+                        .HasColumnType("int")
+                        .HasColumnName("winner_cd");
 
                     b.HasKey("UserId", "SurveyId")
                         .HasName("pk_user_survey_progress");

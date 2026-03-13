@@ -202,11 +202,19 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     survey_id = table.Column<int>(type: "int", nullable: false),
                     is_finished = table.Column<bool>(type: "tinyint(1)", nullable: false),
                     started_at = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    current_order = table.Column<string>(type: "longtext", nullable: false)
+                    bottom = table.Column<int>(type: "int", nullable: false),
+                    history = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    next_index = table.Column<int>(type: "int", nullable: false),
-                    sorted_prefix = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    initial_order = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    iteration = table.Column<int>(type: "int", nullable: false),
+                    loser_ab = table.Column<int>(type: "int", nullable: false),
+                    loser_cd = table.Column<int>(type: "int", nullable: false),
+                    mid1 = table.Column<int>(type: "int", nullable: false),
+                    mid2 = table.Column<int>(type: "int", nullable: false),
+                    top = table.Column<int>(type: "int", nullable: false),
+                    winner_ab = table.Column<int>(type: "int", nullable: false),
+                    winner_cd = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {

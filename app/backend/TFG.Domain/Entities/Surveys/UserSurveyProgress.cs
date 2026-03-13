@@ -166,7 +166,7 @@ public class UserSurveyProgress
     }
 
     // Serializable snapshot used for persisting history.
-    private class StateSnapshot
+    public class StateSnapshot
     {
         public int Iteration { get; set; }
         public int WinnerAB { get; set; }
