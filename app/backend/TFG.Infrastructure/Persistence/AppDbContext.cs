@@ -427,21 +427,20 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("bottom");
 
                 var historyComparer = new ValueComparer<Stack<UserSurveyProgress.StateSnapshot>>(
-                      (a, b) => a.SequenceEqual(b),
-                      c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v.GetHashCode())),
-                      c => new Stack<UserSurveyProgress.StateSnapshot>(c.Reverse())
+                     (a, b) => a.SequenceEqual(b),
+                     c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v.GetHashCode())),
+                     c => new Stack<UserSurveyProgress.StateSnapshot>(c.Reverse())
                 );
 
-                // Persist history
                 entity.Property<Stack<UserSurveyProgress.StateSnapshot>>("_history")
-                      .HasColumnName("history")
-                      .HasConversion(
-                          v => JsonSerializer.Serialize(v.ToList(), options),
-                          v => new Stack<UserSurveyProgress.StateSnapshot>(
-                                JsonSerializer.Deserialize<List<UserSurveyProgress.StateSnapshot>>(v, options)
-                                ?? new List<UserSurveyProgress.StateSnapshot>())
-                      )
-                      .Metadata.SetValueComparer(historyComparer);
+                    .HasColumnName("history")
+                    .HasConversion(
+                         v => JsonSerializer.Serialize(v.Reverse().ToList(), options), 
+                         v => new Stack<UserSurveyProgress.StateSnapshot>(
+                             JsonSerializer.Deserialize<List<UserSurveyProgress.StateSnapshot>>(v, options)
+                             ?? new List<UserSurveyProgress.StateSnapshot>())
+                    )
+                    .Metadata.SetValueComparer(historyComparer);
 
                 var initialOrderComparer = new ValueComparer<List<int>>(
                       (a, b) => a.SequenceEqual(b),

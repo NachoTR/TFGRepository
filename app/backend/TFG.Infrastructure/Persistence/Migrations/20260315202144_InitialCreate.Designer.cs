@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260313144733_InitialCreate")]
+    [Migration("20260315202144_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
