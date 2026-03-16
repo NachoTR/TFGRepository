@@ -1,6 +1,5 @@
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import LanguageSelector from "../../../shared/components/LanguageSelector";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../shared/components/Button";
 
@@ -14,7 +13,7 @@ export default function AccountCreatedPage() {
         <div className="container">
             <div className="card">
 
-                <LanguageSelector />
+               
 
                 <h1 className="text-xl font-semibold mb-2">
                     {t.accountCreatedTitle}

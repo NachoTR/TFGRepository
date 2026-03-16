@@ -3,7 +3,6 @@ import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { getUserById, updateUser } from "../../../api/users";
 import { useNavigate } from "react-router-dom";
-import LanguageSelector from "../../../shared/components/LanguageSelector";
 import Button from "../../../shared/components/Button";
 
 
@@ -58,7 +57,7 @@ export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
             <div className="card">
 
                 
-                <LanguageSelector />
+              
 
                 
                 <h2 className="text-lg font-semibold mb-4">

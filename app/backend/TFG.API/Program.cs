@@ -39,7 +39,6 @@ builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenre
 builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
 builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
-builder.Services.AddScoped<IGetSurveyIntroUseCase, GetSurveyIntroUseCase>();
 builder.Services.AddScoped<IGetNextComparisonUseCase, GetNextComparisonUseCase>();
 builder.Services.AddScoped<IRecordChoiceUseCase, RecordChoiceUseCase>();
 builder.Services.AddScoped<IGoBackUseCase, GoBackUseCase>();

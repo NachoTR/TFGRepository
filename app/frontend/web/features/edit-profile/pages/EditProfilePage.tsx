@@ -5,7 +5,7 @@ import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../shared/components/Button";
-import LanguageSelector from "../../../shared/components/LanguageSelector";
+
 
 type AttendanceValue =
     | "zero"
@@ -87,7 +87,7 @@ export default function EditProfilePage() {
         <div className="container">
             <div className="card">
 
-                <LanguageSelector />
+               
 
                 <h2 className="text-lg font-semibold mb-4">
                     {t.editTitle}

@@ -4,17 +4,17 @@ import CreateProfile from '../features/create-profile/pages/CreateProfilePage';
 import AccountCreatedPage from "../features/create-profile/pages/AccountCreatedPage";
 import { useUser } from "../context/user/useUser";
 import EditProfilePage from '../features/edit-profile/pages/EditProfilePage';
+import MainLayout from "../shared/layout/MainLayout";
 
 const AppRouter: React.FC = () => {
     const { userId } = useUser();
     return (
         <div className="container">
-            <header className="py-4">
-                <h1 className="text-2xl font-semibold">Acoustic Preference Study</h1>
-            </header>
+          
 
             <main>
                 <Routes>
+
                     <Route
                         path="/"
                         element={
@@ -23,24 +23,27 @@ const AppRouter: React.FC = () => {
                                 : <CreateProfile />
                         }
                     />
+                   <Route element={<MainLayout />}>
 
-                    <Route
-                        path="/account-created"
-                        element={
-                            userId
-                                ? <AccountCreatedPage />
-                                : <Navigate to="/" replace />
+                        <Route
+                             path="/account-created"
+                             element={
+                                  userId
+                                      ? <AccountCreatedPage />
+                                      : <Navigate to="/" replace />
                         }
-                    />
+                        />
 
-                    <Route
-                        path="/edit-profile"
-                        element={
-                            userId
-                                ? <EditProfilePage />
-                                : <Navigate to="/" replace />
+                        <Route
+                             path="/edit-profile"
+                             element={
+                                 userId
+                                     ? <EditProfilePage />
+                                     : <Navigate to="/" replace />
                         }
-                    />
+                        />
+
+                   </Route>
                 </Routes>
             </main>
         </div>

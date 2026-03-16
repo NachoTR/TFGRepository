@@ -12,7 +12,12 @@ export default function LanguageSelector() {
 
     return (
         <div className="flex justify-start mb-4">
-            <label className="mr-2 text-sm font-medium">
+            <label
+
+                className="mr-2 text-sm font-medium"
+               
+            >
+                
                 {t.languageToggle}
             </label>
 
