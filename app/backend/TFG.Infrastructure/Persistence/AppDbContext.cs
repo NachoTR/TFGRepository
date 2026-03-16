@@ -1,13 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TFG.Domain.Entities;
 using TFG.Domain.Entities.Surveys;
 using TFG.Infrastructure.Persistence.Converters;
 using TFG.Infrastructure.Persistence.Entities.Enums;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace TFG.Infrastructure.Persistence
 {
@@ -30,8 +33,8 @@ namespace TFG.Infrastructure.Persistence
         internal DbSet<Survey> Surveys => Set<Survey>();
         internal DbSet<UserSurvey> UserSurveys => Set<UserSurvey>();
         internal DbSet<UserSurveyRanking> UserSurveyRankings => Set<UserSurveyRanking>();
-        internal DbSet<UserSurveySnapshot> UserSurveySnapshots => Set<UserSurveySnapshot>();
-        
+        internal DbSet<UserSurveyProgress> UserSurveyProgresses => Set<UserSurveyProgress>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -51,9 +54,15 @@ namespace TFG.Infrastructure.Persistence
                       .IsRequired();
 
                 entity.HasOne(u => u.UserInfo)
-                  .WithOne()
-                  .HasForeignKey<UserInfo>(ui => ui.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                      .WithOne()
+                      .HasForeignKey<UserInfo>(ui => ui.UserId)
+                      .HasConstraintName("fk_user_info_user")
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.UserSurveys)
+                      .WithOne(u => u.User)
+                      .HasForeignKey(e => e.UserId)
+                      .HasConstraintName("fk_user_survey_user");
 
             });
 
@@ -164,6 +173,8 @@ namespace TFG.Infrastructure.Persistence
             // ────────────────────────────────────────────
             modelBuilder.Entity<Audio>(entity =>
             {
+                entity.ToTable("audio");
+
                 entity.HasKey(e => e.Id);
                       
                 entity.Property(e => e.Id)
@@ -182,10 +193,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasMaxLength(500)
                       .IsRequired();
 
-                entity.Property(e => e.IsOriginal)
-                      .HasColumnName("is_original")
-                      .IsRequired();
-
                 entity.HasOne(e => e.Survey)
                       .WithMany()
                       .HasForeignKey(e => e.SurveyId)
@@ -198,25 +205,14 @@ namespace TFG.Infrastructure.Persistence
                       .HasConstraintName("fk_room_audio")
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.ToTable("audio", t =>
-                {
-                    t.HasCheckConstraint(
-                        "ck_audio_room_processed",
-                        "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)"
-                    );
-                });
-
                 // SEED DATA (Id, SurveyId, FilePath, IsOriginal, RoomId)
                 entity.HasData(
 
-                    // Original audio
-                    new Audio(1, 1, "flamenco-1/original.mp3", true, null),
-
                     // Processed audio
-                    new Audio(2, 1, "flamenco-1/processed/lonja.mp3", false, 2),
-                    new Audio(3, 1, "flamenco-1/processed/parainfo.mp3", false, 1),
-                    new Audio(4, 1, "flamenco-1/processed/teatro.mp3", false, 4),
-                    new Audio(5, 1, "flamenco-1/processed/torrent.mp3", false, 3)
+                    new Audio(2, 1, "flamenco-1/lonja.mp3", 2),
+                    new Audio(3, 1, "flamenco-1/parainfo.mp3", 1),
+                    new Audio(4, 1, "flamenco-1/teatro.mp3", 4),
+                    new Audio(5, 1, "flamenco-1/torrent.mp3", 3)
                 );
             });
 
@@ -279,6 +275,12 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("musical_genre_id")
                       .IsRequired();
 
+                entity.HasMany(e => e.UserSurveys)
+                      .WithOne(us => us.Survey)
+                      .HasForeignKey(us => us.SurveyId)
+                      .HasConstraintName("fk_user_survey_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
+
                 entity.HasMany(e => e.Audios)
                       .WithOne(a => a.Survey)
                       .HasForeignKey(a => a.SurveyId)
@@ -299,33 +301,33 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasKey(e => new { e.UserId, e.SurveyId });
                       
                 entity.Property(e => e.UserId)
-                      .HasColumnName("user_id");
-
-                entity.Property(e => e.SurveyId)
-                      .HasColumnName("survey_id");
-
-                entity.Property(e => e.StartedAt)
-                      .HasColumnName("started_at")
+                      .HasColumnName("user_id")
+                      .HasColumnType("char(36)")
                       .IsRequired();
 
+                entity.Property(e => e.SurveyId)
+                      .HasColumnName("survey_id")
+                      .IsRequired();
+
+                entity.Property(e => e.StartedAt)
+                      .HasColumnName("started_at");
+                     
                 entity.Property(e => e.CompletedAt)
                       .HasColumnName("completed_at");
 
-                entity.HasOne(e => e.User)
-                      .WithMany(u => u.UserSurveys)
-                      .HasForeignKey(e => e.UserId)
-                      .HasConstraintName("fk_user_user_survey");
-
-                entity.HasOne(e => e.Survey)
-                      .WithMany()
-                      .HasForeignKey(e => e.SurveyId)
-                      .HasConstraintName("fk_survey_user_survey");
-
-                entity.HasOne(e => e.Snapshot)
-                      .WithOne(s => s.UserSurvey)
-                      .HasForeignKey<UserSurveySnapshot>(s => new { s.UserId, s.SurveyId })
-                      .HasConstraintName("fk_snapshot_user_survey")
+                
+                entity.HasOne(e => e.Progress)
+                      .WithOne(s => s.UserSurvey) 
+                      .HasForeignKey<UserSurveyProgress>(s => new { s.UserId, s.SurveyId })
+                      .HasConstraintName("fk_progress_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
+
+               entity.HasMany(e => e.Rankings)
+                     .WithOne(s => s.UserSurvey)
+                     .HasForeignKey(e => new { e.UserId, e.SurveyId })
+                     .HasConstraintName("fk_ranking_user_survey")
+                     .OnDelete(DeleteBehavior.Cascade);
+               
             });
 
             // ────────────────────────────────────────────
@@ -351,12 +353,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("position")
                       .IsRequired();
 
-                entity.HasOne(e => e.UserSurvey)
-                      .WithMany(us => us.Rankings)
-                      .HasForeignKey(e => new { e.UserId, e.SurveyId })
-                      .HasConstraintName("fk_user_survey_user_survey_ranking")
-                      .OnDelete(DeleteBehavior.Cascade);
-
                 entity.HasOne(e => e.Audio)
                       .WithMany()
                       .HasForeignKey(e => e.AudioId)
@@ -364,64 +360,89 @@ namespace TFG.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.Restrict);
             });
 
-            modelBuilder.Entity<UserSurveySnapshot>(entity =>
+            var options = new JsonSerializerOptions();
+
+            // ────────────────────────────────────────────
+            // user_survey_progress (transient state during survey completion)
+            // ────────────────────────────────────────────
+            modelBuilder.Entity<UserSurveyProgress>(entity =>
             {
-                entity.ToTable("user_survey_snapshot");
+                entity.ToTable("user_survey_progress");
 
                 entity.HasKey(e => new { e.UserId, e.SurveyId })
-                      .HasName("pk_user_survey_snapshot");
+                      .HasName("pk_user_survey_progress");
 
                 entity.Property(e => e.UserId)
                       .HasColumnName("user_id");
-
+                      
                 entity.Property(e => e.SurveyId)
                       .HasColumnName("survey_id");
 
-                entity.Property(e => e.AnnualConcertAttendance)
-                      .HasColumnName("annual_concert_attendance")
-                      .HasConversion(new AnnualConcertAttendanceConverter())
+                entity.Property(e => e.IsFinished)
+                      .HasColumnName("is_finished")
                       .IsRequired();
 
-                entity.Property(e => e.ListeningMethod)
-                      .HasColumnName("listening_method")
-                      .HasConversion(new ListeningMethodConverter())
+                entity.Property(e => e.StartedAt)
+                      .HasColumnName("started_at")
                       .IsRequired();
 
-                entity.HasOne(e => e.UserSurvey)
-                      .WithOne(us => us.Snapshot)
-                      .HasForeignKey<UserSurveySnapshot>(e => new { e.UserId, e.SurveyId })
-                      .HasConstraintName("fk_user_survey_user_survey_snapshot")
-                      .OnDelete(DeleteBehavior.Cascade);
+                entity.Property<int>("_iteration")
+                      .HasColumnName("iteration");
 
-                entity.HasMany(e => e.MusicalGenres)
-                .WithMany()
-                .UsingEntity<Dictionary<string, object>>(
-                    "user_survey_snapshot_musical_genre",
+                entity.Property<int>("_winnerAB")
+                      .HasColumnName("winner_ab");
 
-                    // FK → musical_genre
-                    j => j
-                        .HasOne<MusicalGenre>()
-                        .WithMany()
-                        .HasForeignKey("musical_genre_id")
-                        .HasConstraintName("fk_musical_genre_user_survey_snapshot_musical_genre")
-                        .OnDelete(DeleteBehavior.Cascade),
+                entity.Property<int>("_loserAB")
+                      .HasColumnName("loser_ab");
 
-                    // FK → user_survey_snapshot
-                    j => j
-                        .HasOne<UserSurveySnapshot>()
-                        .WithMany()
-                        .HasForeignKey("user_id", "survey_id")
-                        .HasConstraintName("fk_user_survey_snapshot_user_survey_snapshot_musical_genre")
-                        .OnDelete(DeleteBehavior.Cascade),
+                entity.Property<int>("_winnerCD")
+                      .HasColumnName("winner_cd");
 
-                    j =>
-                    {
-                        j.ToTable("user_survey_snapshot_musical_genre");
+                entity.Property<int>("_loserCD")
+                      .HasColumnName("loser_cd");
 
-                        j.HasKey("user_id", "survey_id", "musical_genre_id");
-                    }
+                entity.Property<int>("_top")
+                      .HasColumnName("top");
+
+                entity.Property<int>("_mid1")
+                      .HasColumnName("mid1");
+
+                entity.Property<int>("_mid2")
+                      .HasColumnName("mid2");
+
+                entity.Property<int>("_bottom")
+                      .HasColumnName("bottom");
+
+                var historyComparer = new ValueComparer<Stack<UserSurveyProgress.StateSnapshot>>(
+                     (a, b) => a.SequenceEqual(b),
+                     c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v.GetHashCode())),
+                     c => new Stack<UserSurveyProgress.StateSnapshot>(c.Reverse())
                 );
-                    
+
+                entity.Property<Stack<UserSurveyProgress.StateSnapshot>>("_history")
+                    .HasColumnName("history")
+                    .HasConversion(
+                         v => JsonSerializer.Serialize(v.Reverse().ToList(), options), 
+                         v => new Stack<UserSurveyProgress.StateSnapshot>(
+                             JsonSerializer.Deserialize<List<UserSurveyProgress.StateSnapshot>>(v, options)
+                             ?? new List<UserSurveyProgress.StateSnapshot>())
+                    )
+                    .Metadata.SetValueComparer(historyComparer);
+
+                var initialOrderComparer = new ValueComparer<List<int>>(
+                      (a, b) => a.SequenceEqual(b),
+                      c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v)),
+                      c => c.ToList()
+                );
+
+                // Store the initial audio order as CSV string
+                entity.Property<List<int>>("_initialOrder")
+                      .HasColumnName("initial_order")
+                      .HasConversion(
+                          v => string.Join(",", v),
+                          v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList()
+                      )
+                      .Metadata.SetValueComparer(initialOrderComparer);
             });
         }
     }

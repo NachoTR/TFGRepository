@@ -22,23 +22,13 @@ namespace TFG.Domain.Entities.Surveys
         // Storage path.
         public string FilePath { get; private set; } = null!;
 
-        // Indicates whether this is the original reference audio.
-        public bool IsOriginal { get; private set; }
-
         private Audio() { } // EF Core
 
-        public Audio(int id, int surveyId, string filePath, bool isOriginal, int? roomId = null)
-        {
-            if (!isOriginal && roomId is null)
-                throw new ArgumentException("Original audio must have a Room.");
-
-            if (isOriginal && roomId is not null)
-                throw new ArgumentException("Processed audio cannot have a Room.");
-
+        public Audio(int id, int surveyId, string filePath, int? roomId = null)
+        { 
             Id = id;
             SurveyId = surveyId;
             FilePath = filePath;
-            IsOriginal = isOriginal;
             RoomId = roomId;
         }
     }

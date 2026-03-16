@@ -16,14 +16,20 @@ namespace TFG.Domain.Entities.Surveys
         public int SurveyId { get; private set; }
         public Survey Survey { get; private set; } = null!;
 
-        public DateTime StartedAt { get; private set; }
+        public DateTime? StartedAt { get; private set; }
         public DateTime? CompletedAt { get; private set; }
-
-        // Snapshot of user configuration at completion.
-        public UserSurveySnapshot Snapshot { get; private set; } = null!;
 
         private readonly List<UserSurveyRanking> _rankings = new();
         public IReadOnlyCollection<UserSurveyRanking> Rankings => _rankings.AsReadOnly();
+
+        // 1-based iteration count (1 = first iteration/comparison, 2 = second iteration/comparison and so on
+        public int CurrentIteration => Progress?.Iteration ?? 0;
+
+        // Indicates whether the audio list is sorted and the survey can be finalized.
+        public bool IsSorted => Progress?.IsFinished ?? false;
+
+        // Progress tracking entity for ongoing surveys.
+        public UserSurveyProgress? Progress { get; private set; }
 
         private UserSurvey() { } // EF Core
 
@@ -31,13 +37,76 @@ namespace TFG.Domain.Entities.Surveys
         {
             UserId = userId;
             SurveyId = surveyId;
-            StartedAt = DateTime.UtcNow;
+          
         }
 
-        public void Complete(UserSurveySnapshot snapshot)
+        // Starts a new survey for the user with the survey audio IDs to rank.
+        public void Start(List<int> audioIds)
         {
-            Snapshot = snapshot;
-            CompletedAt = DateTime.UtcNow;
+           
+            Progress = UserSurveyProgress.CreateNew(UserId, SurveyId, audioIds);
+
         }
+
+
+        // Returns true if the survey is finished after recording the user's choice.
+        public bool RecordChoice(bool preferRight)
+        {
+            if (Progress == null)
+                throw new InvalidOperationException("Survey not started.");
+
+            
+            if(Progress.RecordChoice(preferRight)) {
+
+                Complete();
+                return true;
+            }
+
+            return false;
+        }
+
+        // Allows the user to go back to the previous comparison step (if not at the beginning).
+        public void GoBack()
+        {
+            if (Progress == null)
+                throw new InvalidOperationException("Survey not started.");
+
+            Progress.GoBack();
+        }
+
+        // Completes the survey, storing the final rankings and user snapshot. Can only be called if the survey is finished.
+        private void Complete()
+        {
+            if (Progress == null)
+                throw new InvalidOperationException("Survey not started.");
+
+            var order = Progress.GetFinalOrder();
+
+            _rankings.Clear();
+
+            for (int i = 0; i < order.Count; i++)
+                _rankings.Add(new UserSurveyRanking(UserId, SurveyId, order[i], i + 1));
+
+            StartedAt = Progress.StartedAt;
+            CompletedAt = DateTime.UtcNow;
+
+            Progress = null;
+        }
+
+        // Cancels the ongoing survey, if any.
+        public void Cancel()
+        {
+            
+            Progress = null;
+
+        }
+
+        // Returns the next pair of audio IDs to compare, or throws if the survey is not started.
+        public (int leftAudioId, int rightAudioId) GetNextPair()
+        {
+            
+            return Progress?.GetNextPair() ?? throw new InvalidOperationException("Survey not started.");
+        }
+
     }
 }

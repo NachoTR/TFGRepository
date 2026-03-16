@@ -22,8 +22,9 @@ namespace TFG.Domain.Entities.Surveys
         private readonly List<Audio> _Audios = new();
         public IReadOnlyCollection<Audio> Audios => _Audios.AsReadOnly();
 
-        //Obtains the original audio of the survey.
-        public Audio OriginalAudio() { return this.Audios.FirstOrDefault(a => a.IsOriginal); }
+        // User participations in this survey.
+        private readonly List<UserSurvey> _userSurveys = new();
+        public IReadOnlyCollection<UserSurvey> UserSurveys => _userSurveys.AsReadOnly();
 
         private Survey() { } // EF Core
 
