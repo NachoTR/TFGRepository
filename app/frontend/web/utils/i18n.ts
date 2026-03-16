@@ -25,10 +25,14 @@ type TranslationKeys = {
     speakers: string
     other: string
     startSurvey: string
+    pageNotFound:string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
     es: {
+
+        pageNotFound: "Página no encontrada",
+
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales prefiere?",
@@ -69,6 +73,9 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         startSurvey: "Comenzar encuesta"
     },
     en: {
+
+        pageNotFound: "Page not found",
+
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres do you prefer?",

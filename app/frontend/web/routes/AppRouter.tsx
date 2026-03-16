@@ -5,6 +5,8 @@ import AccountCreatedPage from "../features/create-profile/pages/AccountCreatedP
 import { useUser } from "../context/user/useUser";
 import EditProfilePage from '../features/edit-profile/pages/EditProfilePage';
 import MainLayout from "../shared/layout/MainLayout";
+import NotFoundPage from "../shared/pages/NotFoundPage";
+
 
 const AppRouter: React.FC = () => {
     const { userId } = useUser();
@@ -43,7 +45,9 @@ const AppRouter: React.FC = () => {
                         }
                         />
 
-                   </Route>
+                    </Route>
+
+                    <Route path="*" element={<NotFoundPage />} />
                 </Routes>
             </main>
         </div>
