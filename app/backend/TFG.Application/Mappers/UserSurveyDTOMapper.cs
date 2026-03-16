@@ -21,16 +21,8 @@ namespace TFG.Application.Mappers
             return new GetNextComparisonResponse
             {
                 SurveyId = userSurvey.SurveyId,
-                LeftAudio = leftAudio == null ? null : new ProcessedAudioDto
-                {
-                    AudioId = leftAudio.Id,
-                    Url = StaticFileUrlService.GetAudioUrl(leftAudio.FilePath)
-                },
-                RightAudio = rightAudio == null ? null : new ProcessedAudioDto
-                {
-                    AudioId = rightAudio.Id,
-                    Url = StaticFileUrlService.GetAudioUrl(rightAudio.FilePath)
-                },
+                LeftAudioUrl = StaticFileUrlService.GetAudioUrl(leftAudio.FilePath),
+                RightAudioUrl = StaticFileUrlService.GetAudioUrl(rightAudio.FilePath),
                 IsFinished = userSurvey.IsSorted,
                 CurrentIteration = userSurvey.CurrentIteration
             };
