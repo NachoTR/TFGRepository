@@ -8,32 +8,21 @@ namespace TFG.API.Controllers
     [Route("api/v1/surveys")]
     public class SurveysController : ControllerBase
     {
-        private readonly IGetSurveyIntroUseCase _getSurveyIntro;
         private readonly IGetNextComparisonUseCase _getNextComparison;
         private readonly IRecordChoiceUseCase _recordChoice;
         private readonly IGoBackUseCase _goBack;
         private readonly ICancelProgressUseCase _cancelProgress;
 
         public SurveysController(
-            IGetSurveyIntroUseCase getSurveyIntro, 
             IGetNextComparisonUseCase getNextComparison,
             IRecordChoiceUseCase recordChoice,
             IGoBackUseCase goBack,
             ICancelProgressUseCase cancelProgress)
         {
-            _getSurveyIntro = getSurveyIntro;
             _getNextComparison = getNextComparison;
             _recordChoice = recordChoice;
             _goBack = goBack;
             _cancelProgress = cancelProgress;
-        }
-
-        [HttpGet("{surveyId}/intro")]
-        public async Task<IActionResult> GetIntro(int surveyId)
-        {
-            var response = await _getSurveyIntro.ExecuteAsync(surveyId);
-
-            return Ok(response);
         }
 
         [HttpPost("{surveyId}/next-comparison")]

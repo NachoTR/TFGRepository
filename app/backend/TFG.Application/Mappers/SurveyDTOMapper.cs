@@ -13,15 +13,6 @@ namespace TFG.Application.Mappers
 {
     internal class SurveyDTOMapper
     {
-        public static SurveyIntroResponse FromDomainToIntroResponse(Survey survey)
-        {
-            
-            return new SurveyIntroResponse
-            {
-                SurveyId = survey.Id,
-                SurveyTitle = survey.Title,
-            };
-
-        }
+       
     }
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { getSurveyIntro } from "../../../api/surveys";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { getUserById, updateUser } from "../../../api/users";
@@ -10,23 +9,21 @@ import Button from "../../../shared/components/Button";
 
 interface Props {
     surveyId: number;
+    surveyTitle: string;
 }
 
-export function SurveyIntroPage({ surveyId }: Props) {
+export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
 
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
 
-    const [survey, setSurvey] = useState<any>(null);
+    
     const [listeningMethod, setListeningMethod] = useState<string>("");
 
     useEffect(() => {
 
         async function load() {
-
-            const surveyData = await getSurveyIntro(surveyId);
-            setSurvey(surveyData);
 
             if (userId) {
 
@@ -40,7 +37,7 @@ export function SurveyIntroPage({ surveyId }: Props) {
 
         load();
 
-    }, [surveyId, userId]);
+    }, [userId]);
 
     async function handleListeningMethodChange(method: string) {
        setListeningMethod(method);
@@ -56,10 +53,6 @@ export function SurveyIntroPage({ surveyId }: Props) {
   
     }
 
-    if (!survey) {
-        return <div>{ t.loading}</div>;
-    }
-
     return (
         <div className="container">
             <div className="card">
@@ -73,14 +66,6 @@ export function SurveyIntroPage({ surveyId }: Props) {
                 </h2>
 
                
-                <audio
-                    src={null}
-                    controls
-                    autoPlay
-                    style={{ width: "100%", marginBottom: 20 }}
-                />
-
-              
                 <p style={{ whiteSpace: "pre-line", marginBottom: 20 }}>
                     {t.surveyInstructions}
                 </p>
