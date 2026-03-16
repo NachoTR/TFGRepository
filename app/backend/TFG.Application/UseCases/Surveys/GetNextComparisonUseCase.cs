@@ -32,7 +32,7 @@ namespace TFG.Application.UseCases.Surveys
 
             // Extract the ids of the processed audios that are part of the survey (exclude the original audio,
             // which is not part of the comparisons)
-            var processedIds = survey.Audios.Where(a => !a.IsOriginal).Select(a => a.Id).ToList();
+            var audioIds = survey.Audios.Select(a => a.Id).ToList();
 
             // If the user survey doesn't exist (the user is doing it for the first time),
             // create it and add it to the database
@@ -41,7 +41,7 @@ namespace TFG.Application.UseCases.Surveys
                 userSurvey = new UserSurvey(userId, surveyId);
 
                 // Start the survey with its processed audio ids
-                userSurvey.Start(processedIds);
+                userSurvey.Start(audioIds);
 
                 await _userSurveyRepository.AddAsync(userSurvey);
 
@@ -52,7 +52,7 @@ namespace TFG.Application.UseCases.Surveys
             else if (userSurvey.Progress == null)
             {
                 // Restart the survey progress
-                userSurvey.Start(processedIds);
+                userSurvey.Start(audioIds);
 
                 // Persist the updated state
                 await _userSurveyRepository.UpdateAsync(userSurvey);

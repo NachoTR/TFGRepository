@@ -120,13 +120,11 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     survey_id = table.Column<int>(type: "int", nullable: false),
                     room_id = table.Column<int>(type: "int", nullable: true),
                     file_path = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    is_original = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_audio", x => x.id);
-                    table.CheckConstraint("ck_audio_room_processed", "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)");
                     table.ForeignKey(
                         name: "fk_audio_survey",
                         column: x => x.survey_id,
@@ -284,14 +282,13 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "audio",
-                columns: new[] { "id", "file_path", "is_original", "room_id", "survey_id" },
+                columns: new[] { "id", "file_path", "room_id", "survey_id" },
                 values: new object[,]
                 {
-                    { 1, "flamenco-1/original.mp3", true, null, 1 },
-                    { 2, "flamenco-1/processed/lonja.mp3", false, 2, 1 },
-                    { 3, "flamenco-1/processed/parainfo.mp3", false, 1, 1 },
-                    { 4, "flamenco-1/processed/teatro.mp3", false, 4, 1 },
-                    { 5, "flamenco-1/processed/torrent.mp3", false, 3, 1 }
+                    { 2, "flamenco-1/lonja.mp3", 2, 1 },
+                    { 3, "flamenco-1/parainfo.mp3", 1, 1 },
+                    { 4, "flamenco-1/teatro.mp3", 4, 1 },
+                    { 5, "flamenco-1/torrent.mp3", 3, 1 }
                 });
 
             migrationBuilder.CreateIndex(

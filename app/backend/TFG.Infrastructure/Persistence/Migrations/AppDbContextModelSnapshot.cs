@@ -76,10 +76,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(500)")
                         .HasColumnName("file_path");
 
-                    b.Property<bool>("IsOriginal")
-                        .HasColumnType("tinyint(1)")
-                        .HasColumnName("is_original");
-
                     b.Property<int?>("RoomId")
                         .HasColumnType("int")
                         .HasColumnName("room_id");
@@ -94,48 +90,34 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SurveyId");
 
-                    b.ToTable("audio", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_audio_room_processed", "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)");
-                        });
+                    b.ToTable("audio", (string)null);
 
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            FilePath = "flamenco-1/original.mp3",
-                            IsOriginal = true,
-                            SurveyId = 1
-                        },
-                        new
-                        {
                             Id = 2,
-                            FilePath = "flamenco-1/processed/lonja.mp3",
-                            IsOriginal = false,
+                            FilePath = "flamenco-1/lonja.mp3",
                             RoomId = 2,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 3,
-                            FilePath = "flamenco-1/processed/parainfo.mp3",
-                            IsOriginal = false,
+                            FilePath = "flamenco-1/parainfo.mp3",
                             RoomId = 1,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 4,
-                            FilePath = "flamenco-1/processed/teatro.mp3",
-                            IsOriginal = false,
+                            FilePath = "flamenco-1/teatro.mp3",
                             RoomId = 4,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 5,
-                            FilePath = "flamenco-1/processed/torrent.mp3",
-                            IsOriginal = false,
+                            FilePath = "flamenco-1/torrent.mp3",
                             RoomId = 3,
                             SurveyId = 1
                         });

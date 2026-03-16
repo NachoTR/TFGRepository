@@ -53,8 +53,7 @@ export function SurveyIntroPage({ surveyId }: Props) {
                 listeningMethod
             });
         }
-
-      
+  
     }
 
     if (!survey) {
@@ -75,7 +74,7 @@ export function SurveyIntroPage({ surveyId }: Props) {
 
                
                 <audio
-                    src={survey.originalAudioUrl}
+                    src={null}
                     controls
                     autoPlay
                     style={{ width: "100%", marginBottom: 20 }}

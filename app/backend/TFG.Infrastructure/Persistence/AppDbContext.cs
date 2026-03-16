@@ -173,6 +173,8 @@ namespace TFG.Infrastructure.Persistence
             // ────────────────────────────────────────────
             modelBuilder.Entity<Audio>(entity =>
             {
+                entity.ToTable("audio");
+
                 entity.HasKey(e => e.Id);
                       
                 entity.Property(e => e.Id)
@@ -191,10 +193,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasMaxLength(500)
                       .IsRequired();
 
-                entity.Property(e => e.IsOriginal)
-                      .HasColumnName("is_original")
-                      .IsRequired();
-
                 entity.HasOne(e => e.Survey)
                       .WithMany()
                       .HasForeignKey(e => e.SurveyId)
@@ -207,25 +205,14 @@ namespace TFG.Infrastructure.Persistence
                       .HasConstraintName("fk_room_audio")
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.ToTable("audio", t =>
-                {
-                    t.HasCheckConstraint(
-                        "ck_audio_room_processed",
-                        "(is_original = 1 AND room_id IS NULL) OR (is_original = 0 AND room_id IS NOT NULL)"
-                    );
-                });
-
                 // SEED DATA (Id, SurveyId, FilePath, IsOriginal, RoomId)
                 entity.HasData(
 
-                    // Original audio
-                    new Audio(1, 1, "flamenco-1/original.mp3", true, null),
-
                     // Processed audio
-                    new Audio(2, 1, "flamenco-1/processed/lonja.mp3", false, 2),
-                    new Audio(3, 1, "flamenco-1/processed/parainfo.mp3", false, 1),
-                    new Audio(4, 1, "flamenco-1/processed/teatro.mp3", false, 4),
-                    new Audio(5, 1, "flamenco-1/processed/torrent.mp3", false, 3)
+                    new Audio(2, 1, "flamenco-1/lonja.mp3", 2),
+                    new Audio(3, 1, "flamenco-1/parainfo.mp3", 1),
+                    new Audio(4, 1, "flamenco-1/teatro.mp3", 4),
+                    new Audio(5, 1, "flamenco-1/torrent.mp3", 3)
                 );
             });
 

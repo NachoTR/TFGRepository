@@ -10,6 +10,5 @@ namespace TFG.Application.DTOs.Responses
     {
         public int SurveyId { get; set; }
         public string SurveyTitle { get; set; } = null!;
-        public string OriginalAudioUrl { get; set; } = null!;
     }
 }
