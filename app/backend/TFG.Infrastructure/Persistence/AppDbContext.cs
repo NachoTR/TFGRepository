@@ -85,34 +85,12 @@ namespace TFG.Infrastructure.Persistence
                       .HasMaxLength(2)
                       .IsRequired();
 
-                // annual_concert_attendance
-                entity.Property(e => e.AnnualConcertAttendance)
-                      .HasConversion(new AnnualConcertAttendanceConverter())
-                      .HasColumnName("annual_concert_attendance")
-                      .HasMaxLength(20)
-                      .IsRequired();
-
-                // listening_method 
-                entity.Property(e => e.ListeningMethod)
-                      .HasConversion(new ListeningMethodConverter())
-                      .HasColumnName("listening_method")
-                      .HasMaxLength(20)
-                      .IsRequired(false);
-
                 // CHECK constraints
                 entity.ToTable("user_info", t =>
                 {
                     t.HasCheckConstraint(
                         "chk_user_info_preferred_language",
                         "`preferred_language` IN ('en','es')");
-
-                    t.HasCheckConstraint(
-                        "chk_user_info_annual_concert_attendance",
-                        "`annual_concert_attendance` IN ('zero','one_to_two','three_to_five','more_than_five')");
-
-                    t.HasCheckConstraint(
-                        "chk_user_info_listening_method",
-                        "`listening_method` IS NULL OR `listening_method` IN ('headphones','external_speakers','other')");
                 });
 
                 entity.HasMany(u => u.MusicalGenres)

@@ -46,13 +46,9 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 throw new EntityNotFoundException("User with id: " + user.Id + "was not found");
             }
 
-            entity.UserInfo.SetAttendance(user.UserInfo.AnnualConcertAttendance);
+
             entity.UserInfo.SetLanguage(user.UserInfo.PreferredLanguage);
 
-            if (user.UserInfo.ListeningMethod != null)
-            {
-                entity.UserInfo.SetListeningMethod(user.UserInfo.ListeningMethod.Value);
-            }
 
             entity.UserInfo.ReplaceGenres(user.UserInfo.MusicalGenres);
             await _context.SaveChangesAsync();

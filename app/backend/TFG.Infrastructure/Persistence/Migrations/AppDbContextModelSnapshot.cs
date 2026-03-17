@@ -358,17 +358,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(36)")
                         .HasColumnName("user_id");
 
-                    b.Property<string>("AnnualConcertAttendance")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
-                        .HasColumnName("annual_concert_attendance");
-
-                    b.Property<string>("ListeningMethod")
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
-                        .HasColumnName("listening_method");
-
                     b.Property<string>("PreferredLanguage")
                         .IsRequired()
                         .HasMaxLength(2)
@@ -380,10 +369,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
                     b.ToTable("user_info", null, t =>
                         {
-                            t.HasCheckConstraint("chk_user_info_annual_concert_attendance", "`annual_concert_attendance` IN ('zero','one_to_two','three_to_five','more_than_five')");
-
-                            t.HasCheckConstraint("chk_user_info_listening_method", "`listening_method` IS NULL OR `listening_method` IN ('headphones','external_speakers','other')");
-
                             t.HasCheckConstraint("chk_user_info_preferred_language", "`preferred_language` IN ('en','es')");
                         });
                 });

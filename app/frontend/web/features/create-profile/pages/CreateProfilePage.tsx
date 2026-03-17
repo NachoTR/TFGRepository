@@ -20,7 +20,6 @@ export default function CreateProfile() {
 
     const [genres, setGenres] = useState<string[]>([]);
     const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-    const [attendance, setAttendance] = useState<string>("zero");
     const [consentAccepted, setConsentAccepted] = useState(false);
 
     useEffect(() => {
@@ -45,7 +44,6 @@ export default function CreateProfile() {
 
         const payload = {
             preferredLanguage,
-            annualConcertAttendance: attendance,
             musicalGenres: selectedGenres,
         };
 
@@ -62,16 +60,6 @@ export default function CreateProfile() {
         }
     };
 
-    const attendanceOptions: {
-        value: AttendanceValue;
-        label: string;
-    }[] = [
-            { value: "zero", label: "0" },
-            { value: "one_to_two", label: "1-2" },
-            { value: "three_to_five", label: "3-5" },
-            { value: "more_than_five", label: "5+" },
-    ];
-
 
     return (
         <div className="container">
@@ -83,29 +71,6 @@ export default function CreateProfile() {
                     <h2 className="text-lg font-semibold mb-4">
                         {t.title}
                     </h2>
-
-                    <div className="mb-4">
-                        <label className="block mb-2 font-medium">
-                            {t.attendanceLabel}
-                        </label>
-
-                        {attendanceOptions.map((option) => (
-                                <label key={option.value} className="block">
-                                    <input
-                                        type="radio"
-                                        name="attendance"
-                                        value={option.value}
-                                        checked={attendance === option.value}
-                                        onChange={() =>
-                                            setAttendance(option.value)
-                                        }
-                                        className="mr-2"
-                                    />
-                                    {option.label}
-                                </label>
-                            )
-                        )}
-                    </div>
 
                     <div className="mb-4">
                         <label className="block mb-2 font-medium">

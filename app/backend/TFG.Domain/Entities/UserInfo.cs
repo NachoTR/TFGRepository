@@ -11,28 +11,16 @@ namespace TFG.Domain.Entities
     {
         public Guid UserId { get; private set; }
         public PreferredLanguage PreferredLanguage { get; private set; } 
-        public AnnualConcertAttendance AnnualConcertAttendance { get; private set; }
 
         private readonly List<MusicalGenre> _musicalGenres = new();
         public IReadOnlyCollection<MusicalGenre> MusicalGenres => _musicalGenres.AsReadOnly();
 
-        public ListeningMethod? ListeningMethod { get; private set; }
-
-        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance)
+        public UserInfo(Guid userId, PreferredLanguage language)
         {
             UserId = userId;
             PreferredLanguage = language;
-            AnnualConcertAttendance = attendance;
         }
-
-        public UserInfo(Guid userId, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod? method)
-        {
-            UserId = userId;
-            PreferredLanguage = language;
-            AnnualConcertAttendance = attendance;
-            ListeningMethod = method;
-        }
-
+        
         private UserInfo() { } // EF Core
 
         // Methods to manage genres
@@ -50,9 +38,8 @@ namespace TFG.Domain.Entities
         public void ClearGenres() => _musicalGenres.Clear();
 
         // Methods to set properties
-        public void SetAttendance(AnnualConcertAttendance attendance) => AnnualConcertAttendance = attendance;
         public void SetLanguage(PreferredLanguage language) => PreferredLanguage = language;
-        public void SetListeningMethod(ListeningMethod method) => ListeningMethod = method;
+       
     }
 
    

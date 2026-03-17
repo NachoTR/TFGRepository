@@ -18,16 +18,10 @@ namespace TFG.Domain.Entities
         private readonly List<UserSurvey> _userSurveys = new();
         public IReadOnlyCollection<UserSurvey> UserSurveys => _userSurveys.AsReadOnly();
 
-        public User(Guid id, PreferredLanguage language, AnnualConcertAttendance attendance)
+        public User(Guid id, PreferredLanguage language)
         {
             Id = id;
-            UserInfo = new UserInfo(id,language,attendance); // Initialize
-        }
-
-        public User(Guid id, PreferredLanguage language, AnnualConcertAttendance attendance, ListeningMethod? method)
-        {
-            Id = id;
-            UserInfo = new UserInfo(id, language, attendance, method); // Initialize
+            UserInfo = new UserInfo(id,language); // Initialize
         }
 
         private User() { } // EF Core

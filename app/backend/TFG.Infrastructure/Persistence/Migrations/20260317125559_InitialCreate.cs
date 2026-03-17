@@ -90,17 +90,11 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
                     preferred_language = table.Column<string>(type: "varchar(2)", maxLength: 2, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    annual_concert_attendance = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    listening_method = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("user_id", x => x.user_id);
-                    table.CheckConstraint("chk_user_info_annual_concert_attendance", "`annual_concert_attendance` IN ('zero','one_to_two','three_to_five','more_than_five')");
-                    table.CheckConstraint("chk_user_info_listening_method", "`listening_method` IS NULL OR `listening_method` IN ('headphones','external_speakers','other')");
                     table.CheckConstraint("chk_user_info_preferred_language", "`preferred_language` IN ('en','es')");
                     table.ForeignKey(
                         name: "fk_user_info_user",
