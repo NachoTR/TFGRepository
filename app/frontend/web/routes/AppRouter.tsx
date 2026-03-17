@@ -6,6 +6,7 @@ import { useUser } from "../context/user/useUser";
 import EditProfilePage from '../features/edit-profile/pages/EditProfilePage';
 import MainLayout from "../shared/layout/MainLayout";
 import NotFoundPage from "../shared/pages/NotFoundPage";
+import ProtectedRoute from "./ProtectedRoute";
 
 
 const AppRouter: React.FC = () => {
@@ -25,24 +26,24 @@ const AppRouter: React.FC = () => {
                                 : <CreateProfile />
                         }
                     />
-                   <Route element={<MainLayout />}>
+                    <Route element={<MainLayout />}>
 
                         <Route
-                             path="/account-created"
-                             element={
-                                  userId
-                                      ? <AccountCreatedPage />
-                                      : <Navigate to="/" replace />
-                        }
+                            path="/account-created"
+                            element={
+                                <ProtectedRoute>
+                                    <AccountCreatedPage />
+                                </ProtectedRoute>
+                            }
                         />
 
                         <Route
-                             path="/edit-profile"
-                             element={
-                                 userId
-                                     ? <EditProfilePage />
-                                     : <Navigate to="/" replace />
-                        }
+                            path="/edit-profile"
+                            element={
+                                <ProtectedRoute>
+                                    <EditProfilePage />
+                                </ProtectedRoute>
+                            }
                         />
 
                     </Route>
