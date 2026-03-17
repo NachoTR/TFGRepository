@@ -54,11 +54,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 name: "user",
                 columns: table => new
                 {
-                    id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
+                    id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
+                    preferred_language = table.Column<string>(type: "varchar(2)", maxLength: 2, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_user", x => x.id);
+                    table.CheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es')");
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -85,19 +88,23 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "user_info",
+                name: "user_musical_genre",
                 columns: table => new
                 {
-                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    preferred_language = table.Column<string>(type: "varchar(2)", maxLength: 2, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    musical_genre_id = table.Column<int>(type: "int", nullable: false),
+                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("user_id", x => x.user_id);
-                    table.CheckConstraint("chk_user_info_preferred_language", "`preferred_language` IN ('en','es')");
+                    table.PrimaryKey("PK_user_musical_genre", x => new { x.musical_genre_id, x.user_id });
                     table.ForeignKey(
-                        name: "fk_user_info_user",
+                        name: "FK_user_musical_genre_musical_genre_musical_genre_id",
+                        column: x => x.musical_genre_id,
+                        principalTable: "musical_genre",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_user_musical_genre_user_user_id",
                         column: x => x.user_id,
                         principalTable: "user",
                         principalColumn: "id",
@@ -157,31 +164,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         column: x => x.user_id,
                         principalTable: "user",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "user_info_musical_genre",
-                columns: table => new
-                {
-                    musical_genre_id = table.Column<int>(type: "int", nullable: false),
-                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_user_info_musical_genre", x => new { x.musical_genre_id, x.user_id });
-                    table.ForeignKey(
-                        name: "FK_user_info_musical_genre_musical_genre_musical_genre_id",
-                        column: x => x.musical_genre_id,
-                        principalTable: "musical_genre",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_user_info_musical_genre_user_info_user_id",
-                        column: x => x.user_id,
-                        principalTable: "user_info",
-                        principalColumn: "user_id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
@@ -307,8 +289,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 column: "musical_genre_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_user_info_musical_genre_user_id",
-                table: "user_info_musical_genre",
+                name: "IX_user_musical_genre_user_id",
+                table: "user_musical_genre",
                 column: "user_id");
 
             migrationBuilder.CreateIndex(
@@ -326,16 +308,13 @@ namespace TFG.Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "user_info_musical_genre");
+                name: "user_musical_genre");
 
             migrationBuilder.DropTable(
                 name: "user_survey_progress");
 
             migrationBuilder.DropTable(
                 name: "user_survey_ranking");
-
-            migrationBuilder.DropTable(
-                name: "user_info");
 
             migrationBuilder.DropTable(
                 name: "audio");

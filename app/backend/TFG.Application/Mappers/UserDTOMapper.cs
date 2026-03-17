@@ -25,7 +25,7 @@ namespace TFG.Application.Mappers
             // Map PreferredLanguage
             var preferredLanguage = request.PreferredLanguage != null
               ? MapPreferredLanguage(request.PreferredLanguage)
-              : existingUser.UserInfo.PreferredLanguage;
+              : existingUser.PreferredLanguage;
 
 
             var updatedUser = new User(
@@ -33,7 +33,7 @@ namespace TFG.Application.Mappers
                preferredLanguage
             );
 
-            updatedUser.UserInfo.AddMultipleGenres(existingUser.UserInfo.MusicalGenres); // Preserve existing genres
+            updatedUser.AddMultipleGenres(existingUser.MusicalGenres); // Preserve existing genres
 
             return updatedUser;
         }
@@ -47,14 +47,14 @@ namespace TFG.Application.Mappers
 
         public static FindUserByIdResponse FromDomainToFindByIdResponse(User user)
         {
-            var preferredLanguage = user.UserInfo.PreferredLanguage switch
+            var preferredLanguage = user.PreferredLanguage switch
             {
                 PreferredLanguage.Es => "es",
                 PreferredLanguage.En => "en",
                 _ => "es"
             };
 
-            var musicalGenres = user.UserInfo.MusicalGenres.Select(mg => mg.MusicalGenreName).ToList();
+            var musicalGenres = user.MusicalGenres.Select(mg => mg.MusicalGenreName).ToList();
 
             return new FindUserByIdResponse
             {

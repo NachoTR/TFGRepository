@@ -347,33 +347,21 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(36)")
                         .HasColumnName("id");
 
-                    b.HasKey("Id");
-
-                    b.ToTable("user", (string)null);
-                });
-
-            modelBuilder.Entity("TFG.Domain.Entities.UserInfo", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("user_id");
-
                     b.Property<string>("PreferredLanguage")
                         .IsRequired()
                         .HasMaxLength(2)
                         .HasColumnType("varchar(2)")
                         .HasColumnName("preferred_language");
 
-                    b.HasKey("UserId")
-                        .HasName("user_id");
+                    b.HasKey("Id");
 
-                    b.ToTable("user_info", null, t =>
+                    b.ToTable("user", null, t =>
                         {
-                            t.HasCheckConstraint("chk_user_info_preferred_language", "`preferred_language` IN ('en','es')");
+                            t.HasCheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es')");
                         });
                 });
 
-            modelBuilder.Entity("user_info_musical_genre", b =>
+            modelBuilder.Entity("user_musical_genre", b =>
                 {
                     b.Property<int>("musical_genre_id")
                         .HasColumnType("int");
@@ -385,7 +373,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("user_id");
 
-                    b.ToTable("user_info_musical_genre");
+                    b.ToTable("user_musical_genre");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Audio", b =>
@@ -473,17 +461,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("UserSurvey");
                 });
 
-            modelBuilder.Entity("TFG.Domain.Entities.UserInfo", b =>
-                {
-                    b.HasOne("TFG.Domain.Entities.User", null)
-                        .WithOne("UserInfo")
-                        .HasForeignKey("TFG.Domain.Entities.UserInfo", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_info_user");
-                });
-
-            modelBuilder.Entity("user_info_musical_genre", b =>
+            modelBuilder.Entity("user_musical_genre", b =>
                 {
                     b.HasOne("TFG.Domain.Entities.MusicalGenre", null)
                         .WithMany()
@@ -491,7 +469,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TFG.Domain.Entities.UserInfo", null)
+                    b.HasOne("TFG.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("user_id")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -514,9 +492,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
                 {
-                    b.Navigation("UserInfo")
-                        .IsRequired();
-
                     b.Navigation("UserSurveys");
                 });
 #pragma warning restore 612, 618

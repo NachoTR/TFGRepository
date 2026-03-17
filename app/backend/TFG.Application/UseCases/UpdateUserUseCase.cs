@@ -44,7 +44,7 @@ namespace TFG.Application.UseCases
             {
                 // If user did not provide any genres but musical genres is not null, it means the user does not have any preferred genres.
                 if (!request.MusicalGenres.Any())
-                    updatedUser.UserInfo.ClearGenres();
+                    updatedUser.ClearGenres();
                 else
                 {
                     var genres = await _musicalGenreRepository.GetByNamesAsync(request.MusicalGenres);
@@ -63,7 +63,7 @@ namespace TFG.Application.UseCases
                         );
                     }
 
-                    updatedUser.UserInfo.ReplaceGenres(genres);
+                    updatedUser.ReplaceGenres(genres);
                 }
             }
 
