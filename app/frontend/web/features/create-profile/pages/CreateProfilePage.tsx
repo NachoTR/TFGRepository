@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createUser } from "../../../api/users";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchGenres } from "../../../api/musicalGenres";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
@@ -7,34 +8,31 @@ import Button from "../../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 
-type AttendanceValue =
-    | "zero"
-    | "one_to_two"
-    | "three_to_five"
-    | "more_than_five";
-
 export default function CreateProfile() {
     const { preferredLanguage, setUserId, userId } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
 
-    const [genres, setGenres] = useState<string[]>([]);
     const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
     const [consentAccepted, setConsentAccepted] = useState(false);
 
-    useEffect(() => {
-        fetchGenres()
-            .then((data) => setGenres(data.musicalGenres))
-            .catch(console.error);
-    }, []);
 
-    useEffect(() => {
-        if (userId) {
+    const { data } = useQuery({
+        queryKey: ["genres"],
+        queryFn: fetchGenres,
+    });
+
+    const genres = data?.musicalGenres ?? [];
+
+    const mutation = useMutation({
+        mutationFn: createUser,
+        onSuccess: (data) => {
+            setUserId(data.userId);
             navigate("/account-created");
-        }
-    }, [userId, navigate]);
+        },
+    });
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!consentAccepted) {
@@ -42,24 +40,11 @@ export default function CreateProfile() {
             return;
         }
 
-        const payload = {
+        mutation.mutate({
             preferredLanguage,
             musicalGenres: selectedGenres,
-        };
-
-        try {
-            const response = await createUser(payload);
-            setUserId(response.userId);
-            navigate("/account-created");
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                alert(error.message);
-            } else {
-                alert("Unexpected error");
-            }
-        }
+        });
     };
-
 
     return (
         <div className="container">
@@ -76,6 +61,7 @@ export default function CreateProfile() {
                         <label className="block mb-2 font-medium">
                             {t.genresLabel}
                         </label>
+
                         {genres.map((genre) => (
                             <label key={genre} className="block">
                                 <input
