@@ -25,13 +25,15 @@ type TranslationKeys = {
     speakers: string
     other: string
     startSurvey: string
-    pageNotFound:string
+    pageNotFound: string
+    anotherTabOpen: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
     es: {
 
         pageNotFound: "Página no encontrada",
+        anotherTabOpen: "Solo puede haber una pestaña abierta de esta aplicación",
 
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
@@ -75,6 +77,7 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
     en: {
 
         pageNotFound: "Page not found",
+        anotherTabOpen: "Only one tab of this application can be open",
 
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
