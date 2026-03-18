@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace TFG.Application.DTOs.Responses
 {
-    class GetUserSurveyStatusesResponse
+    public class GetUserSurveyStatusesResponse
     {
-        public List<SurveyResponse> Surveys { get; set; } = new List<SurveyResponse>();
+        public List<UserSurveyStatusDTO> UserSurveyStatuses { get; set; }
     }
 }

@@ -7,7 +7,7 @@ using TFG.Domain.Entities.Enums;
 
 namespace TFG.Application.DTOs
 {
-    internal class UserSurveyStatusDTO
+    public class UserSurveyStatusDTO
     {
         public int SurveyId { get; set; }   
         public string Title { get; set; }
