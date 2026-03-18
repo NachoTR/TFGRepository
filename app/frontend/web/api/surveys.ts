@@ -33,5 +33,5 @@ export function cancelSurveyProgress(surveyId: number, userId: string) {
 }
 
 export function getUserSurveyStatuses(userId: string) {
-    return apiFetch(`/get-user-survey-statuses/${userId}`);
+    return apiFetch(`/surveys/get-user-survey-statuses/${userId}`);
 }
