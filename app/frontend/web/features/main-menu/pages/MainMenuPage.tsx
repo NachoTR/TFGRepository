@@ -34,9 +34,7 @@ export default function MainMenuPage() {
             const confirmed = window.confirm(t.surveyAlreadyCompletedWarning);
             if (!confirmed) return;
         }
-        navigate(`/surveys/${survey.surveyId}`, {
-            state: { surveyTitle: survey.title },
-        });
+       
     }
 
     if (isLoading) return <div className="container">{t.loading}</div>;
