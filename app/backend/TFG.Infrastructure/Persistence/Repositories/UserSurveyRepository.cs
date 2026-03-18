@@ -48,5 +48,14 @@ namespace TFG.Infrastructure.Persistence.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+        public async Task<IEnumerable<UserSurvey>> GetAllByUserIdAsync(Guid userId)
+        {
+            return await _context.UserSurveys
+                .Where(us => us.UserId == userId)
+                .Include(us => us.Progress)
+                .Include(us => us.Rankings)
+                .ToListAsync();
+        }
     }
 }
