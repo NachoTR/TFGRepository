@@ -12,13 +12,13 @@ using TFG.Domain.Interfaces;
 
 namespace TFG.Application.UseCases.Surveys
 {
-    public class GetUserSurveyStatuses : IGetUserSurveyStatuses
+    public class GetUserSurveyStatusesUseCase : IGetUserSurveyStatusesUseCase
     {
 
         private readonly IUserSurveyRepository _userSurveyRepository;
         private readonly ISurveyRepository _surveyRepository;
 
-        public GetUserSurveyStatuses(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository)
+        public GetUserSurveyStatusesUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository)
         {
             _userSurveyRepository = userSurveyRepository;
             _surveyRepository = surveyRepository;

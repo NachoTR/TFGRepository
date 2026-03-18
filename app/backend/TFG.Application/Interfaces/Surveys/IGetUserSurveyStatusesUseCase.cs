@@ -7,7 +7,7 @@ using TFG.Application.DTOs.Responses;
 
 namespace TFG.Application.Interfaces.Surveys
 {
-    public interface IGetUserSurveyStatuses
+    public interface IGetUserSurveyStatusesUseCase
     {
         Task<GetUserSurveyStatusesResponse> ExecuteAsync(Guid userId);
     }
