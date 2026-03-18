@@ -8,14 +8,10 @@ using System.Threading.Tasks;
 
 namespace TFG.Domain.Entities.Enums
 {
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum SurveyStatus
     {
-        [EnumMember(Value = "not-started")]
         NotStarted,
-        [EnumMember(Value = "in-progress")]
         InProgress,
-        [EnumMember(Value = "completed")]
         Completed
     }
 }

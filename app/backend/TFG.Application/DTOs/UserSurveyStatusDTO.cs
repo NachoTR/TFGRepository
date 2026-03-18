@@ -11,6 +11,6 @@ namespace TFG.Application.DTOs
     {
         public int SurveyId { get; set; }   
         public string Title { get; set; }
-        public SurveyStatus Status { get; set; }
+        public string Status { get; set; }
     }
 }
