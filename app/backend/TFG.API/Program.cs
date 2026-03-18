@@ -43,6 +43,7 @@ builder.Services.AddScoped<IGetNextComparisonUseCase, GetNextComparisonUseCase>(
 builder.Services.AddScoped<IRecordChoiceUseCase, RecordChoiceUseCase>();
 builder.Services.AddScoped<IGoBackUseCase, GoBackUseCase>();
 builder.Services.AddScoped<ICancelProgressUseCase, CancelProgressUseCase>();
+builder.Services.AddScoped<IGetUserSurveyStatusesUseCase, GetUserSurveyStatusesUseCase>();
 
 //Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
