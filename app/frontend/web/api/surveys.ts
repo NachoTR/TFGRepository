@@ -31,3 +31,7 @@ export function cancelSurveyProgress(surveyId: number, userId: string) {
         body: JSON.stringify({ userId }),
     });
 }
+
+export function getUserSurveyStatuses(userId: string) {
+    return apiFetch(`/get-user-survey-statuses/${userId}`);
+}
