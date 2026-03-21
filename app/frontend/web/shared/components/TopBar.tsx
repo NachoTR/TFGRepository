@@ -20,12 +20,13 @@ export default function TopBar() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                padding: "12px 24px",
+                padding: 0,
                 backgroundColor: "#dbeafe",
                 borderBottom: "1px solid #ccc",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                 marginLeft: "calc(-50vw + 50%)",
                 boxSizing: "border-box",
+                marginTop: 0,
             }}
         >
             <div
@@ -34,7 +35,7 @@ export default function TopBar() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "12px 24px",
-                    maxWidth: "1200px", // o el ancho que prefieras
+                    maxWidth: "1200px", 
                     margin: "0 auto",
                     width: "100%",
                 }}

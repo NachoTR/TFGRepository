@@ -13,7 +13,7 @@ import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
 const AppRouter: React.FC = () => {
     const { userId } = useUser();
     return (
-        <div className="container">
+  
           
 
             <main>
@@ -52,7 +52,7 @@ const AppRouter: React.FC = () => {
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
             </main>
-        </div>
+      
     );
 };
 
