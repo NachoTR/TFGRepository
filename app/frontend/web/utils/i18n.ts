@@ -47,11 +47,13 @@ export const translations: Record<Language, TranslationKeys> = {
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales prefiere?",
-        consentText: `Al participar en esta encuesta acepto que mis respuestas en las encuestas, junto con información sobre mis gustos musicales y mi frecuencia de asistencia a conciertos, sean utilizadas con fines estadísticos y de investigación académica en el marco de un Trabajo de Fin de Grado(TFG).
+        consentText: `Los datos introducidos (preferencias de género musical y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email.
 
-Los datos se almacenarán asociados a un identificador técnico(UUID) únicamente para evitar respuestas duplicadas y permitir el análisis por perfiles musicales.
+Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros que el usuario prefiere.
 
-Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. Podré solicitar la eliminación de mi cuenta y/ o mis datos en cualquier momento desde la aplicación.`,
+No se utilizan para fines publicitarios ni se ceden a terceros.
+
+El usuario puede eliminar sus datos en cualquier momento desde la aplicación.`,
         submit: "Guardar",
         acceptConsent: "Aceptar consentimiento",
         consentNotAcceptedWarning: "Debes aceptar el consentimiento para crear una cuenta.",
@@ -100,11 +102,13 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres do you prefer?",
-        consentText: `By participating in this survey I consent to my responses on the surveys, together with information about my musical tastes and my concert attendance frequency, being used for statistical and academic research purposes within the scope of a final degree project.
+        consentText: `The data provided (musical genre preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address.
 
-The data will be stored associated with a technical identifier (UUID) solely to prevent duplicate responses and to allow analysis by musical profiles.
+These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres.
 
-My data will not be used for advertising purposes nor will it be shared with third parties. I may request the deletion of my account and/or my data at any time from the application.`,
+They are not used for advertising purposes nor shared with third parties.
+
+The user may delete their data at any time from within the application.`,
         submit: "Save",
         acceptConsent: "Accept consent",
         consentNotAcceptedWarning: "You must accept the consent to create an account.",
