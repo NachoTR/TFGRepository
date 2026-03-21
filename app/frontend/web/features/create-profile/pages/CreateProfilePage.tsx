@@ -37,7 +37,7 @@ export default function CreateProfile() {
         e.preventDefault();
 
         if (!consentAccepted) {
-            alert("You must accept the consent.");
+            alert(t.consentNotAcceptedWarning);
             return;
         }
 
