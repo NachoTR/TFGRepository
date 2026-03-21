@@ -12,6 +12,15 @@ type TranslationKeys = {
     accountCreatedDescription: string;
     loading: string;
 
+    // Main menu
+    mainMenuTitle: string;
+    surveyAlreadyCompletedWarning: string;
+    statusLabels: {
+        "not-started": string;
+        "in-progress": string;
+        "completed": string;
+    }
+
     // Edit profile text
     editTitle: string;
     deleteButton: string;
@@ -52,6 +61,15 @@ Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. P
 
         loading: "Cargando...",
 
+        // Main menu
+        mainMenuTitle: "Menú principal",
+        surveyAlreadyCompletedWarning:
+            "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
+        statusLabels: {
+            "not-started": "No iniciada",
+            "in-progress": "En progreso",
+            "completed": "Completada",
+        },
 
         // Edit profile text
         editTitle: "Editar cuenta",
@@ -96,6 +114,15 @@ My data will not be used for advertising purposes nor will it be shared with thi
 
         loading: "Loading...",
 
+        // Main menu
+        mainMenuTitle: "Main menu",
+        surveyAlreadyCompletedWarning:
+            "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
+        statusLabels: {
+            "not-started": "Not started",
+            "in-progress": "In progress",
+            "completed": "Completed",
+        },
 
         // Edit profile text
         editTitle: "Edit account",

@@ -10,5 +10,6 @@ namespace TFG.Domain.Interfaces
     public interface ISurveyRepository
     {
         Task<Survey?> GetByIdAsync(int surveyId);
+        Task<IEnumerable<Survey>> GetAllAsync();
     }
 }

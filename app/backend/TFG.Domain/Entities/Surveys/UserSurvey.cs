@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Domain.Entities.Enums;
 
 namespace TFG.Domain.Entities.Surveys
 {
@@ -27,6 +28,9 @@ namespace TFG.Domain.Entities.Surveys
 
         // Indicates whether the audio list is sorted and the survey can be finalized.
         public bool IsSorted => Progress?.IsFinished ?? false;
+
+        // Current status of the survey for the user (NotStarted, InProgress, Completed).
+        public SurveyStatus Status => CalculateStatus();
 
         // Progress tracking entity for ongoing surveys.
         public UserSurveyProgress? Progress { get; private set; }
@@ -108,5 +112,15 @@ namespace TFG.Domain.Entities.Surveys
             return Progress?.GetNextPair() ?? throw new InvalidOperationException("Survey not started.");
         }
 
+        private SurveyStatus CalculateStatus()
+        {
+            if (this._rankings.Count == 0 && this.Progress == null)
+                return SurveyStatus.NotStarted;
+
+            if (this.Progress == null)
+                return SurveyStatus.Completed;
+
+            return SurveyStatus.InProgress;
+        }
     }
 }

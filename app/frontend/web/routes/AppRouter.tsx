@@ -7,6 +7,7 @@ import EditProfilePage from '../features/edit-profile/pages/EditProfilePage';
 import MainLayout from "../shared/layout/MainLayout";
 import NotFoundPage from "../shared/pages/NotFoundPage";
 import ProtectedRoute from "./ProtectedRoute";
+import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
 
 
 const AppRouter: React.FC = () => {
@@ -22,26 +23,26 @@ const AppRouter: React.FC = () => {
                         path="/"
                         element={
                             userId
-                                ? <Navigate to="/account-created" replace />
+                                ? <Navigate to="/main-menu" replace />
                                 : <CreateProfile />
                         }
                     />
                     <Route element={<MainLayout />}>
 
                         <Route
-                            path="/account-created"
+                            path="/edit-profile"
                             element={
                                 <ProtectedRoute>
-                                    <AccountCreatedPage />
+                                    <EditProfilePage />
                                 </ProtectedRoute>
                             }
                         />
 
                         <Route
-                            path="/edit-profile"
+                            path="/main-menu"
                             element={
                                 <ProtectedRoute>
-                                    <EditProfilePage />
+                                    <MainMenuPage />
                                 </ProtectedRoute>
                             }
                         />
