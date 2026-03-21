@@ -22,7 +22,7 @@ export default function MainMenuPage() {
 
     function getStatusColor(status: string) {
         switch (status) {
-            case "not-started": return "red";
+            case "not-completed": return "red";
             case "in-progress": return "yellow";
             case "completed": return "green";
             default: return "gray";
