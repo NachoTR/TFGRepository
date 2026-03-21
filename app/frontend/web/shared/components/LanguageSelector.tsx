@@ -18,7 +18,7 @@ export default function LanguageSelector() {
                
             >
                 
-                {t.languageToggle}
+                Idioma/Language:
             </label>
 
             <select

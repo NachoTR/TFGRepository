@@ -6,7 +6,6 @@ type TranslationKeys = {
     genresLabel: string;
     consentText: string;
     submit: string;
-    languageToggle: string;
     acceptConsent: string;
     accountCreatedTitle: string;
     accountCreatedDescription: string;
@@ -53,7 +52,6 @@ Los datos se almacenarán asociados a un identificador técnico(UUID) únicament
 
 Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. Podré solicitar la eliminación de mi cuenta y/ o mis datos en cualquier momento desde la aplicación.`,
         submit: "Guardar",
-        languageToggle: "Idioma",
         acceptConsent: "Aceptar consentimiento",
         accountCreatedTitle: "Cuenta creada correctamente",
         accountCreatedDescription:
@@ -106,7 +104,6 @@ The data will be stored associated with a technical identifier (UUID) solely to 
 
 My data will not be used for advertising purposes nor will it be shared with third parties. I may request the deletion of my account and/or my data at any time from the application.`,
         submit: "Save",
-        languageToggle: "Language",
         acceptConsent: "Accept consent",
         accountCreatedTitle: "Account successfully created",
         accountCreatedDescription:
