@@ -25,9 +25,14 @@ namespace TFG.Application.UseCases.Surveys
 
         public async Task<bool> ExecuteAsync(int surveyId, RecordChoiceRequest request)
         {
-            
-            var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId)
-                             ?? throw new HttpException(400, "Survey not started","Survey not started. Please, execute get next comparison first", "SURVEY_NOT_STARTED");
+
+            var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
+
+            if (userSurvey == null || userSurvey.Status == Domain.Entities.Enums.SurveyStatus.NotCompleted ||
+                userSurvey.Status == Domain.Entities.Enums.SurveyStatus.Completed)
+            {
+                throw new HttpException(400, "Survey not ready to start", "Survey not ready to start. Please, execute next-comparison first", "SURVEY_NOT_READY_TO_START");
+            }
 
             // Record the user's choice for the current comparison
             bool Finished = userSurvey.RecordChoice(request.PreferRight);
