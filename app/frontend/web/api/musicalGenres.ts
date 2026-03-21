@@ -1,7 +1,7 @@
-import { API_BASE } from "./apiBase";
+import { apiFetch } from "./apiClient";
 
-export async function fetchGenres() {
-    const response = await fetch(`${API_BASE}/musical-genres`);
-    if (!response.ok) throw new Error("Failed to fetch genres");
-    return response.json();
+ export function fetchGenres() {
+    return apiFetch<{ musicalGenres: string[] }>(
+        "/musical-genres"
+    );
 }

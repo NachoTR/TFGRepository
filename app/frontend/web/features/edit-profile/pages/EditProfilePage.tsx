@@ -5,7 +5,7 @@ import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../shared/components/Button";
-import LanguageSelector from "../../../shared/components/LanguageSelector";
+import { ROUTES } from "../../../routes/routes";
 
 type AttendanceValue =
     | "zero"
@@ -20,8 +20,6 @@ export default function EditProfilePage() {
 
     const [genres, setGenres] = useState<string[]>([]);
     const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-    const [attendance, setAttendance] =
-        useState<AttendanceValue>("zero");
 
     useEffect(() => {
         if (!userId) {
@@ -37,7 +35,7 @@ export default function EditProfilePage() {
                 return;
             }
 
-            setAttendance(user.annualConcertAttendance);
+          
             setSelectedGenres(user.musicalGenres);
         };
 
@@ -53,11 +51,10 @@ export default function EditProfilePage() {
         if (!userId) return;
 
         await updateUser(userId, {
-            annualConcertAttendance: attendance,
             musicalGenres: selectedGenres,
         });
 
-        navigate("/account-created");
+        navigate(ROUTES.MAIN_MENU);
     };
 
     const handleDelete = async () => {
@@ -73,48 +70,22 @@ export default function EditProfilePage() {
 
         setUserId(null);
 
-        navigate("/");
+        navigate(ROUTES.CREATE_ACCOUNT);
     };
 
-    const attendanceOptions = [
-        { value: "zero", label: "0" },
-        { value: "one_to_two", label: "1-2" },
-        { value: "three_to_five", label: "3-5" },
-        { value: "more_than_five", label: "5+" },
-    ];
+   
 
     return (
         <div className="container">
             <div className="card">
 
-                <LanguageSelector />
+               
 
                 <h2 className="text-lg font-semibold mb-4">
                     {t.editTitle}
                 </h2>
 
                 <form onSubmit={handleUpdate}>
-
-                    <div className="mb-4">
-                        <label className="block mb-2 font-medium">
-                            {t.attendanceLabel}
-                        </label>
-
-                        {attendanceOptions.map((option) => (
-                            <label key={option.value} className="block">
-                                <input
-                                    type="radio"
-                                    value={option.value}
-                                    checked={attendance === option.value}
-                                    onChange={() =>
-                                        setAttendance(option.value as AttendanceValue)
-                                    }
-                                    className="mr-2"
-                                />
-                                {option.label}
-                            </label>
-                        ))}
-                    </div>
 
                     <div className="mb-4">
                         <label className="block mb-2 font-medium">
