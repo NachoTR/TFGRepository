@@ -9,49 +9,57 @@ type TopBarProps = {
 
 export default function TopBar() {
     return (
-        <div 
-
+        <div
             style={{
                 position: "sticky",
                 top: 0,
                 zIndex: 50,
-                width: "100%",
+                width: "100vw",
+                left: 0,
+                right: 0,
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 padding: "12px 24px",
-                backgroundColor: "#dbeafe", // light blue
+                backgroundColor: "#dbeafe",
                 borderBottom: "1px solid #ccc",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+                boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                marginLeft: "calc(-50vw + 50%)",
+                boxSizing: "border-box",
             }}
-        
         >
-
-            {/* left */}
             <div
-
                 style={{
                     display: "flex",
+                    justifyContent: "space-between",
                     alignItems: "center",
-                    gap: "8px"
+                    padding: "12px 24px",
+                    maxWidth: "1200px", // o el ancho que prefieras
+                    margin: "0 auto",
+                    width: "100%",
                 }}
-
             >
-               <LanguageSelector />
+                {/* left */}
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px"
+                    }}
+                >
+                    <LanguageSelector />
+                </div>
+                {/* right */}
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "16px"
+                    }}
+                >
+                    <DeleteUserButton />
+                </div>
             </div>
-
-            {/* right */}
-            <div
-
-                style={{
-                    display: "flex",
-                    gap: "16px"
-                }}
-
-            >
-                <DeleteUserButton />
-            </div>
-
         </div>
     );
 }
