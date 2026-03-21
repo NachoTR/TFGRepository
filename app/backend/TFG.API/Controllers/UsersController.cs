@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TFG.API.Utils;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces;
 using TFG.Application.UseCases;
+using TFG.Domain.Entities;
 
 
 namespace TFG.API.Controllers
@@ -49,7 +51,7 @@ namespace TFG.API.Controllers
         public async Task<IActionResult> GetById(string id)
         {
 
-            var guid = ParseGuidOrThrow(id);
+            Guid guid = GuidParser.ParseOrThrow(id);
 
             var response = await _findUserById.ExecuteAsync(guid);
 
@@ -60,7 +62,7 @@ namespace TFG.API.Controllers
         public async Task<IActionResult> Update(string id, [FromBody] UpdateUserRequest request)
         {
 
-            var guid = ParseGuidOrThrow(id);
+            Guid guid = GuidParser.ParseOrThrow(id);
 
             await _updateUser.ExecuteAsync(guid, request);
 
@@ -71,27 +73,12 @@ namespace TFG.API.Controllers
         public async Task<IActionResult> Delete(string id)
         {
 
-            var guid = ParseGuidOrThrow(id);
+            Guid guid = GuidParser.ParseOrThrow(id);
 
             await _deleteUser.ExecuteAsync(guid);
 
             return NoContent();
         }
 
-
-        private static Guid ParseGuidOrThrow(string id)
-        {
-            if (!Guid.TryParse(id, out var guid))
-            {
-                throw new HttpException(
-                    400,
-                    "Invalid id format",
-                    "The provided id is not a valid GUID.",
-                    "INVALID_ID_FORMAT"
-                );
-            }
-
-            return guid;
-        }
     }
 }

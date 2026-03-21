@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TFG.API.Utils;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
@@ -62,15 +63,7 @@ namespace TFG.API.Controllers
         public async Task<IActionResult> GetUserSurveyStatuses(string userId)
         {
 
-            if (!Guid.TryParse(userId, out var guid))
-            {
-                throw new HttpException(
-                    400,
-                    "Invalid id format",
-                    "The provided id is not a valid GUID.",
-                    "INVALID_ID_FORMAT"
-                );
-            }
+            Guid guid = GuidParser.ParseOrThrow(userId);
 
             var response = await _getUserSurveyStatusesUseCase.ExecuteAsync(guid);
             return Ok(response);
