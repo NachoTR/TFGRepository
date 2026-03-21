@@ -7,6 +7,7 @@ using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
 using TFG.Application.Mappers;
+using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;
 using TFG.Domain.Interfaces;
 
@@ -46,10 +47,10 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.AddAsync(userSurvey);
 
             }
-            // The survey exists but there is no active progress
-            // This can happen if the user cancelled the survey or finished it
-            // and is now starting it again.
-            else if (userSurvey.Progress == null)
+            // If is either completed or is about to be done for the first time,
+            // we need to start it (or restart it) to get the initial comparison
+            else if (userSurvey.Status == SurveyStatus.Completed || 
+                     userSurvey.Status == SurveyStatus.NotStarted)
             {
                 // Restart the survey progress
                 userSurvey.Start(audioIds);
@@ -58,8 +59,8 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.UpdateAsync(userSurvey);
             }
 
-            // True if the survey audios are sorted (notify the client that the survey is completed)
-            if (userSurvey.IsSorted)
+            // If the survey is completed, we return the response with null audios, since there are no more comparisons to be made.
+            if (userSurvey.Status == SurveyStatus.Completed)
                 return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
                 userSurvey, null, null);
 
