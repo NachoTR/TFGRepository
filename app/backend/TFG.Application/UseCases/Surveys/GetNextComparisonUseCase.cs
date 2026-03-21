@@ -59,10 +59,14 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.UpdateAsync(userSurvey);
             }
 
-            // If the survey is completed, we return the response with null audios, since there are no more comparisons to be made.
+            // If the survey is completed, we cannot get the next comparison, since there are no more comparisons to do.
             if (userSurvey.Status == SurveyStatus.Completed)
-                return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
-                userSurvey, null, null);
+                throw new HttpException(
+                400,
+                "Survey already completed",
+                "The survey has already been completed, so there are no more audio pairs to compare.",
+                "SURVEY_ALREADY_COMPLETED"
+            );
 
             // Get the audio ids for the next comparison
             var (leftId, rightId) = userSurvey.GetNextPair();
