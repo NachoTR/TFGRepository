@@ -5,7 +5,7 @@ import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../shared/components/Button";
-
+import { ROUTES } from "../../../routes/routes";
 
 type AttendanceValue =
     | "zero"
@@ -54,7 +54,7 @@ export default function EditProfilePage() {
             musicalGenres: selectedGenres,
         });
 
-        navigate("/account-created");
+        navigate(ROUTES.MAIN_MENU);
     };
 
     const handleDelete = async () => {
@@ -70,7 +70,7 @@ export default function EditProfilePage() {
 
         setUserId(null);
 
-        navigate("/");
+        navigate(ROUTES.CREATE_ACCOUNT);
     };
 
    

@@ -7,6 +7,7 @@ import { translations } from "../../../utils/i18n";
 import Button from "../../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
+import { ROUTES } from "../../../routes/routes";
 
 export default function CreateProfile() {
     const { preferredLanguage, setUserId, userId } = useUser();
@@ -28,7 +29,7 @@ export default function CreateProfile() {
         mutationFn: createUser,
         onSuccess: (data) => {
             setUserId(data.userId);
-            navigate("/account-created");
+            navigate(ROUTES.MAIN_MENU);
         },
     });
 

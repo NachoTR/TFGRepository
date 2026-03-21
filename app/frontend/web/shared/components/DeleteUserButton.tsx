@@ -2,6 +2,7 @@ import { deleteUser } from "../../api/users";
 import { useUser } from "../../context/user/useUser";
 import { translations } from "../../utils/i18n";
 import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../routes/routes"; 
 
 export default function DeleteUserButton() {
     const { userId, setUserId, preferredLanguage } = useUser();
@@ -22,7 +23,7 @@ export default function DeleteUserButton() {
 
         setUserId(null);
 
-        navigate("/");
+        navigate(ROUTES.CREATE_ACCOUNT);
     };
 
     return (
