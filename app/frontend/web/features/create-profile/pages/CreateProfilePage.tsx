@@ -9,6 +9,12 @@ import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 import { ROUTES } from "../../../routes/routes";
 
+const textStyle: React.CSSProperties = {
+    width: "100%",               
+    whiteSpace: "pre-line",    
+    hyphens: "auto",   
+};
+
 export default function CreateProfile() {
     const { preferredLanguage, setUserId, userId } = useUser();
     const t = translations[preferredLanguage];
@@ -51,20 +57,23 @@ export default function CreateProfile() {
         <div className="container">
             <div className="card">
 
-                <LanguageSelector />
-
                 <form onSubmit={handleSubmit}>
-                    <h2 className="text-lg font-semibold mb-4">
+                    <h2
+                        className="text-lg font-semibold mb-4"
+                        style={{...textStyle, marginBottom: "24px" }}
+                    >
                         {t.title}
                     </h2>
 
-                    <div className="mb-4">
-                        <label className="block mb-2 font-medium">
+                    <div style={{ marginBottom: "32px" }}>
+                        <label className="block mb-2 font-medium"
+                            style={{ ...textStyle, marginBottom: "12px" }}
+                        >
                             {t.genresLabel}
                         </label>
 
                         {genres.map((genre) => (
-                            <label key={genre} className="block">
+                            <label key={genre} className="block" style={{...textStyle, marginBottom: "6px" }}>
                                 <input
                                     type="checkbox"
                                     value={genre}
@@ -89,11 +98,11 @@ export default function CreateProfile() {
                         ))}
                     </div>
 
-                    <div className="mb-4 max-h-40 overflow-y-scroll border p-2 text-sm whitespace-pre-line">
+                    <div style={{ ...textStyle, marginBottom: "24px" }} className="mb-4 max-h-40 overflow-y-scroll border p-2 text-sm whitespace-pre-line">
                         {t.consentText}
                     </div>
 
-                    <label className="block mb-4">
+                    <label style={{ ...textStyle, marginBottom: "24px" }} className="block mb-4">
                         <input
                             type="checkbox"
                             checked={consentAccepted}
