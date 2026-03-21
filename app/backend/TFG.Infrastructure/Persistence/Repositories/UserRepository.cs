@@ -29,16 +29,14 @@ namespace TFG.Infrastructure.Persistence.Repositories
         public async Task<User?> GetByIdAsync(Guid id)
         {
             return await _context.Users
-                .Include(u => u.UserInfo)
-                .ThenInclude(ui => ui.MusicalGenres)
+                .Include(ui => ui.MusicalGenres)
                 .FirstOrDefaultAsync(u => u.Id == id);
         }
 
         public async Task UpdateAsync(User user)
         {
             var entity = await _context.Users
-                .Include(u => u.UserInfo)
-                .ThenInclude(ui => ui.MusicalGenres)
+                .Include(ui => ui.MusicalGenres)
                 .FirstOrDefaultAsync(u => u.Id == user.Id);
 
             if (entity == null)
@@ -46,23 +44,17 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 throw new EntityNotFoundException("User with id: " + user.Id + "was not found");
             }
 
-            entity.UserInfo.SetAttendance(user.UserInfo.AnnualConcertAttendance);
-            entity.UserInfo.SetLanguage(user.UserInfo.PreferredLanguage);
+            entity.SetLanguage(user.PreferredLanguage);
 
-            if (user.UserInfo.ListeningMethod != null)
-            {
-                entity.UserInfo.SetListeningMethod(user.UserInfo.ListeningMethod.Value);
-            }
 
-            entity.UserInfo.ReplaceGenres(user.UserInfo.MusicalGenres);
+            entity.ReplaceGenres(user.MusicalGenres);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(Guid id)
         {
             var entity = await _context.Users
-                .Include(u => u.UserInfo)
-                .ThenInclude(ui => ui.MusicalGenres)
+                .Include(ui => ui.MusicalGenres)
                 .FirstOrDefaultAsync(u => u.Id == id);
 
             if (entity == null)

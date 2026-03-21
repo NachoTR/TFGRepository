@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TFG.API.Utils;
 using TFG.Application.DTOs.Requests;
+using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
 
 namespace TFG.API.Controllers
@@ -12,17 +14,21 @@ namespace TFG.API.Controllers
         private readonly IRecordChoiceUseCase _recordChoice;
         private readonly IGoBackUseCase _goBack;
         private readonly ICancelProgressUseCase _cancelProgress;
+        private readonly IGetUserSurveyStatusesUseCase _getUserSurveyStatusesUseCase;
 
         public SurveysController(
             IGetNextComparisonUseCase getNextComparison,
             IRecordChoiceUseCase recordChoice,
             IGoBackUseCase goBack,
-            ICancelProgressUseCase cancelProgress)
+            ICancelProgressUseCase cancelProgress,
+            IGetUserSurveyStatusesUseCase getUserSurveyStatusesUseCase
+        )
         {
             _getNextComparison = getNextComparison;
             _recordChoice = recordChoice;
             _goBack = goBack;
             _cancelProgress = cancelProgress;
+            _getUserSurveyStatusesUseCase = getUserSurveyStatusesUseCase;   
         }
 
         [HttpPost("{surveyId}/next-comparison")]
@@ -52,5 +58,16 @@ namespace TFG.API.Controllers
             await _cancelProgress.ExecuteAsync(surveyId, request);
             return NoContent();
         }
+
+        [HttpGet("get-user-survey-statuses/{userId}")]
+        public async Task<IActionResult> GetUserSurveyStatuses(string userId)
+        {
+
+            Guid guid = GuidParser.ParseOrThrow(userId);
+
+            var response = await _getUserSurveyStatusesUseCase.ExecuteAsync(guid);
+            return Ok(response);
+        }
+
     }
 }

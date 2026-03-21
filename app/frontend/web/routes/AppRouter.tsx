@@ -1,49 +1,48 @@
 import React from 'react';
 import { Routes, Route, Navigate } from "react-router-dom";
 import CreateProfile from '../features/create-profile/pages/CreateProfilePage';
-import AccountCreatedPage from "../features/create-profile/pages/AccountCreatedPage";
 import { useUser } from "../context/user/useUser";
-import EditProfilePage from '../features/edit-profile/pages/EditProfilePage';
+import MainLayout from "../shared/layout/MainLayout";
+import NotFoundPage from "../shared/pages/NotFoundPage";
+import ProtectedRoute from "./ProtectedRoute";
+import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
+import { ROUTES } from "./routes";
+
 
 const AppRouter: React.FC = () => {
     const { userId } = useUser();
     return (
-        <div className="container">
-            <header className="py-4">
-                <h1 className="text-2xl font-semibold">Acoustic Preference Study</h1>
-            </header>
+  
+          
 
             <main>
                 <Routes>
+
                     <Route
-                        path="/"
+                    path={ROUTES.CREATE_ACCOUNT}
                         element={
                             userId
-                                ? <Navigate to="/account-created" replace />
+                                ? <Navigate to={ROUTES.MAIN_MENU} replace />
                                 : <CreateProfile />
                         }
                     />
+                    <Route element={<MainLayout />}>
 
-                    <Route
-                        path="/account-created"
-                        element={
-                            userId
-                                ? <AccountCreatedPage />
-                                : <Navigate to="/" replace />
-                        }
-                    />
+                        <Route
+                        path={ROUTES.MAIN_MENU}
+                            element={
+                                <ProtectedRoute>
+                                    <MainMenuPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/edit-profile"
-                        element={
-                            userId
-                                ? <EditProfilePage />
-                                : <Navigate to="/" replace />
-                        }
-                    />
+                    </Route>
+
+                <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
                 </Routes>
             </main>
-        </div>
+      
     );
 };
 

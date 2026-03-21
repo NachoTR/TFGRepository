@@ -6,11 +6,19 @@ type TranslationKeys = {
     genresLabel: string;
     consentText: string;
     submit: string;
-    languageToggle: string;
     acceptConsent: string;
     accountCreatedTitle: string;
     accountCreatedDescription: string;
     loading: string;
+
+    // Main menu
+    mainMenuTitle: string;
+    surveyAlreadyCompletedWarning: string;
+    statusLabels: {
+        "not-started": string;
+        "in-progress": string;
+        "completed": string;
+    }
 
     // Edit profile text
     editTitle: string;
@@ -25,10 +33,16 @@ type TranslationKeys = {
     speakers: string
     other: string
     startSurvey: string
+    pageNotFound: string
+    anotherTabOpen: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
     es: {
+
+        pageNotFound: "Página no encontrada",
+        anotherTabOpen: "Solo puede haber una pestaña abierta de esta aplicación",
+
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales prefiere?",
@@ -38,7 +52,6 @@ Los datos se almacenarán asociados a un identificador técnico(UUID) únicament
 
 Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. Podré solicitar la eliminación de mi cuenta y/ o mis datos en cualquier momento desde la aplicación.`,
         submit: "Guardar",
-        languageToggle: "Idioma",
         acceptConsent: "Aceptar consentimiento",
         accountCreatedTitle: "Cuenta creada correctamente",
         accountCreatedDescription:
@@ -46,6 +59,15 @@ Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. P
 
         loading: "Cargando...",
 
+        // Main menu
+        mainMenuTitle: "Menú principal",
+        surveyAlreadyCompletedWarning:
+            "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
+        statusLabels: {
+            "not-started": "No iniciada",
+            "in-progress": "En progreso",
+            "completed": "Completada",
+        },
 
         // Edit profile text
         editTitle: "Editar cuenta",
@@ -69,6 +91,10 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         startSurvey: "Comenzar encuesta"
     },
     en: {
+
+        pageNotFound: "Page not found",
+        anotherTabOpen: "Only one tab of this application can be open",
+
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres do you prefer?",
@@ -78,7 +104,6 @@ The data will be stored associated with a technical identifier (UUID) solely to 
 
 My data will not be used for advertising purposes nor will it be shared with third parties. I may request the deletion of my account and/or my data at any time from the application.`,
         submit: "Save",
-        languageToggle: "Language",
         acceptConsent: "Accept consent",
         accountCreatedTitle: "Account successfully created",
         accountCreatedDescription:
@@ -86,6 +111,15 @@ My data will not be used for advertising purposes nor will it be shared with thi
 
         loading: "Loading...",
 
+        // Main menu
+        mainMenuTitle: "Main menu",
+        surveyAlreadyCompletedWarning:
+            "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
+        statusLabels: {
+            "not-started": "Not started",
+            "in-progress": "In progress",
+            "completed": "Completed",
+        },
 
         // Edit profile text
         editTitle: "Edit account",

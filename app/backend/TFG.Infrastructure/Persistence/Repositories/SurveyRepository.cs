@@ -26,5 +26,15 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 .Include(s => s.MusicalGenre)
                 .FirstOrDefaultAsync(s => s.Id == surveyId);
         }
+
+        public async Task<IEnumerable<Survey>> GetAllAsync()
+        {
+            return await _context.Surveys
+                .Include(s => s.Audios)
+                .ThenInclude(a => a.Room)
+                .Include(s => s.MusicalGenre)
+                .ToListAsync();
+        }
+
     }
 }
