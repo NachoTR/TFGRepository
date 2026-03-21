@@ -6,14 +6,43 @@ type TranslationKeys = {
     genresLabel: string;
     consentText: string;
     submit: string;
-    languageToggle: string;
     acceptConsent: string;
     accountCreatedTitle: string;
     accountCreatedDescription: string;
+    loading: string;
+
+    // Main menu
+    mainMenuTitle: string;
+    surveyAlreadyCompletedWarning: string;
+    statusLabels: {
+        "not-started": string;
+        "in-progress": string;
+        "completed": string;
+    }
+
+    // Edit profile text
+    editTitle: string;
+    deleteButton: string;
+    updateButton: string;
+    deleteWarning: string;
+
+    //Survey intro text
+    surveyInstructions: string
+    listeningMethodLabel: string
+    headphones: string
+    speakers: string
+    other: string
+    startSurvey: string
+    pageNotFound: string
+    anotherTabOpen: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
     es: {
+
+        pageNotFound: "Página no encontrada",
+        anotherTabOpen: "Solo puede haber una pestaña abierta de esta aplicación",
+
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales prefiere?",
@@ -23,13 +52,49 @@ Los datos se almacenarán asociados a un identificador técnico(UUID) únicament
 
 Mis datos no se utilizarán con fines publicitarios ni se cederán a terceros. Podré solicitar la eliminación de mi cuenta y/ o mis datos en cualquier momento desde la aplicación.`,
         submit: "Guardar",
-        languageToggle: "Idioma",
         acceptConsent: "Aceptar consentimiento",
         accountCreatedTitle: "Cuenta creada correctamente",
         accountCreatedDescription:
             "Tus preferencias han sido guardadas. Tu identificador es:",
+
+        loading: "Cargando...",
+
+        // Main menu
+        mainMenuTitle: "Menú principal",
+        surveyAlreadyCompletedWarning:
+            "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
+        statusLabels: {
+            "not-started": "No iniciada",
+            "in-progress": "En progreso",
+            "completed": "Completada",
+        },
+
+        // Edit profile text
+        editTitle: "Editar cuenta",
+        deleteButton: "Eliminar cuenta",
+        updateButton: "Actualizar datos",
+        deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
+
+
+        //Survey intro text
+        surveyInstructions: `Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo.
+
+Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto.
+
+Si es posible, utiliza auriculares o altavoces externos para escuchar las canciones.
+
+Si no dispones de auriculares de buena calidad o de altavoces externos y estás escuchando desde el altavoz del móvil u otro dispositivo de baja calidad, por favor selecciona la opción Otro.`,
+        listeningMethodLabel: "Método de escucha",
+        headphones: "Auriculares",
+        speakers: "Altavoces",
+        other: "Otro",
+        startSurvey: "Comenzar encuesta"
     },
     en: {
+
+        pageNotFound: "Page not found",
+        anotherTabOpen: "Only one tab of this application can be open",
+
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres do you prefer?",
@@ -39,10 +104,41 @@ The data will be stored associated with a technical identifier (UUID) solely to 
 
 My data will not be used for advertising purposes nor will it be shared with third parties. I may request the deletion of my account and/or my data at any time from the application.`,
         submit: "Save",
-        languageToggle: "Language",
         acceptConsent: "Accept consent",
         accountCreatedTitle: "Account successfully created",
         accountCreatedDescription:
             "Your preferences have been saved. Your identifier is:",
+
+        loading: "Loading...",
+
+        // Main menu
+        mainMenuTitle: "Main menu",
+        surveyAlreadyCompletedWarning:
+            "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
+        statusLabels: {
+            "not-started": "Not started",
+            "in-progress": "In progress",
+            "completed": "Completed",
+        },
+
+        // Edit profile text
+        editTitle: "Edit account",
+        deleteButton: "Delete account",
+        updateButton: "Update data",
+        deleteWarning: "This action is irreversible. Do you want to continue?",
+
+        // Survey intro text
+        surveyInstructions: `To obtain more reliable results, try to complete the survey in a quiet environment without background noise.
+
+Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert.
+
+If possible, use headphones or external speakers to listen to the tracks.
+
+If you do not have good quality headphones or external speakers and you are listening from a mobile phone speaker or another low-quality device, please select the option Other.`,
+        listeningMethodLabel: "Listening method",
+        headphones: "Headphones",
+        speakers: "Speakers",
+        other: "Other",
+        startSurvey: "Start survey"
     },
 };

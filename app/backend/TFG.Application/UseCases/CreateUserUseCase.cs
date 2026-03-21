@@ -48,7 +48,7 @@ namespace TFG.Application.UseCases
                 );
             }
 
-           user.UserInfo.AddMultipleGenres(genres);
+           user.AddMultipleGenres(genres);
           
            await _userRepository.AddAsync(user);
 

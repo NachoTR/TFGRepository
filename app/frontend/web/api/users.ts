@@ -1,32 +1,36 @@
-import { API_BASE } from "./apiBase";
+import { apiFetch, HttpError } from "./apiClient";
 
-export async function createUser(payload: Record<string, unknown>) {
-    const response = await fetch(`${API_BASE}/users`, {
+export function createUser(payload: Record<string, unknown>) {
+    return apiFetch<{ userId: string }>("/users", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.description || "Failed to create user");
-    }
-    return response.json();
 }
 
 export async function getUserById(id: string) {
-    const response = await fetch(`${API_BASE}/users/${id}`);
-
-    if (!response.ok) {
-        if (response.status === 404 || response.status === 400) {
-            return null;
+    try {
+        return await apiFetch(`/users/${id}`);
+    } catch (error) {
+        if (error instanceof HttpError) {
+            if (error.status === 404 || error.status === 400) {
+                return null; // ← business case 
+            }
         }
-
-        
-        const error = await response.json();
-        throw new Error(error.description || "Failed to fetch user");
+        throw error; // ← remaining errors are unexpected and should be handled by the caller
     }
+}
 
-    return response.json();
+export function updateUser(id: string, payload: Record<string, unknown>) {
+    return apiFetch(`/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+    });
+}
+
+export function deleteUser(id: string) {
+    return apiFetch(`/users/${id}`, {
+        method: "DELETE",
+    });
 }
 
 

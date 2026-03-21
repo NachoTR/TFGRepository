@@ -5,8 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.Domain.Entities;
+using TFG.Domain.Exceptions;
 using TFG.Domain.Interfaces;
-using TFG.Infrastructure.Mappers;
+
 
 namespace TFG.Infrastructure.Persistence.Repositories
 {
@@ -21,26 +22,47 @@ namespace TFG.Infrastructure.Persistence.Repositories
 
         public async Task AddAsync(User user)
         {
-            var entity = UserMapper.ToPersistence(user);
-
-            await _context.Users.AddAsync(entity);
+            await _context.Users.AddAsync(user);
             await _context.SaveChangesAsync();
         }
 
         public async Task<User?> GetByIdAsync(Guid id)
         {
-            var user = await _context.Users
-              .Include(u => u.UserInfo)
-               .ThenInclude(ui => ui.UserInfoMusicalGenres)
-                .ThenInclude(uimg => uimg.MusicalGenre)
-              .FirstOrDefaultAsync(u => u.Id == id);
+            return await _context.Users
+                .Include(ui => ui.MusicalGenres)
+                .FirstOrDefaultAsync(u => u.Id == id);
+        }
 
-            if (user == null)
-                return null;
-            
+        public async Task UpdateAsync(User user)
+        {
+            var entity = await _context.Users
+                .Include(ui => ui.MusicalGenres)
+                .FirstOrDefaultAsync(u => u.Id == user.Id);
 
-            return UserMapper.ToDomain(user);
+            if (entity == null)
+            {
+                throw new EntityNotFoundException("User with id: " + user.Id + "was not found");
+            }
 
+            entity.SetLanguage(user.PreferredLanguage);
+
+
+            entity.ReplaceGenres(user.MusicalGenres);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var entity = await _context.Users
+                .Include(ui => ui.MusicalGenres)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (entity == null)
+            {
+                throw new EntityNotFoundException("User with id: " + id + "was not found");
+            }
+
+            await _context.Users.Where(u => u.Id == id).ExecuteDeleteAsync();
 
         }
     }
