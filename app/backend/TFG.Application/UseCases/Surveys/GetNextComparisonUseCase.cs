@@ -47,7 +47,7 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.AddAsync(userSurvey);
 
             }
-            // If is either completed or is about to be done for the first time,
+            // If is either completed or has been cancelled and never completed,
             // we need to start it (or restart it) to get the initial comparison
             else if (userSurvey.Status == SurveyStatus.Completed || 
                      userSurvey.Status == SurveyStatus.NotCompleted)
