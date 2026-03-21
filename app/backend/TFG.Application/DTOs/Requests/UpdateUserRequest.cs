@@ -9,7 +9,6 @@ namespace TFG.Application.DTOs.Requests
     public class UpdateUserRequest
     {
         public string? PreferredLanguage { get; set; }
-        public List<string>? MusicalGenres { get; set; }
        
     }
 }

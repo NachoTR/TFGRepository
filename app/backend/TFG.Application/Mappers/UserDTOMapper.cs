@@ -33,15 +33,11 @@ namespace TFG.Application.Mappers
                preferredLanguage
             );
 
-            updatedUser.AddMultipleGenres(existingUser.MusicalGenres); // Preserve existing genres
-
             return updatedUser;
         }
 
         public static CreateUserResponse FromDomainToCreateResponse(User user)
         {
-           
-
             return new CreateUserResponse { Id =  user.Id };
         }
 
