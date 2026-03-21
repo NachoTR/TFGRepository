@@ -37,7 +37,7 @@ namespace TFG.Application.UseCases
                                   );
 
             // Map request to domain
-            var updatedUser = UserDTOMapper.MapUpdateRequestToDomain(existingUser, request);
+            var updatedUser = UserDTOMapper.FromUpdateRequestToDomain(existingUser, request);
             
             try
             {

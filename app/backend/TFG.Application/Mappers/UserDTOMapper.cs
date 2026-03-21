@@ -20,7 +20,7 @@ namespace TFG.Application.Mappers
             return new User(userId, preferredLanguage);
         }
 
-        public static User MapUpdateRequestToDomain(User existingUser, UpdateUserRequest request)
+        public static User FromUpdateRequestToDomain(User existingUser, UpdateUserRequest request)
         {
             // Map PreferredLanguage
             var preferredLanguage = request.PreferredLanguage != null
