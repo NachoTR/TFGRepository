@@ -16,15 +16,19 @@ namespace TFG.Application.UseCases.Surveys
     public class RecordChoiceUseCase : IRecordChoiceUseCase
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
-        
-        public RecordChoiceUseCase(IUserSurveyRepository userSurveyRepository){
+        private readonly ISurveyRepository _surveyRepository;
+
+        public RecordChoiceUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository){
             
             _userSurveyRepository = userSurveyRepository;
-           
+            _surveyRepository = surveyRepository; 
+
         }
 
         public async Task<bool> ExecuteAsync(int surveyId, RecordChoiceRequest request)
         {
+            var survey = await _surveyRepository.GetByIdAsync(surveyId)
+                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
 

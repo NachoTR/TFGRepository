@@ -14,14 +14,19 @@ namespace TFG.Application.UseCases.Surveys
     public class CancelProgressUseCase : ICancelProgressUseCase
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
+        private readonly ISurveyRepository _surveyRepository;
 
-        public CancelProgressUseCase(IUserSurveyRepository userSurveyRepository)
+        public CancelProgressUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository)
         {
             _userSurveyRepository = userSurveyRepository;
+            _surveyRepository = surveyRepository;
         }
 
         public async Task ExecuteAsync(int surveyId, CancelProgressRequest request)
         {
+
+            var survey = await _surveyRepository.GetByIdAsync(surveyId)
+                           ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
 
