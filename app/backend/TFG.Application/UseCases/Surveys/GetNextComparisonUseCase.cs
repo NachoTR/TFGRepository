@@ -50,7 +50,7 @@ namespace TFG.Application.UseCases.Surveys
             // If is either completed or is about to be done for the first time,
             // we need to start it (or restart it) to get the initial comparison
             else if (userSurvey.Status == SurveyStatus.Completed || 
-                     userSurvey.Status == SurveyStatus.NotStarted)
+                     userSurvey.Status == SurveyStatus.NotCompleted)
             {
                 // Restart the survey progress
                 userSurvey.Start(audioIds);
