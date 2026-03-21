@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
+using TFG.Domain.Entities.Enums;
 using TFG.Domain.Interfaces;
 
 namespace TFG.Application.UseCases.Surveys
@@ -24,9 +25,10 @@ namespace TFG.Application.UseCases.Surveys
 
             var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
 
-            if (userSurvey == null)
+            if (userSurvey == null || userSurvey.Status == SurveyStatus.NotCompleted ||
+                userSurvey.Status == SurveyStatus.Completed)
             {
-                throw new HttpException(400, "Survey not started", "Survey not started. Please, execute get next comparison first", "SURVEY_NOT_STARTED");
+                throw new HttpException(400, "Survey not ready to start", "Survey not ready to start. Please, execute next-comparison first", "SURVEY_NOT_READY_TO_START");
             }
 
             // Cancel the user's progress in the survey
