@@ -76,7 +76,7 @@ export default function MainMenuPage() {
                                     transition: "background-color 0.2s, box-shadow 0.2s",
                                 }}
                             >
-                                <h3 style={{ marginBottom: "8px" }}>{survey.title}</h3>
+                                <h3 style={{ marginBottom: "8px" , fontWeight: "600"}}>{survey.title}</h3>
                                 <div
                                     style={{
                                         display: "flex",
