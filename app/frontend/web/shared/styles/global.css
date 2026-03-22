@@ -23,3 +23,8 @@ body {
 .title {
     @apply text-lg font-semibold mb-4;
 }
+
+.redbtn {
+    @apply bg-red-600 text-white px-4 py-2 rounded transition hover:bg-red-700 transition;
+}
+

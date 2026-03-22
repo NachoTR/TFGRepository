@@ -30,8 +30,7 @@ export default function DeleteUserButton() {
         <button
             type="button"
             onClick={handleDelete}
-            className="px-4 py-2 rounded text-white"
-            style={{ color: "white", backgroundColor: "#c20e0e" }}
+            className="redbtn"
         >
             {t.deleteButton}
         </button>
