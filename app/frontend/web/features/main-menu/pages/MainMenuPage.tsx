@@ -48,7 +48,7 @@ export default function MainMenuPage() {
     return (
         <div className="container">
             <div className="card">
-                <h2 className="text-lg font-semibold mb-4">{t.mainMenuTitle}</h2>
+                <h2 className="title">{t.mainMenuTitle}</h2>
                 <div
                     style={{
                         display: "grid",

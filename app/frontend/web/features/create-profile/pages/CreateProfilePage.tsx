@@ -58,7 +58,7 @@ export default function CreateProfile() {
 
                 <form onSubmit={handleSubmit}>
                     <h2
-                        className="text-lg font-semibold mb-4"
+                        className="title"
                         style={{...textStyle, marginBottom: "24px" }}
                     >
                         {t.title}

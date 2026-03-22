@@ -22,7 +22,7 @@ export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
             <div className="card">
 
                 
-                <h2 className="text-lg font-semibold mb-4">
+                <h2 className="title">
                     {survey.surveyTitle}
                 </h2>
 
