@@ -20,7 +20,7 @@ namespace TFG.Application.Mappers
             return new User(userId, preferredLanguage);
         }
 
-        public static User MapUpdateRequestToDomain(User existingUser, UpdateUserRequest request)
+        public static User FromUpdateRequestToDomain(User existingUser, UpdateUserRequest request)
         {
             // Map PreferredLanguage
             var preferredLanguage = request.PreferredLanguage != null
@@ -33,15 +33,11 @@ namespace TFG.Application.Mappers
                preferredLanguage
             );
 
-            updatedUser.AddMultipleGenres(existingUser.MusicalGenres); // Preserve existing genres
-
             return updatedUser;
         }
 
         public static CreateUserResponse FromDomainToCreateResponse(User user)
         {
-           
-
             return new CreateUserResponse { Id =  user.Id };
         }
 

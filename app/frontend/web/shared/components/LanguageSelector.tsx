@@ -11,24 +11,25 @@ export default function LanguageSelector() {
     };
 
     return (
-        <div className="flex justify-start mb-4">
-            <label
+        <div>
+            
+            <div>
+                <label className="text-sm font-medium block">
+                    Idioma/Language
+                </label>
+            </div>
 
-                className="mr-2 text-sm font-medium"
-               
-            >
-                
-                {t.languageToggle}
-            </label>
-
-            <select
-                value={preferredLanguage}
-                onChange={handleChange}
-                className="border rounded px-2 py-1 text-sm"
-            >
-                <option value="es">Español</option>
-                <option value="en">English</option>
-            </select>
+          
+            <div>
+                <select
+                    value={preferredLanguage}
+                    onChange={handleChange}
+                    className="border rounded px-2 py-1 text-sm block"
+                >
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
         </div>
     );
 }

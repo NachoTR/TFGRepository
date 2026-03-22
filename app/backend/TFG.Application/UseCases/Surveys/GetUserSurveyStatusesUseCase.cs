@@ -62,7 +62,7 @@ namespace TFG.Application.UseCases.Surveys
                 {
                     SurveyId = s.Id,
                     Title = s.Title,
-                    Status = MapStatus(userSurvey?.Status ?? SurveyStatus.NotStarted)
+                    Status = MapStatus(userSurvey?.Status ?? SurveyStatus.NotCompleted)
                 };
             }).ToList();
 
@@ -78,7 +78,7 @@ namespace TFG.Application.UseCases.Surveys
         {
             return status switch
             {
-                SurveyStatus.NotStarted => "not-started",
+                SurveyStatus.NotCompleted => "not-completed",
                 SurveyStatus.InProgress => "in-progress",
                 SurveyStatus.Completed => "completed",
                 _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)

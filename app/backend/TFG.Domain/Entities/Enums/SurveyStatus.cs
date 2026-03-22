@@ -10,7 +10,7 @@ namespace TFG.Domain.Entities.Enums
 {
     public enum SurveyStatus
     {
-        NotStarted,
+        NotCompleted,
         InProgress,
         Completed
     }

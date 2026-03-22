@@ -2,6 +2,7 @@ import { deleteUser } from "../../api/users";
 import { useUser } from "../../context/user/useUser";
 import { translations } from "../../utils/i18n";
 import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../routes/routes"; 
 
 export default function DeleteUserButton() {
     const { userId, setUserId, preferredLanguage } = useUser();
@@ -22,15 +23,14 @@ export default function DeleteUserButton() {
 
         setUserId(null);
 
-        navigate("/");
+        navigate(ROUTES.CREATE_ACCOUNT);
     };
 
     return (
         <button
             type="button"
             onClick={handleDelete}
-            className="px-4 py-2 rounded text-white"
-            style={{ color: "white", backgroundColor: "#c20e0e" }}
+            className="redbtn"
         >
             {t.deleteButton}
         </button>

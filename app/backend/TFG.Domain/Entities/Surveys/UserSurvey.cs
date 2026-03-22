@@ -115,7 +115,7 @@ namespace TFG.Domain.Entities.Surveys
         private SurveyStatus CalculateStatus()
         {
             if (this._rankings.Count == 0 && this.Progress == null)
-                return SurveyStatus.NotStarted;
+                return SurveyStatus.NotCompleted;
 
             if (this.Progress == null)
                 return SurveyStatus.Completed;

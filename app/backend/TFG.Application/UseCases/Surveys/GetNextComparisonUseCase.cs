@@ -7,6 +7,7 @@ using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
 using TFG.Application.Mappers;
+using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;
 using TFG.Domain.Interfaces;
 
@@ -46,10 +47,10 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.AddAsync(userSurvey);
 
             }
-            // The survey exists but there is no active progress
-            // This can happen if the user cancelled the survey or finished it
-            // and is now starting it again.
-            else if (userSurvey.Progress == null)
+            // If is either completed or has been cancelled and never completed,
+            // we need to start it (or restart it) to get the initial comparison
+            else if (userSurvey.Status == SurveyStatus.Completed || 
+                     userSurvey.Status == SurveyStatus.NotCompleted)
             {
                 // Restart the survey progress
                 userSurvey.Start(audioIds);
@@ -58,10 +59,14 @@ namespace TFG.Application.UseCases.Surveys
                 await _userSurveyRepository.UpdateAsync(userSurvey);
             }
 
-            // True if the survey audios are sorted (notify the client that the survey is completed)
-            if (userSurvey.IsSorted)
-                return UserSurveyDTOMapper.FromDomainToGetNextComparisonResponse(
-                userSurvey, null, null);
+            // If the survey is completed, we cannot get the next comparison, since there are no more comparisons to do.
+            if (userSurvey.Status == SurveyStatus.Completed)
+                throw new HttpException(
+                400,
+                "Survey already completed",
+                "The survey has already been completed, so there are no more audio pairs to compare.",
+                "SURVEY_ALREADY_COMPLETED"
+            );
 
             // Get the audio ids for the next comparison
             var (leftId, rightId) = userSurvey.GetNextPair();
