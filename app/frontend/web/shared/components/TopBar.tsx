@@ -4,10 +4,6 @@ import { translations } from "../../utils/i18n";
 import DeleteUserButton from "./DeleteUserButton";
 import { useUser } from "../../context/user/useUser";
 
-type TopBarProps = {
-    rightContent?: ReactNode;
-};
-
 export default function TopBar() {
 
     const { userId } = useUser();
