@@ -2,12 +2,16 @@ import { ReactNode } from "react";
 import LanguageSelector from "./LanguageSelector";
 import { translations } from "../../utils/i18n";
 import DeleteUserButton from "./DeleteUserButton";
+import { useUser } from "../../context/user/useUser";
 
 type TopBarProps = {
     rightContent?: ReactNode;
 };
 
 export default function TopBar() {
+
+    const { userId } = useUser();
+
     return (
         <div
             style={{
@@ -18,7 +22,7 @@ export default function TopBar() {
                 left: 0,
                 right: 0,
                 display: "flex",
-                justifyContent: "space-between",
+                gridTemplateColumns: "1fr auto 1fr",
                 alignItems: "center",
                 padding: 0,
                 backgroundColor: "#dbeafe",
@@ -35,9 +39,10 @@ export default function TopBar() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "12px 24px",
-                    maxWidth: "1200px", 
+                    maxWidth: "1200px",
                     margin: "0 auto",
                     width: "100%",
+                    position: "relative"
                 }}
             >
                 {/* left */}
@@ -53,12 +58,16 @@ export default function TopBar() {
                 {/* right */}
                 <div
                     style={{
+                        position: "absolute",
+                        right: 24,
+                        top: "50%",
+                        transform: "translateY(-50%)",
                         display: "flex",
                         alignItems: "center",
-                        gap: "16px"
+                        gap: "16px",
                     }}
                 >
-                    <DeleteUserButton />
+                    {userId && <DeleteUserButton />}
                 </div>
             </div>
         </div>

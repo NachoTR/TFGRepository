@@ -18,15 +18,17 @@ const AppRouter: React.FC = () => {
             <main>
                 <Routes>
 
-                    <Route
-                    path={ROUTES.CREATE_ACCOUNT}
-                        element={
-                            userId
-                                ? <Navigate to={ROUTES.MAIN_MENU} replace />
-                                : <CreateProfile />
+                  <Route element={<MainLayout />}>
+
+                        <Route
+                        path={ROUTES.CREATE_ACCOUNT}
+                             element={
+                                 userId
+                                 ? <Navigate to={ROUTES.MAIN_MENU} replace />
+                                 : <CreateProfile />
                         }
-                    />
-                    <Route element={<MainLayout />}>
+                        />
+                   
 
                         <Route
                         path={ROUTES.MAIN_MENU}
@@ -37,7 +39,7 @@ const AppRouter: React.FC = () => {
                             }
                         />
 
-                    </Route>
+                  </Route>
 
                 <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
                 </Routes>
