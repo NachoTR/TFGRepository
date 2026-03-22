@@ -69,7 +69,7 @@ export default function MainMenuPage() {
                                     borderRadius: "8px",
                                     padding: "16px",
                                     cursor: "pointer",
-                                    backgroundColor: isHovered ? "#f1f5f9" : "white",
+                                    backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
                                     boxShadow: isHovered
                                         ? "0 4px 6px rgba(0, 0, 0, 0.1)"
                                         : "none",
