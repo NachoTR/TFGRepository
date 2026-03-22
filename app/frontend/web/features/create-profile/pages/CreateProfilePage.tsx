@@ -4,7 +4,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchGenres } from "../../../api/musicalGenres";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import Button from "../../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 import { ROUTES } from "../../../routes/routes";
@@ -114,7 +113,7 @@ export default function CreateProfile() {
                         {t.acceptConsent}
                     </label>
 
-                    <Button type="submit">{t.submit}</Button>
+                    <button type="submit" className="btn">{t.submit} </button>
                 </form>
             </div>
         </div>
