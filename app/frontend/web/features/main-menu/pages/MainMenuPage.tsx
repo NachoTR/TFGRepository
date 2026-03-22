@@ -48,7 +48,7 @@ export default function MainMenuPage() {
     return (
         <div className="container">
             <div className="card">
-                <h2 className="text-lg font-semibold mb-4">{t.mainMenuTitle}</h2>
+                <h2 className="title">{t.mainMenuTitle}</h2>
                 <div
                     style={{
                         display: "grid",
@@ -69,14 +69,14 @@ export default function MainMenuPage() {
                                     borderRadius: "8px",
                                     padding: "16px",
                                     cursor: "pointer",
-                                    backgroundColor: isHovered ? "#f1f5f9" : "white",
+                                    backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
                                     boxShadow: isHovered
                                         ? "0 4px 6px rgba(0, 0, 0, 0.1)"
                                         : "none",
                                     transition: "background-color 0.2s, box-shadow 0.2s",
                                 }}
                             >
-                                <h3 style={{ marginBottom: "8px" }}>{survey.title}</h3>
+                                <h3 style={{ marginBottom: "8px" , fontWeight: "600"}}>{survey.title}</h3>
                                 <div
                                     style={{
                                         display: "flex",

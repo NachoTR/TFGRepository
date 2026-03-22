@@ -4,10 +4,15 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchGenres } from "../../../api/musicalGenres";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import Button from "../../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import LanguageSelector from "../../../shared/components/LanguageSelector";
 import { ROUTES } from "../../../routes/routes";
+
+const textStyle: React.CSSProperties = {
+    width: "100%",
+    whiteSpace: "pre-line",
+    hyphens: "auto",
+};
 
 export default function CreateProfile() {
     const { preferredLanguage, setUserId, userId } = useUser();
@@ -37,7 +42,7 @@ export default function CreateProfile() {
         e.preventDefault();
 
         if (!consentAccepted) {
-            alert("You must accept the consent.");
+            alert(t.consentNotAcceptedWarning);
             return;
         }
 
@@ -51,61 +56,70 @@ export default function CreateProfile() {
         <div className="container">
             <div className="card">
 
-                <LanguageSelector />
-
                 <form onSubmit={handleSubmit}>
-                    <h2 className="text-lg font-semibold mb-4">
+                    <h2
+                        className="title"
+                        style={{ ...textStyle, marginBottom: "24px" }}
+                    >
                         {t.title}
                     </h2>
 
-                    <div className="mb-4">
-                        <label className="block mb-2 font-medium">
-                            {t.genresLabel}
-                        </label>
 
-                        {genres.map((genre) => (
-                            <label key={genre} className="block">
-                                <input
-                                    type="checkbox"
-                                    value={genre}
-                                    checked={selectedGenres.includes(genre)}
-                                    onChange={(e) => {
-                                        if (e.target.checked)
-                                            setSelectedGenres([
-                                                ...selectedGenres,
-                                                genre,
-                                            ]);
-                                        else
-                                            setSelectedGenres(
-                                                selectedGenres.filter(
-                                                    (g) => g !== genre
-                                                )
-                                            );
-                                    }}
-                                    className="mr-2"
-                                />
-                                {genre}
+                    <div style={{ marginBottom: "32px" }}>
+
+                        <div style={{ marginBottom: "12px" }}>
+                            <label className="block font-medium" style={textStyle}>
+                                {t.genresLabel}
                             </label>
-                        ))}
+                        </div>
+
+
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center" }}>
+                            {genres.map((genre) => (
+                                <label
+                                    key={genre}
+                                    style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        value={genre}
+                                        checked={selectedGenres.includes(genre)}
+                                        onChange={(e) => {
+                                            if (e.target.checked)
+                                                setSelectedGenres([...selectedGenres, genre]);
+                                            else
+                                                setSelectedGenres(
+                                                    selectedGenres.filter((g) => g !== genre)
+                                                );
+                                        }}
+                                    />
+                                    <span>{genre}</span>
+                                </label>
+                            ))}
+                        </div>
                     </div>
 
-                    <div className="mb-4 max-h-40 overflow-y-scroll border p-2 text-sm whitespace-pre-line">
+
+
+
+                    <div style={{ ...textStyle, marginBottom: "16px" }}>
                         {t.consentText}
                     </div>
 
-                    <label className="block mb-4">
-                        <input
-                            type="checkbox"
-                            checked={consentAccepted}
-                            onChange={(e) =>
-                                setConsentAccepted(e.target.checked)
-                            }
-                            className="mr-2"
-                        />
-                        {t.acceptConsent}
-                    </label>
 
-                    <Button type="submit">{t.submit}</Button>
+                    <div style={{ display: "flex", alignItems: "center", gap: "16px", justifyContent: "center" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: "8px", margin: 0 }}>
+                            <input
+                                type="checkbox"
+                                checked={consentAccepted}
+                                onChange={(e) => setConsentAccepted(e.target.checked)}
+                            />
+                            {t.acceptConsent}
+                        </label>
+
+                        <button type="submit" className="btn">{t.submit}</button>
+                    </div>
                 </form>
             </div>
         </div>

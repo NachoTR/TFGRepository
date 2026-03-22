@@ -6,6 +6,7 @@ import { UserProvider } from './context/user/UserProvider';
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
+import "./shared/styles/global.css"
 
 
 createRoot(document.getElementById('root')!).render(

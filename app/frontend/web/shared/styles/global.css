@@ -15,3 +15,16 @@ body {
 .card {
     @apply bg-white shadow rounded-lg p-6 mb-4;
 }
+
+.btn {
+    @apply bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition;
+}
+
+.title {
+    @apply text-lg font-bold mb-4;
+}
+
+.redbtn {
+    @apply bg-red-600 text-white px-4 py-2 rounded transition hover:bg-red-700 transition;
+}
+
