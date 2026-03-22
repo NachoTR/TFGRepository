@@ -3,7 +3,7 @@ import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { getUserById, updateUser } from "../../../api/users";
 import { useNavigate } from "react-router-dom";
-import Button from "../../../shared/components/Button";
+
 
 
 interface Props {
@@ -22,7 +22,7 @@ export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
             <div className="card">
 
                 
-                <h2 className="text-lg font-semibold mb-4">
+                <h2 className="title">
                     {survey.surveyTitle}
                 </h2>
 
@@ -31,9 +31,9 @@ export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
                     {t.surveyInstructions}
                 </p>
 
-                <Button onClick={handleStartSurvey}>
+                <button onClick={handleStartSurvey} className="btn">
                     {t.startSurvey}
-                </Button>
+                </button>
 
             </div>
         </div>
