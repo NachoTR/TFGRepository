@@ -16,7 +16,7 @@ type TranslationKeys = {
     mainMenuTitle: string;
     surveyAlreadyCompletedWarning: string;
     statusLabels: {
-        "not-started": string;
+        "not-completed": string;
         "in-progress": string;
         "completed": string;
     }
@@ -62,7 +62,7 @@ export const translations: Record<Language, TranslationKeys> = {
         surveyAlreadyCompletedWarning:
             "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
         statusLabels: {
-            "not-started": "No iniciada",
+            "not-completed": "No iniciada",
             "in-progress": "En progreso",
             "completed": "Completada",
         },
@@ -111,7 +111,7 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         surveyAlreadyCompletedWarning:
             "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
         statusLabels: {
-            "not-started": "Not started",
+            "not-completed": "Not started",
             "in-progress": "In progress",
             "completed": "Completed",
         },
