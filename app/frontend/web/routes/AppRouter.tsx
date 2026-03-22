@@ -7,6 +7,8 @@ import NotFoundPage from "../shared/pages/NotFoundPage";
 import ProtectedRoute from "./ProtectedRoute";
 import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
 import { ROUTES } from "./routes";
+import { SurveyIntroPage } from "../features/surveys/pages/SurveyIntroPage";
+
 
 
 const AppRouter: React.FC = () => {
@@ -19,6 +21,15 @@ const AppRouter: React.FC = () => {
                 <Routes>
 
                   <Route element={<MainLayout />}>
+
+                        <Route
+                        path={ROUTES.SURVEY_INTRO_BASE}
+                            element={
+                                <ProtectedRoute>
+                                    <SurveyIntroPage />
+                                </ProtectedRoute>
+                        }
+                        />
 
                         <Route
                         path={ROUTES.CREATE_ACCOUNT}
