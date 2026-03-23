@@ -5,6 +5,7 @@ import { getUserById, updateUser } from "../../../api/users";
 import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "../../../routes/routes";
 
 
 export function SurveyIntroPage() {
@@ -15,6 +16,8 @@ export function SurveyIntroPage() {
     const navigate = useNavigate();
 
     function handleStartSurvey() {
+
+        navigate(ROUTES.SURVEY_ITERATION(survey.surveyId));
 
     }
 
