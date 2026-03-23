@@ -36,6 +36,16 @@ type TranslationKeys = {
     startSurvey: string
     pageNotFound: string
     anotherTabOpen: string
+
+    //Survey iteration text
+    surveyComparisonTitle: string;
+    preferThis: string;
+    iteration: string;
+    cancelSurveyConfirm: string;
+    previousComparison: string;
+    nextComparison: string;
+    cancelSurvey: string;
+    stopAndMute: string;
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -80,7 +90,17 @@ export const translations: Record<Language, TranslationKeys> = {
         headphones: "Auriculares",
         speakers: "Altavoces",
         other: "Otro",
-        startSurvey: "Comenzar encuesta"
+        startSurvey: "Comenzar encuesta",
+
+        //Survey iteration text
+        surveyComparisonTitle: "Seleccione qué audio prefiere",
+        preferThis: "Prefiero este",
+        iteration: "Iteración",
+        cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
+        previousComparison: "⭠ Comparación anterior",
+        nextComparison: "Siguiente comparación ⭢",
+        cancelSurvey: "Cancelar encuesta",
+        stopAndMute: "Detener y silenciar"
     },
     en: {
 
@@ -122,6 +142,17 @@ export const translations: Record<Language, TranslationKeys> = {
         headphones: "Headphones",
         speakers: "Speakers",
         other: "Other",
-        startSurvey: "Start survey"
+        startSurvey: "Start survey",
+
+        //Survey iteration text
+        surveyComparisonTitle: "Select which audio you prefer",
+        preferThis: "I prefer this one",
+        iteration: "Iteration",
+        cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
+        previousComparison: "⭠ Previous comparison",
+        nextComparison: "Next comparison ⭢",
+        cancelSurvey: "Cancel survey",
+        stopAndMute: "Stop and mute"
+
     },
 };
