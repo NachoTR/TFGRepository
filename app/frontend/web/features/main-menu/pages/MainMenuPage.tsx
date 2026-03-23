@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { translations } from "../../../utils/i18n";
 import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "../../../routes/routes";
 
 export default function MainMenuPage() {
     const { userId, preferredLanguage } = useUser();
@@ -34,6 +35,8 @@ export default function MainMenuPage() {
             const confirmed = window.confirm(t.surveyAlreadyCompletedWarning);
             if (!confirmed) return;
         }
+
+        navigate(ROUTES.SURVEY_INTRO(survey.surveyId));
        
     }
 
