@@ -5,6 +5,7 @@ import { translations } from "../../../utils/i18n";
 import { getNextComparison, recordChoice, goBack, cancelSurveyProgress } from "../../../api/surveys";
 import { ROUTES } from "../../../routes/routes";
 import "../styles/surveyStyles.css";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // Css styles
 const BUTTON_BASE_STYLE: React.CSSProperties = {
@@ -48,11 +49,12 @@ export default function SurveyIterationPage() {
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
+
+    const queryClient = useQueryClient();
     const [left, setLeft] = useState<any>(null);
     const [right, setRight] = useState<any>(null);
     const [selected, setSelected] = useState<"left" | "right" | null>(null);
     const [currentIteration, setCurrentIteration] = useState(1);
-    const [isLoading, setIsLoading] = useState(false);
     const [buttonsLocked, setButtonsLocked] = useState(false);
 
     // Refs for the currently playing audios
@@ -64,6 +66,7 @@ export default function SurveyIterationPage() {
     const preloadRightRef = useRef<HTMLAudioElement>(null);
 
     const internalNavigationRef = useRef(false);
+    const isFirstLoadRef = useRef(true);
 
     // Ref used to keep the playback time when switching between comparisons
     // This allows the next pair of audios to start at the same timestamp
@@ -75,7 +78,14 @@ export default function SurveyIterationPage() {
     if (!surveyId) {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
+
     const numSurveyId = Number(surveyId);
+
+    // Lock buttons until next pair are ready
+    const lockButtons = () => {
+        setButtonsLocked(true);
+        setTimeout(() => setButtonsLocked(false), 1250);
+    };
 
     // Save current playback time for continuity
     const captureCurrentTime = () => {
@@ -87,9 +97,9 @@ export default function SurveyIterationPage() {
 
     };
 
-    const loadPair = async () => {
+    const loadPair = (dataFromQuery: any) => {
 
-        const data = await getNextComparison(numSurveyId, userId);
+        if (!dataFromQuery) return;
 
         // Store current playback time so the previous comparison resumes seamlessly
         captureCurrentTime();
@@ -103,8 +113,8 @@ export default function SurveyIterationPage() {
             preloadLeftRef.current &&
             preloadRightRef.current &&
             preloadLeftRef.current.src &&
-            preloadLeftRef.current.src === (data.leftAudioUrl || "") &&
-            preloadRightRef.current.src === (data.rightAudioUrl || "");
+            preloadLeftRef.current.src === (dataFromQuery.leftAudioUrl || "") &&
+            preloadRightRef.current.src === (dataFromQuery.rightAudioUrl || "");
 
         if (isSeamlessSwitch) {
             const leftAudio = audioLeftRef.current;
@@ -120,20 +130,29 @@ export default function SurveyIterationPage() {
         }
 
         // Preload the pair AFTER the current one (using the swapped preload slot)
-        if (data.hasNext && preloadLeftRef.current && preloadRightRef.current) {
-            preloadLeftRef.current.src = data.nextLeftUrl || "";
-            preloadRightRef.current.src = data.nextRightUrl || "";
-            preloadLeftRef.current.load();
-            preloadRightRef.current.load();
+        if (dataFromQuery.hasNext && preloadLeftRef.current && preloadRightRef.current) {
+            if (dataFromQuery.nextLeftUrl) {
+                preloadLeftRef.current.src = dataFromQuery.nextLeftUrl;
+                preloadLeftRef.current.load();
+            }
+            if (dataFromQuery.nextRightUrl) {
+                preloadRightRef.current.src = dataFromQuery.nextRightUrl;
+                preloadRightRef.current.load();
+            }
         }
+        setLeft(dataFromQuery.leftAudioUrl);
+        setRight(dataFromQuery.rightAudioUrl);
+        setCurrentIteration(dataFromQuery.currentIteration);
 
-        setLeft(data.leftAudioUrl);
-        setRight(data.rightAudioUrl);
-        setCurrentIteration(data.currentIteration);
 
         // If page just loaded, do not auto-select
         if (internalNavigationRef.current) {
+            // Auto-select left when navigating between comparisons (next/goBack)
             setSelected("left");
+        } else if (isFirstLoadRef.current) {
+            // Initial load: no selection
+            setSelected(null);
+            isFirstLoadRef.current = false;
         } else {
             setSelected(null);
         }
@@ -142,19 +161,34 @@ export default function SurveyIterationPage() {
 
     };
 
-    // Lock buttons until next pair are ready
-    const lockButtons = () => {
-        setButtonsLocked(true);
-        setTimeout(() => setButtonsLocked(false), 1250);
-    };
+    // Query for getting comparison data with React Query
+    const { data, isLoading: isQueryLoading, refetch } = useQuery({
+        queryKey: ["comparison", numSurveyId, userId],
+        queryFn: () => getNextComparison(numSurveyId, userId),
+        enabled: false, // Disable automatic fetching
+        retry: false,
+    });
+
+    // Effect to load data when query data changes
+    useEffect(() => {
+        if (data) {
+            loadPair(data);
+        }
+    }, [data]);
 
     // Initial load
     useEffect(() => {
-        setIsLoading(true);
-        loadPair()
-            .then(() => setIsLoading(false))
-            .catch(() => setIsLoading(false));
+        refetch();
     }, [userId, surveyId]);
+
+    const goBackMutation = useMutation({
+        mutationFn: () => goBack(numSurveyId, userId!),
+        retry: false,
+        onSuccess: async () => {
+            internalNavigationRef.current = true;
+            await refetch();
+        },
+    });
 
     // Logic to go to previous iteration
     const handleGoBack = async () => {
@@ -162,17 +196,16 @@ export default function SurveyIterationPage() {
         // First iteration has no "previous" -> ignore back navigation
         if (currentIteration <= 1) return;
         lockButtons();
-        setIsLoading(true);
-        await goBack(numSurveyId, userId);
-        internalNavigationRef.current = true;
-        loadPair()
-            .then(() => setIsLoading(false))
-            .catch(() => setIsLoading(false));
+        await goBackMutation.mutateAsync();
     };
 
     // Listen to browser back buttons and trigger goBack logic (only if not on the first iteration, otherwise we let the browser handle it normally)
     useEffect(() => {
-        const handlePopState = () => handleGoBack();
+        const handlePopState = () => {
+            if (currentIteration > 1) {
+                handleGoBack();
+            }
+        };
         window.addEventListener("popstate", handlePopState);
         return () => window.removeEventListener("popstate", handlePopState);
     }, [currentIteration]);
@@ -222,8 +255,8 @@ export default function SurveyIterationPage() {
         leftEl.src = left;
         rightEl.src = right;
         // 3. Force load (important in many browsers)
-        leftEl.load();
-        rightEl.load();
+        if (left) leftEl.load();
+        if (right) rightEl.load();
 
         leftEl.volume = selected === "left" ? 1.0 : 0.0;
         rightEl.volume = selected === "right" ? 1.0 : 0.0;
@@ -248,8 +281,8 @@ export default function SurveyIterationPage() {
         rightEl.addEventListener("canplay", onCanPlay, { once: true });
 
         // Immediate trigger if already ready
-        if (leftEl.readyState >= 2) onCanPlay();
-        if (rightEl.readyState >= 2) onCanPlay();
+        if (leftEl.readyState >= 2 && rightEl.readyState >= 2)
+            onCanPlay();
     }, [left, right, selected]);
 
     // Handle mute / play logic when selection changes
@@ -266,12 +299,12 @@ export default function SurveyIterationPage() {
             rightAudio.volume = 0;
             return;
         }
-
-        if (leftAudio.paused) {
+        // When selecting a side, restore the saved playback time
+        if (selected === "left" && leftAudio.paused) {
             leftAudio.currentTime = sharedTimeRef.current;
             leftAudio.play().catch(() => { });
         }
-        if (rightAudio.paused) {
+        if (selected === "right" && rightAudio.paused) {
             rightAudio.currentTime = sharedTimeRef.current;
             rightAudio.play().catch(() => { });
         }
@@ -307,32 +340,51 @@ export default function SurveyIterationPage() {
         }
     };
 
+    const recordChoiceMutation = useMutation({
+        mutationFn: (payload: { preferRight: boolean }) =>
+            recordChoice(numSurveyId, userId!, payload),
+        retry: false,
+        onSuccess: async (result) => {
+            if (result === true) {
+                navigate(ROUTES.MAIN_MENU);
+            } else {
+                internalNavigationRef.current = true;
+                await refetch();
+            }
+        },
+    });
+
     const handleNext = async () => {
         if (!selected || !left || !right) return;
         lockButtons();
-        setIsLoading(true);
-        const data = await recordChoice(numSurveyId, userId, {
+        await recordChoiceMutation.mutateAsync({
+
             preferRight: selected === "right",
         });
-        if (data === true) {
-            navigate(ROUTES.MAIN_MENU);
-        } else {
-            internalNavigationRef.current = true;
-            loadPair()
-                .then(() => setIsLoading(false))
-                .catch(() => setIsLoading(false));
-        }
     };
+
+    const cancelMutation = useMutation({
+        mutationFn: () => cancelSurveyProgress(numSurveyId, userId!),
+        retry: false,
+        onSuccess: () => {
+            navigate(ROUTES.MAIN_MENU);
+        },
+    });
 
     const handleCancel = async () => {
         if (!window.confirm(t.cancelSurveyConfirm)) return;
         lockButtons();
-        setIsLoading(true);
-        await cancelSurveyProgress(numSurveyId, userId);
-        navigate(ROUTES.MAIN_MENU);
+        await cancelMutation.mutateAsync();
     };
 
     const handleStopAndMute = () => {
+        // Save current time before stopping
+        const leftAudio = audioLeftRef.current;
+        const rightAudio = audioRightRef.current;
+        if (leftAudio && rightAudio) {
+            sharedTimeRef.current = Math.max(leftAudio.currentTime, rightAudio.currentTime);
+        }
+
         if (audioLeftRef.current) {
             audioLeftRef.current.pause();
             audioLeftRef.current.volume = 0;
@@ -348,7 +400,7 @@ export default function SurveyIterationPage() {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
 
-    const isInputDisabled = isLoading || buttonsLocked;
+    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
 
     const actionButtonStyle = (
@@ -364,109 +416,109 @@ export default function SurveyIterationPage() {
     return (
         <div className="container">
             <div className="card relative">
-                    <div className="transition-opacity duration-200">
-                      
-                        <h2 className="title">
-                            {t.surveyComparisonTitle}
-                        </h2>
-                        <p style={{ fontSize: "20px", marginBottom: "24px" }}>
-                            {`${t.iteration} ${currentIteration}/5`}
-                        </p>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
-                            {/* Preload elements - hidden */}
-                            <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
-                            <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+                <div className="transition-opacity duration-200">
 
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                <audio ref={audioLeftRef} loop style={PRIMARY_SELECTION_STYLE} />
-                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                    <input
-                                        type="radio"
-                                        checked={selected === "left"}
-                                        onChange={() => handleSelect("left")}
-                                        disabled={isInputDisabled}
-                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                    />
-                                    <span
-                                        style={{
-                                            ...SELECTED_LABEL_STYLE,
-                                            color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                        }}
-                                    >
-                                        {t.preferThis}
-                                    </span>
-                                </div>
-                            </div>
+                    <h2 className="title">
+                        {t.surveyComparisonTitle}
+                    </h2>
+                    <p style={{ fontSize: "20px", marginBottom: "24px" }}>
+                        {`${t.iteration} ${currentIteration}/5`}
+                    </p>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
+                        {/* Preload elements - hidden */}
+                        <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
+                        <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
 
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                <audio ref={audioRightRef} loop style={PRIMARY_SELECTION_STYLE} />
-                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                    <input
-                                        type="radio"
-                                        checked={selected === "right"}
-                                        onChange={() => handleSelect("right")}
-                                        disabled={isInputDisabled}
-                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                    />
-                                    <span
-                                        style={{
-                                            ...SELECTED_LABEL_STYLE,
-                                            color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                        }}
-                                    >
-                                        {t.preferThis}
-                                    </span>
-                                </div>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            <audio ref={audioLeftRef} loop style={PRIMARY_SELECTION_STYLE} />
+                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                <input
+                                    type="radio"
+                                    checked={selected === "left"}
+                                    onChange={() => handleSelect("left")}
+                                    disabled={isInputDisabled}
+                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                />
+                                <span
+                                    style={{
+                                        ...SELECTED_LABEL_STYLE,
+                                        color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                    }}
+                                >
+                                    {t.preferThis}
+                                </span>
                             </div>
                         </div>
 
-                        <div
-                            style={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                justifyContent: "center",
-                                gap: "24px",
-                                marginTop: "24px",
-                                maxWidth: "800px",
-                                marginLeft: "auto",
-                                marginRight: "auto",
-                            }}
-                        >
-                            <button
-                                onClick={handleGoBack}
-                                disabled={currentIteration <= 1 || buttonsLocked || isLoading}
-                                className="btn px-2.5 py-1"
-                                style={actionButtonStyle(currentIteration <= 1 || buttonsLocked || isLoading)}
-                            >
-                                {t.previousComparison}
-                            </button>
-                            <button
-                                onClick={handleNext}
-                                disabled={!selected || buttonsLocked || isLoading}
-                                className="btn px-2.5 py-1"
-                                style={actionButtonStyle(!selected || buttonsLocked || isLoading)}
-                            >
-                                {t.nextComparison}
-                            </button>
-                            <button
-                                onClick={handleStopAndMute}
-                                disabled={!selected || buttonsLocked || isLoading}
-                                className="yellowbtn px-2.5 py-1"
-                                style={actionButtonStyle(!selected || buttonsLocked || isLoading)}
-                            >
-                                {t.stopAndMute}
-                            </button>
-                            <button
-                                onClick={handleCancel}
-                                disabled={buttonsLocked || isLoading}
-                                className="redbtn px-2.5 py-1"
-                                style={actionButtonStyle(buttonsLocked || isLoading)}
-                            >
-                                {t.cancelSurvey}
-                            </button>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            <audio ref={audioRightRef} loop style={PRIMARY_SELECTION_STYLE} />
+                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                <input
+                                    type="radio"
+                                    checked={selected === "right"}
+                                    onChange={() => handleSelect("right")}
+                                    disabled={isInputDisabled}
+                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                />
+                                <span
+                                    style={{
+                                        ...SELECTED_LABEL_STYLE,
+                                        color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                    }}
+                                >
+                                    {t.preferThis}
+                                </span>
+                            </div>
                         </div>
                     </div>
+
+                    <div
+                        style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            justifyContent: "center",
+                            gap: "24px",
+                            marginTop: "24px",
+                            maxWidth: "800px",
+                            marginLeft: "auto",
+                            marginRight: "auto",
+                        }}
+                    >
+                        <button
+                            onClick={handleGoBack}
+                            disabled={currentIteration <= 1 || isInputDisabled}
+                            className="btn px-2.5 py-1"
+                            style={actionButtonStyle(currentIteration <= 1 || isInputDisabled)}
+                        >
+                            {t.previousComparison}
+                        </button>
+                        <button
+                            onClick={handleNext}
+                            disabled={!selected || isInputDisabled}
+                            className="btn px-2.5 py-1"
+                            style={actionButtonStyle(!selected || isInputDisabled)}
+                        >
+                            {t.nextComparison}
+                        </button>
+                        <button
+                            onClick={handleStopAndMute}
+                            disabled={!selected || isInputDisabled}
+                            className="yellowbtn px-2.5 py-1"
+                            style={actionButtonStyle(!selected || isInputDisabled)}
+                        >
+                            {t.stopAndMute}
+                        </button>
+                        <button
+                            onClick={handleCancel}
+                            disabled={isInputDisabled}
+                            className="redbtn px-2.5 py-1"
+                            style={actionButtonStyle(isInputDisabled)}
+                        >
+                            {t.cancelSurvey}
+                        </button>
+                    </div>
                 </div>
+            </div>
         </div>
     );
 }
