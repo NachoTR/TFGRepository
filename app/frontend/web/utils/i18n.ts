@@ -46,6 +46,11 @@ type TranslationKeys = {
     nextComparison: string;
     cancelSurvey: string;
     stopAndMute: string;
+
+    // Error handling text
+    surveyNotFound: string;
+    userNotFound: string;
+    serverError: string;
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -100,7 +105,13 @@ export const translations: Record<Language, TranslationKeys> = {
         previousComparison: "⭠ Comparación anterior",
         nextComparison: "Siguiente comparación ⭢",
         cancelSurvey: "Cancelar encuesta",
-        stopAndMute: "Detener y silenciar"
+        stopAndMute: "Detener y silenciar",
+
+        // Error handling text
+        surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
+        userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
+        serverError: "Hubo un error en el servidor.",
+
     },
     en: {
 
@@ -152,7 +163,11 @@ export const translations: Record<Language, TranslationKeys> = {
         previousComparison: "⭠ Previous comparison",
         nextComparison: "Next comparison ⭢",
         cancelSurvey: "Cancel survey",
-        stopAndMute: "Stop and mute"
+        stopAndMute: "Stop and mute",
 
+        // Error handling text
+        surveyNotFound: "Survey not found. You will be redirected to the main menu",
+        userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
+        serverError: "There was an error in the server.",
     },
 };
