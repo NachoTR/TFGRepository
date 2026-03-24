@@ -12,14 +12,14 @@ import { ErrorHandlerProvider } from "./ErrorHandlerProvider";
 
 createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-        <BrowserRouter>
-            <UserProvider>
-                <QueryClientProvider client={queryClient}>
-                    <ErrorHandlerProvider>
-                        <App />
-                    </ErrorHandlerProvider>
-                </QueryClientProvider>
-            </UserProvider>
-        </BrowserRouter>
+      <BrowserRouter>
+        <QueryClientProvider client={queryClient}>
+          <UserProvider>
+            <ErrorHandlerProvider>
+              <App />
+            </ErrorHandlerProvider>
+          </UserProvider>
+        </QueryClientProvider>       
+      </BrowserRouter>
     </React.StrictMode>
 );
