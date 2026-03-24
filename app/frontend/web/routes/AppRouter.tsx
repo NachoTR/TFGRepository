@@ -7,7 +7,8 @@ import NotFoundPage from "../shared/pages/NotFoundPage";
 import ProtectedRoute from "./ProtectedRoute";
 import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
 import { ROUTES } from "./routes";
-import { SurveyIntroPage } from "../features/surveys/pages/SurveyIntroPage";
+import { SurveyIntroPage }  from "../features/surveys/pages/SurveyIntroPage";
+import SurveyIterationPage from "../features/surveys/pages/SurveyIterationPage";
 
 
 
@@ -15,8 +16,6 @@ const AppRouter: React.FC = () => {
     const { userId } = useUser();
     return (
   
-          
-
             <main>
                 <Routes>
 
@@ -27,6 +26,15 @@ const AppRouter: React.FC = () => {
                             element={
                                 <ProtectedRoute>
                                     <SurveyIntroPage />
+                                </ProtectedRoute>
+                        }
+                        />
+
+                        <Route
+                        path={ROUTES.SURVEY_ITERATION_BASE}
+                            element={
+                                <ProtectedRoute>
+                                   <SurveyIterationPage />
                                 </ProtectedRoute>
                         }
                         />
@@ -47,7 +55,7 @@ const AppRouter: React.FC = () => {
                                 <ProtectedRoute>
                                     <MainMenuPage />
                                 </ProtectedRoute>
-                            }
+                        }
                         />
 
                   </Route>
