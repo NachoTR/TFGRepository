@@ -6,10 +6,16 @@ export const queryClient = new QueryClient({
         queries: {
             retry: false,
             refetchOnWindowFocus: false,
-            onError: triggerGlobalError,
+            refetchOnReconnect: false,
+            throwOnError: (error) => {
+                triggerGlobalError(error);
+                return false;
+            },
         },
         mutations: {
-            onError: triggerGlobalError,
+            onError: (error) => {
+                triggerGlobalError(error);
+            },
         },
     },
 });
