@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import { getUserById, updateUser } from "../../../api/users";
 import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "../../../routes/routes";
+import { useErrorHandler } from "../../../hooks/useErrorHandler";
+import { HttpError } from "../../../api/apiClient";
 
 
 export function SurveyIntroPage() {
@@ -14,12 +15,7 @@ export function SurveyIntroPage() {
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
-
-    function handleStartSurvey() {
-
-        navigate(ROUTES.SURVEY_ITERATION(survey.surveyId));
-
-    }
+    const { handle } = useErrorHandler();
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["userSurveyStatuses", userId],
@@ -31,9 +27,28 @@ export function SurveyIntroPage() {
 
     const survey = surveys.find(s => String(s.surveyId) === surveyId);
 
+    useEffect(() => {
+        if (!isLoading && !isError && userId && surveyId && !survey) {
+
+            // Throw SURVEY_NOT_FOUND error manually
+            const error = new HttpError(
+                `Survey with id ${surveyId} was not found`,
+                404,
+                "SURVEY_NOT_FOUND"
+            );
+            handle(error);
+        }
+    }, [isLoading, isError, userId, surveyId, survey, handle]);
+
     if (isLoading) return <div className="container">{t.loading}</div>;
 
-    if (isError) return <div className="container"></div>;
+    if (isError || !survey) return <div className="container">{t.loading}</div>;
+
+    function handleStartSurvey() {
+
+        navigate(ROUTES.SURVEY_ITERATION(survey.surveyId));
+
+    }
 
     return (
         <div className="container">
