@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: tfg_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: AcusV1rtAcoustir7
+      MYSQL_DATABASE: tfg_prod
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/app/backend/Dockerfile
+    container_name: backend_api
+    depends_on:
+      - db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=server=db;port=3306;database=tfg_prod;user=root;password=AcusV1rtAcoustir7
+    ports:
+      - "5000:8080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/app/frontend/Dockerfile
+      args:
+        - VITE_API_BASE=http://158.42.17.59:5000/api/v1
+    container_name: frontend_web
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  db_data:
