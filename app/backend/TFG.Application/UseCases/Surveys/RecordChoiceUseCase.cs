@@ -30,7 +30,9 @@ namespace TFG.Application.UseCases.Surveys
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
                             ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
-            var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
+            Guid.TryParse(request.UserId, out var guid);
+
+            var userSurvey = await _userSurveyRepository.GetByIdAsync(guid, surveyId);
 
             if (userSurvey == null || userSurvey.Status == Domain.Entities.Enums.SurveyStatus.NotCompleted ||
                 userSurvey.Status == Domain.Entities.Enums.SurveyStatus.Completed)

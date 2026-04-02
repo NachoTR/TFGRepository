@@ -8,7 +8,7 @@ namespace TFG.Application.DTOs.Requests
 {
     public class RecordChoiceRequest
     {
-        public Guid UserId { get; set; }
+        public string UserId { get; set; }
         public bool PreferRight { get; set; }
     }
 }

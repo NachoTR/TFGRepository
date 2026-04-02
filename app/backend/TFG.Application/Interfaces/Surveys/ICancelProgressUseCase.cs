@@ -9,7 +9,7 @@ namespace TFG.Application.Interfaces.Surveys
 {
     public interface ICancelProgressUseCase
     {
-        Task ExecuteAsync(int surveyId, CancelProgressRequest request);
+        Task ExecuteAsync(Guid userId, int surveyId);
 
     }
 }

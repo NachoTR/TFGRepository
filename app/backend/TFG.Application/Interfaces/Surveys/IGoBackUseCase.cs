@@ -10,6 +10,6 @@ namespace TFG.Application.Interfaces.Surveys
 {
     public interface IGoBackUseCase
     {
-        Task ExecuteAsync(int surveyId, GoBackRequest request);
+        Task ExecuteAsync(Guid userId, int surveyId);
     }
 }

@@ -3,6 +3,7 @@ using TFG.API.Utils;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.Surveys;
+using TFG.Domain.Entities;
 
 namespace TFG.API.Controllers
 {
@@ -32,30 +33,38 @@ namespace TFG.API.Controllers
         }
 
         [HttpPost("{surveyId}/next-comparison")]
-        public async Task<IActionResult> GetNextComparison(int surveyId, [FromBody] GetNextComparisonRequest request)
+        public async Task<IActionResult> GetNextComparison(int surveyId, [FromBody] string userId)
         {
-            var response = await _getNextComparison.ExecuteAsync(request.UserId, surveyId);
+            Guid guid = GuidParser.ParseOrThrow(userId);
+
+            var response = await _getNextComparison.ExecuteAsync(guid, surveyId);
             return Ok(response);
         }
 
         [HttpPost("{surveyId}/record-choice")]
         public async Task<IActionResult> RecordChoice(int surveyId, [FromBody] RecordChoiceRequest request)
         {
+            Guid guid = GuidParser.ParseOrThrow(request.UserId);
+
             bool finished = await _recordChoice.ExecuteAsync(surveyId, request);
             return Ok(finished);
         }
 
         [HttpPost("{surveyId}/go-back")]
-        public async Task<IActionResult> GoBack(int surveyId, [FromBody] GoBackRequest request)
+        public async Task<IActionResult> GoBack(int surveyId, [FromBody] string userId)
         {
-            await _goBack.ExecuteAsync(surveyId, request);
+            Guid guid = GuidParser.ParseOrThrow(userId);
+
+            await _goBack.ExecuteAsync(guid,surveyId);
             return NoContent();
         }
 
         [HttpDelete("{surveyId}/progress")]
-        public async Task<IActionResult> CancelProgress(int surveyId, [FromBody] CancelProgressRequest request)
+        public async Task<IActionResult> CancelProgress(int surveyId, [FromBody] string userId)
         {
-            await _cancelProgress.ExecuteAsync(surveyId, request);
+            Guid guid = GuidParser.ParseOrThrow(userId);
+
+            await _cancelProgress.ExecuteAsync(guid,surveyId);
             return NoContent();
         }
 

@@ -24,12 +24,12 @@ namespace TFG.Application.UseCases.Surveys
             _surveyRepository = surveyRepository;
         }
 
-        public async Task ExecuteAsync(int surveyId, GoBackRequest request)
+        public async Task ExecuteAsync(Guid userId, int surveyId)
         {
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
-            var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
+            var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
             if (userSurvey == null || userSurvey.Status == SurveyStatus.NotCompleted ||
                userSurvey.Status == SurveyStatus.Completed)
