@@ -17,17 +17,24 @@ namespace TFG.Application.UseCases.Surveys
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
         private readonly ISurveyRepository _surveyRepository;
+        private readonly IUserRepository _userRepository;
 
-        public GoBackUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository)
+        public GoBackUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository, IUserRepository userRepository)
         {
             _userSurveyRepository = userSurveyRepository;
             _surveyRepository = surveyRepository;
+            _userRepository = userRepository;
         }
 
         public async Task ExecuteAsync(Guid userId, int surveyId)
         {
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
+
+            var user = await _userRepository.GetByIdAsync(userId);
+
+            if (user == null)
+                throw new HttpException(404, "User not found", "The user with the id " + userId + " was not found", "USER_NOT_FOUND");
 
             var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
