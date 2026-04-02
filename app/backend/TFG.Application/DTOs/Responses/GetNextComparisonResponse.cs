@@ -11,7 +11,6 @@ namespace TFG.Application.DTOs.Responses
         public int SurveyId { get; set; }
         public string LeftAudioUrl { get; set; } = null!;
         public string RightAudioUrl { get; set; } = null!;
-        public bool IsFinished { get; set; }
         public int CurrentIteration { get; set; }  // 1-based
     }
 }
