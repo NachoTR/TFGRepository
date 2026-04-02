@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.Domain.Entities.Surveys;
+using TFG.Domain.Exceptions;
 using TFG.Domain.Interfaces;
 
 namespace TFG.Infrastructure.Persistence.Repositories
@@ -41,7 +42,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
 
             if (entity == null)
             {
-                throw new Exception("User survey with user id: " + userSurvey.UserId + " and survey id: " + userSurvey.SurveyId + " was not found");
+                throw new EntityNotFoundException("User survey with user id: " + userSurvey.UserId + " and survey id: " + userSurvey.SurveyId + " was not found");
             }
 
             _context.Entry(entity).CurrentValues.SetValues(userSurvey);
