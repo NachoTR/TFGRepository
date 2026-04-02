@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs;
 using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
+using TFG.Application.HttpExceptionMessages;
 using TFG.Application.Interfaces.Surveys;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;
@@ -36,10 +37,8 @@ namespace TFG.Application.UseCases.Surveys
 
             var Surveys = await _surveyRepository.GetAllAsync();
 
-            var user = await _userRepository.GetByIdAsync(userId);
-
-            if (user == null)
-                throw new HttpException(404, "User not found", "The user with the id " + userId + " was not found", "USER_NOT_FOUND");
+            var user = await _userRepository.GetByIdAsync(userId)
+                         ?? throw UserHttpExceptionMessages.NotFound();
 
             var preferredGenreIds = user.MusicalGenres
                 .Select(g => g.Id)

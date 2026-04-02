@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.Exceptions;
+using TFG.Application.HttpExceptionMessages;
 using TFG.Application.Interfaces;
 using TFG.Domain.Exceptions;
 using TFG.Domain.Interfaces;
@@ -23,10 +24,8 @@ namespace TFG.Application.UseCases
         public async Task ExecuteAsync(Guid id)
         {
 
-            var user = await _userRepository.GetByIdAsync(id);
-
-            if (user == null)
-                throw new HttpException(404, "User not found", "The user with the id " + id + " was not found", "USER_NOT_FOUND");
+            var user = await _userRepository.GetByIdAsync(id)
+                         ?? throw UserHttpExceptionMessages.NotFound();
 
             await _userRepository.DeleteAsync(id);
            

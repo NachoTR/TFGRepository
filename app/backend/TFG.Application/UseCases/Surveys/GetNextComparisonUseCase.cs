@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
+using TFG.Application.HttpExceptionMessages;
 using TFG.Application.Interfaces.Surveys;
 using TFG.Application.Mappers;
 using TFG.Domain.Entities.Enums;
@@ -31,12 +32,10 @@ namespace TFG.Application.UseCases.Surveys
             var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
-                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
+                            ?? throw SurveyHttpExceptionMessages.NotFound();
 
-            var user = await _userRepository.GetByIdAsync(userId);
-
-            if (user == null)
-                throw new HttpException(404, "User not found", "The user with the id " + userId + " was not found", "USER_NOT_FOUND");
+            var user = await _userRepository.GetByIdAsync(userId)
+                            ?? throw UserHttpExceptionMessages.NotFound();
 
             // Extract the ids of the processed audios that are part of the survey (exclude the original audio,
             // which is not part of the comparisons)
