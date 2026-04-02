@@ -28,19 +28,8 @@ namespace TFG.Application.UseCases
             if (user == null)
                 throw new HttpException(404, "User not found", "The user with the id " + id + " was not found", "USER_NOT_FOUND");
 
-            try
-            {
-                await _userRepository.DeleteAsync(id);
-            }
-            catch (EntityNotFoundException)
-            {
-                throw new HttpException(
-                   404,
-                   "User not found",
-                   "The user does not exist.",
-                   "USER_NOT_FOUND"
-               );
-            }
+            await _userRepository.DeleteAsync(id);
+           
         }
     }
 }

@@ -39,20 +39,10 @@ namespace TFG.Application.UseCases
             // Map request to domain
             var updatedUser = UserDTOMapper.FromUpdateRequestToDomain(existingUser, request);
             
-            try
-            {
-                // Update user in database
-                await _userRepository.UpdateAsync(updatedUser);
-            }
-            catch (EntityNotFoundException)
-            {
-                throw new HttpException(
-                    404,
-                    "User not found",
-                    "The user does not exist.",
-                    "USER_NOT_FOUND"
-                );
-            }
+            
+            // Update user in database
+            await _userRepository.UpdateAsync(updatedUser);
+           
         }
     }
 }
