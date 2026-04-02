@@ -22,6 +22,12 @@ namespace TFG.Application.UseCases
 
         public async Task ExecuteAsync(Guid id)
         {
+
+            var user = await _userRepository.GetByIdAsync(id);
+
+            if (user == null)
+                throw new HttpException(404, "User not found", "The user with the id " + id + " was not found", "USER_NOT_FOUND");
+
             try
             {
                 await _userRepository.DeleteAsync(id);
