@@ -17,11 +17,13 @@ namespace TFG.Application.UseCases.Surveys
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
         private readonly ISurveyRepository _surveyRepository;
+        private readonly IUserRepository _userRepository;
 
-        public RecordChoiceUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository){
+        public RecordChoiceUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository, IUserRepository userRepository){
             
             _userSurveyRepository = userSurveyRepository;
-            _surveyRepository = surveyRepository; 
+            _surveyRepository = surveyRepository;
+            _userRepository = userRepository;  
 
         }
 
@@ -30,7 +32,14 @@ namespace TFG.Application.UseCases.Surveys
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
                             ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
 
-            var userSurvey = await _userSurveyRepository.GetByIdAsync(request.UserId, surveyId);
+            Guid.TryParse(request.UserId, out var guid);
+
+            var user = await _userRepository.GetByIdAsync(guid);
+
+            if (user == null)
+                throw new HttpException(404, "User not found", "The user with the id " + request.UserId + " was not found", "USER_NOT_FOUND");
+
+            var userSurvey = await _userSurveyRepository.GetByIdAsync(guid, surveyId);
 
             if (userSurvey == null || userSurvey.Status == Domain.Entities.Enums.SurveyStatus.NotCompleted ||
                 userSurvey.Status == Domain.Entities.Enums.SurveyStatus.Completed)

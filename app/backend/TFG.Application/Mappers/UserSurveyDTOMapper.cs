@@ -23,7 +23,6 @@ namespace TFG.Application.Mappers
                 SurveyId = userSurvey.SurveyId,
                 LeftAudioUrl = StaticFileUrlService.GetAudioUrl(leftAudio.FilePath),
                 RightAudioUrl = StaticFileUrlService.GetAudioUrl(rightAudio.FilePath),
-                IsFinished = userSurvey.IsSorted,
                 CurrentIteration = userSurvey.CurrentIteration
             };
         }
