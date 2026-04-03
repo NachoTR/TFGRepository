@@ -10,6 +10,8 @@ using TFG.Domain.Interfaces;
 using TFG.Infrastructure.Persistence;
 using TFG.Infrastructure.Persistence.Repositories;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add controllers to the container.
@@ -56,26 +58,40 @@ StaticFileUrlService.Configure(builder.Configuration);
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>();
+    .Get<string[]>() ?? Array.Empty<string>();
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ConfiguredPolicy", policy =>
     {
-        policy.WithOrigins(allowedOrigins!)
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        if (allowedOrigins.Length == 0)
+        {
+            policy.AllowAnyOrigin()
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
+        else
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
     });
 });
 
 var app = builder.Build();
 
-app.UseStaticFiles(new StaticFileOptions
+var env = app.Environment;
+
+if (!env.IsEnvironment("Testing"))
 {
-    FileProvider = new PhysicalFileProvider(
-        Path.Combine(Directory.GetCurrentDirectory(), "../../audios")),
-    RequestPath = "/api/v1/audios"
-});
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(
+        Path.Combine(env.ContentRootPath, "../../audios")),
+        RequestPath = "/api/v1/audios"
+    });
+}
 
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
@@ -93,10 +109,23 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
+if (!env.IsEnvironment("Testing"))
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+
+   
+    if (db.Database.IsRelational())
+    {
+        db.Database.Migrate();
+    }
+    else
+    {
+        // For in memory database
+        db.Database.EnsureCreated();
+    }
 }
 
 app.Run();
+
+public partial class Program { }

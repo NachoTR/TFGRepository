@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TFG.Application.DTOs.Responses;
+using TFG.Application.DTOs;
+using TFG.Application.Interfaces.Surveys;
+
+namespace TFG.BackendTests.Common.API.Fakes.UseCases.Surveys
+{
+    public class FakeGetUserSurveyStatusesUseCase : IGetUserSurveyStatusesUseCase
+    {
+        public Task<GetUserSurveyStatusesResponse> ExecuteAsync(Guid userId)
+        {
+            return Task.FromResult(new GetUserSurveyStatusesResponse
+            {
+                UserSurveyStatuses = new List<UserSurveyStatusDTO>
+            {
+                new UserSurveyStatusDTO
+                {
+                    SurveyId = 1,
+                    Title = "Test",
+                    Status = "Completed"
+                }
+            }
+            });
+        }
+    }
+}
