@@ -25,6 +25,8 @@ public class UserSurveyProgress
     // Returns the current iteration in 1-based counting (1..5).
     public int Iteration => _iteration + 1;
 
+    private int? _lastSelectedAudio;
+
     // Decision tree state variables
     private int _winnerAB;
     private int _loserAB;
@@ -71,7 +73,7 @@ public class UserSurveyProgress
     {
 
 
-        return _iteration switch
+        var pair = _iteration switch
         {
             0 => (_initialOrder[0], _initialOrder[1]),
             1 => (_initialOrder[2], _initialOrder[3]),
@@ -80,6 +82,21 @@ public class UserSurveyProgress
             4 => (_mid1, _mid2),
             _ => throw new InvalidOperationException("Invalid iteration state.")
         };
+
+        return AdjustPairOrientation(pair);
+    }
+
+    // ENSURE last selected audio is never on the left
+    private (int left, int right) AdjustPairOrientation((int left, int right) pair)
+    {
+        if (_lastSelectedAudio == null) return pair;
+
+        if (pair.left == _lastSelectedAudio)
+        {
+            return (pair.right, pair.left); // swap
+        }
+
+        return pair;
     }
 
     // Records the user's choice and updates the order.
@@ -94,6 +111,8 @@ public class UserSurveyProgress
         SaveSnapshot(); // Save state for GoBack
 
         int winner = preferRight ? RightAudioId : LeftAudioId;
+        _lastSelectedAudio = winner;
+
         int loser = preferRight ? LeftAudioId : RightAudioId;
 
         // Update tree based on iteration
@@ -143,6 +162,7 @@ public class UserSurveyProgress
         _mid2 = s.Mid2;
         _bottom = s.Bottom;
         IsFinished = s.IsFinished;
+        _lastSelectedAudio = s.LastSelectedAudio;
     }
 
     // Returns the final ranking positions (1 = most preferred).
@@ -168,7 +188,8 @@ public class UserSurveyProgress
             Mid1 = _mid1,
             Mid2 = _mid2,
             Bottom = _bottom,
-            IsFinished = IsFinished
+            IsFinished = IsFinished,
+            LastSelectedAudio = _lastSelectedAudio
         });
     }
 
@@ -240,5 +261,6 @@ public class UserSurveyProgress
         public int Mid2 { get; set; }
         public int Bottom { get; set; }
         public bool IsFinished { get; set; }
+        public int? LastSelectedAudio { get; set; }
     }
 }

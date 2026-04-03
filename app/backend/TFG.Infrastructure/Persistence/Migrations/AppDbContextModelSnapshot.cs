@@ -280,6 +280,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("iteration");
 
+                    b.Property<int?>("_lastSelectedAudio")
+                        .HasColumnType("int")
+                        .HasColumnName("last_selected_audio");
+
                     b.Property<int>("_loserAB")
                         .HasColumnType("int")
                         .HasColumnName("loser_ab");

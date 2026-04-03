@@ -370,6 +370,9 @@ namespace TFG.Infrastructure.Persistence
                 entity.Property<int>("_bottom")
                       .HasColumnName("bottom");
 
+                entity.Property<int?>("_lastSelectedAudio")
+                      .HasColumnName("last_selected_audio");
+
                 var historyComparer = new ValueComparer<Stack<UserSurveyProgress.StateSnapshot>>(
                      (a, b) => a.SequenceEqual(b),
                      c => c.Aggregate(0, (x, v) => HashCode.Combine(x, v.GetHashCode())),

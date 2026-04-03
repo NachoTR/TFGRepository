@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260317143754_InitialCreate")]
+    [Migration("20260403164328_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -282,6 +282,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Property<int>("_iteration")
                         .HasColumnType("int")
                         .HasColumnName("iteration");
+
+                    b.Property<int?>("_lastSelectedAudio")
+                        .HasColumnType("int")
+                        .HasColumnName("last_selected_audio");
 
                     b.Property<int>("_loserAB")
                         .HasColumnType("int")

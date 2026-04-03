@@ -182,6 +182,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     initial_order = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     iteration = table.Column<int>(type: "int", nullable: false),
+                    last_selected_audio = table.Column<int>(type: "int", nullable: true),
                     loser_ab = table.Column<int>(type: "int", nullable: false),
                     loser_cd = table.Column<int>(type: "int", nullable: false),
                     mid1 = table.Column<int>(type: "int", nullable: false),
