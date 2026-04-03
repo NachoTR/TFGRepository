@@ -22,17 +22,17 @@ namespace TFG.Infrastructure.Persistence
         }
 
         // DbSets
-        internal DbSet<User> Users => Set<User>();
-        internal DbSet<MusicalGenre> MusicalGenres => Set<MusicalGenre>();
+        public DbSet<User> Users => Set<User>();
+        public DbSet<MusicalGenre> MusicalGenres => Set<MusicalGenre>();
 
         //DbSets (survey related entities)
         
-        internal DbSet<Audio> Audios => Set<Audio>();
-        internal DbSet<Room> Rooms => Set<Room>();
-        internal DbSet<Survey> Surveys => Set<Survey>();
-        internal DbSet<UserSurvey> UserSurveys => Set<UserSurvey>();
-        internal DbSet<UserSurveyRanking> UserSurveyRankings => Set<UserSurveyRanking>();
-        internal DbSet<UserSurveyProgress> UserSurveyProgresses => Set<UserSurveyProgress>();
+        public DbSet<Audio> Audios => Set<Audio>();
+        public DbSet<Room> Rooms => Set<Room>();
+        public DbSet<Survey> Surveys => Set<Survey>();
+        public DbSet<UserSurvey> UserSurveys => Set<UserSurvey>();
+        public DbSet<UserSurveyRanking> UserSurveyRankings => Set<UserSurveyRanking>();
+        public DbSet<UserSurveyProgress> UserSurveyProgresses => Set<UserSurveyProgress>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

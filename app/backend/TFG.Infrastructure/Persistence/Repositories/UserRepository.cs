@@ -62,7 +62,9 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 throw new EntityNotFoundException("User with id: " + id + "was not found");
             }
 
-            await _context.Users.Where(u => u.Id == id).ExecuteDeleteAsync();
+            _context.Users.Remove(entity);
+
+            await _context.SaveChangesAsync();
 
         }
     }
