@@ -422,7 +422,7 @@ export default function SurveyIterationPage() {
                         {t.surveyComparisonTitle}
                     </h2>
                     <p style={{ fontSize: "20px", marginBottom: "24px" }}>
-                        {`${t.iteration} ${currentIteration}/5`}
+                        {`${t.iteration} ${currentIteration}`}
                     </p>
                     <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
                         {/* Preload elements - hidden */}
