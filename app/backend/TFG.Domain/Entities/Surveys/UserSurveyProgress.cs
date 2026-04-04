@@ -15,7 +15,7 @@ public class UserSurveyProgress
 
     // The initial and randomized order of audios for this survey.
     private readonly List<int> _initialOrder = new();
-    
+
     // Indicates if the survey has been fully completed (all 5 comparisons done).
     public bool IsFinished { get; private set; }
 
@@ -24,6 +24,8 @@ public class UserSurveyProgress
 
     // Returns the current iteration in 1-based counting (1..5).
     public int Iteration => _iteration + 1;
+
+    private int? _lastSelectedAudio;
 
     // Decision tree state variables
     private int _winnerAB;
@@ -69,9 +71,9 @@ public class UserSurveyProgress
     // Returns the next pair of audios to show to the user
     internal (int leftAudioId, int rightAudioId) GetNextPair()
     {
-       
 
-        return _iteration switch
+
+        var pair = _iteration switch
         {
             0 => (_initialOrder[0], _initialOrder[1]),
             1 => (_initialOrder[2], _initialOrder[3]),
@@ -80,6 +82,21 @@ public class UserSurveyProgress
             4 => (_mid1, _mid2),
             _ => throw new InvalidOperationException("Invalid iteration state.")
         };
+
+        return AdjustPairOrientation(pair);
+    }
+
+    // ENSURE last selected audio is never on the left
+    private (int left, int right) AdjustPairOrientation((int left, int right) pair)
+    {
+        if (_lastSelectedAudio == null) return pair;
+
+        if (pair.left == _lastSelectedAudio)
+        {
+            return (pair.right, pair.left); // swap
+        }
+
+        return pair;
     }
 
     // Records the user's choice and updates the order.
@@ -90,10 +107,12 @@ public class UserSurveyProgress
         if (IsFinished) return true;
 
         var (LeftAudioId, RightAudioId) = GetNextPair();
-        
+
         SaveSnapshot(); // Save state for GoBack
 
         int winner = preferRight ? RightAudioId : LeftAudioId;
+        _lastSelectedAudio = winner;
+
         int loser = preferRight ? LeftAudioId : RightAudioId;
 
         // Update tree based on iteration
@@ -102,7 +121,16 @@ public class UserSurveyProgress
             case 0: _winnerAB = winner; _loserAB = loser; break;
             case 1: _winnerCD = winner; _loserCD = loser; break;
             case 2: _top = winner; _mid1 = loser; break;
-            case 3: _mid2 = winner; _bottom = loser; break;
+            case 3:
+                _mid2 = winner; _bottom = loser;
+                // EARLY TERMINATION: try to resolve ordering without final comparison
+                if (TryResolveWithoutLastComparison())
+                {
+                    IsFinished = true;
+                    _iteration++; // Advance state to keep internal consistency
+                    return true;
+                }
+                break;
             case 4:
                 // Ensure mid1/mid2 order is correct
                 if (_mid2 == winner)
@@ -134,6 +162,7 @@ public class UserSurveyProgress
         _mid2 = s.Mid2;
         _bottom = s.Bottom;
         IsFinished = s.IsFinished;
+        _lastSelectedAudio = s.LastSelectedAudio;
     }
 
     // Returns the final ranking positions (1 = most preferred).
@@ -159,8 +188,64 @@ public class UserSurveyProgress
             Mid1 = _mid1,
             Mid2 = _mid2,
             Bottom = _bottom,
-            IsFinished = IsFinished
+            IsFinished = IsFinished,
+            LastSelectedAudio = _lastSelectedAudio
         });
+    }
+
+    // ATTEMPTS TO DEDUCE mid1 vs mid2 USING TRANSITIVE RELATIONS (NO EXTRA STATE)
+    private bool TryResolveWithoutLastComparison()
+    {
+
+        if (IsGreater(_mid1, _mid2))
+        {
+            // correct order already
+            return true;
+        }
+
+        if (IsGreater(_mid2, _mid1))
+        {
+            // swap required
+            (_mid1, _mid2) = (_mid2, _mid1);
+            return true;
+        }
+
+        return false;
+    }
+
+    // CHECKS IF a > b USING TRANSITIVE CLOSURE OVER KNOWN COMPARISONS
+    private bool IsGreater(int a, int b)
+    {
+        var visited = new HashSet<int>();
+        return Dfs(a, b, visited);
+    }
+
+    // DEPTH-FIRST SEARCH OVER IMPLICIT COMPARISON GRAPH
+    private bool Dfs(int current, int target, HashSet<int> visited)
+    {
+        if (current == target) return false;
+
+        visited.Add(current);
+
+        foreach (var next in GetDirectLosers(current))
+        {
+            if (next == target) return true;
+
+            if (!visited.Contains(next) && Dfs(next, target, visited))
+                return true;
+        }
+
+        return false;
+    }
+
+    // RETURNS DIRECT LOSERS BASED ON RECORDED COMPARISONS
+    private IEnumerable<int> GetDirectLosers(int node)
+    {
+        if (_winnerAB == node) yield return _loserAB;
+        if (_winnerCD == node) yield return _loserCD;
+
+        if (_top == node) yield return _mid1;
+        if (_mid2 == node) yield return _bottom;
     }
 
     // Serializable snapshot used for persisting history.
@@ -176,5 +261,6 @@ public class UserSurveyProgress
         public int Mid2 { get; set; }
         public int Bottom { get; set; }
         public bool IsFinished { get; set; }
+        public int? LastSelectedAudio { get; set; }
     }
 }

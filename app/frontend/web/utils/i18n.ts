@@ -90,7 +90,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
 
         //Survey intro text
-        surveyInstructions: `Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto. Si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
+        surveyInstructions: `A continuación, se le mostrará un máximo de 5 comparaciones (mínimo 4) donde en cada una ha de elegir qué audio de entre 2 prefiere. Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto. Si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
         listeningMethodLabel: "Método de escucha",
         headphones: "Auriculares",
         speakers: "Altavoces",
@@ -148,7 +148,7 @@ export const translations: Record<Language, TranslationKeys> = {
         deleteWarning: "This action is irreversible. Do you want to continue?",
 
         // Survey intro text
-        surveyInstructions: `To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
