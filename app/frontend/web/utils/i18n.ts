@@ -95,7 +95,7 @@ export const translations: Record<Language, TranslationKeys> = {
         headphones: "Auriculares",
         speakers: "Altavoces",
         other: "Otro",
-        startSurvey: "Comenzar encuesta",
+        startSurvey: "Acceder a encuesta",
 
         //Survey iteration text
         surveyComparisonTitle: "Seleccione qué audio prefiere",
@@ -153,7 +153,7 @@ export const translations: Record<Language, TranslationKeys> = {
         headphones: "Headphones",
         speakers: "Speakers",
         other: "Other",
-        startSurvey: "Start survey",
+        startSurvey: "Access to survey",
 
         //Survey iteration text
         surveyComparisonTitle: "Select which audio you prefer",

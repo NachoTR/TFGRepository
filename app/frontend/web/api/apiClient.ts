@@ -35,6 +35,18 @@ export function setApiErrorHandler(handler: (error: unknown) => void) {
 let lastHandledErrorCode = '';
 let lastHandledErrorTime = 0;
 
+export function _resetErrorState() {
+    lastHandledErrorCode = '';
+    lastHandledErrorTime = 0;
+}
+
+function getErrorCodeFromStatus(status: number): string {
+    if (status === 400) return "BAD_REQUEST";
+    if (status === 404) return "NOT_FOUND";
+    if (status === 500) return "SERVER_ERROR";
+    return "UNKNOWN_ERROR";
+}
+
 export async function apiFetch<T>(
     url: string,
     options?: RequestInit
@@ -57,7 +69,7 @@ export async function apiFetch<T>(
                 // fallback if backend fails
             }
 
-            const errorCode = errorBody?.errorCode || this.getErrorCodeFromStatus(response.status);
+            const errorCode = errorBody?.errorCode || getErrorCodeFromStatus(response.status);
             const error = new HttpError(
                 errorBody?.description || "Unexpected error",
                 response.status,
@@ -67,15 +79,14 @@ export async function apiFetch<T>(
 
 
             const now = Date.now();
-
-            if (globalErrorHandler && (now - lastHandledErrorTime > 2000 || lastHandledErrorCode !== errorCode)) {
+            if (globalErrorHandler &&
+                (now - lastHandledErrorTime > 2000 || lastHandledErrorCode !== errorCode)) {
 
                 lastHandledErrorCode = errorCode;
                 lastHandledErrorTime = now;
                 globalErrorHandler(error);
-
             }
-
+            
             throw error;
         }
 
