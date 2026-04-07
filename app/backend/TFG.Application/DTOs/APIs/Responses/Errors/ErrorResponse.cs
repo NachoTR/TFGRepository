@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TFG.Application.DTOs.Responses.Errors
+namespace TFG.Application.DTOs.APIs.Responses.Errors
 {
     public class ErrorResponse
     {

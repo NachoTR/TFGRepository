@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TFG.Application.DTOs.Requests
+namespace TFG.Application.DTOs.APIs.Requests
 {
     public class RecordChoiceRequest
     {

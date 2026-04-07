@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace TFG.Application.DTOs.Responses
+namespace TFG.Application.DTOs.APIs.Responses
 {
     public class FindUserByIdResponse
     {

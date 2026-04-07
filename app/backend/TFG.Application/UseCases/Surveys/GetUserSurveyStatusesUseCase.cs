@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TFG.Application.DTOs;
-using TFG.Application.DTOs.Responses;
+using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
 using TFG.Application.HttpExceptionMessages;
 using TFG.Application.Interfaces.UseCases.Surveys;

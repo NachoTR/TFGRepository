@@ -4,10 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TFG.Application.DTOs.Responses
+namespace TFG.Application.DTOs.APIs.Requests
 {
-    public class ObtainAllMusicalGenresResponse
+    public class CreateUserRequest
     {
+
+        public string PreferredLanguage { get; set; }
         public List<string> MusicalGenres { get; set; } = new List<string>();
     }
 }
