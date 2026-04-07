@@ -52,6 +52,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
+builder.Services.AddScoped<IPredictionLogRepository, PredictionLogRepository>();
 
 //Services
 StaticFileUrlService.Configure(builder.Configuration);
