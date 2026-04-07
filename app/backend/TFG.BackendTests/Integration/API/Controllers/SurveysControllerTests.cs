@@ -7,7 +7,7 @@ using System.Net;
 using System.Net.Http.Json;
 using TFG.Domain.Entities.Surveys;
 using TFG.Domain.Entities;
-using TFG.Application.DTOs.Requests;
+using TFG.Application.DTOs.APIs.Requests;
 using Microsoft.EntityFrameworkCore;
 using TFG.Infrastructure.Persistence.Entities.Enums;
 using System.Diagnostics;

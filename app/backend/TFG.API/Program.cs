@@ -8,6 +8,7 @@ using TFG.Application.Services;
 using TFG.Application.UseCases;
 using TFG.Application.UseCases.Surveys;
 using TFG.Domain.Interfaces;
+using TFG.Infrastructure.Commands;
 using TFG.Infrastructure.Persistence;
 using TFG.Infrastructure.Persistence.Repositories;
 using TFG.Infrastructure.PredictionModels;
@@ -143,6 +144,12 @@ if (!env.IsEnvironment("Testing"))
         // For in memory database
         db.Database.EnsureCreated();
     }
+}
+
+if (args.Contains("--command"))
+{
+    await ConsoleCommandRunner.RunAsync(args, app);
+    return;
 }
 
 app.Run();

@@ -5,7 +5,7 @@ using System.Net.Http.Json;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Application.DTOs.Requests;
+using TFG.Application.DTOs.APIs.Requests;
 using TFG.Domain.Entities;
 using TFG.Infrastructure.Persistence.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
