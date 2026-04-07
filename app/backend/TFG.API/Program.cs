@@ -69,6 +69,9 @@ builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 5
 // Acts as an upper-bound baseline for imputation-based SVD.
 builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: null));
 
+// SVD Funk
+builder.Services.AddTransient<IPredictionModel, SvdFunkPredictionModel>();
+
 //Services
 StaticFileUrlService.Configure(builder.Configuration);
 

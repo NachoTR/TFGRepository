@@ -11,7 +11,7 @@ using MathNet.Numerics.LinearAlgebra;
 
 namespace TFG.Infrastructure.PredictionModels
 {
-    // Classic truncated SVD recommender.
+    // SVD
     //
     // Algorithm:
     //   1. Build the rating matrix R (users × audios); rank values 1–4.
