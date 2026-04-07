@@ -142,6 +142,44 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
+                name: "prediction_log",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
+                    survey_id = table.Column<int>(type: "int", nullable: false),
+                    algorithm = table.Column<int>(type: "int", nullable: false),
+                    predicted_ranking = table.Column<string>(type: "json", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    actual_ranking = table.Column<string>(type: "json", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    mae = table.Column<double>(type: "double", nullable: false),
+                    spearman = table.Column<double>(type: "double", nullable: false),
+                    kendall_tau = table.Column<double>(type: "double", nullable: false),
+                    top1_correct = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    delta_mae = table.Column<double>(type: "double", nullable: true),
+                    timestamp = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_prediction_log", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_prediction_log_survey",
+                        column: x => x.survey_id,
+                        principalTable: "survey",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_prediction_log_user",
+                        column: x => x.user_id,
+                        principalTable: "user",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
                 name: "user_survey",
                 columns: table => new
                 {
@@ -285,6 +323,16 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "ix_prediction_log_survey_algo_ts",
+                table: "prediction_log",
+                columns: new[] { "survey_id", "algorithm", "timestamp" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_prediction_log_user_survey_algo",
+                table: "prediction_log",
+                columns: new[] { "user_id", "survey_id", "algorithm" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_survey_musical_genre_id",
                 table: "survey",
                 column: "musical_genre_id");
@@ -308,6 +356,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "prediction_log");
+
             migrationBuilder.DropTable(
                 name: "user_musical_genre");
 
