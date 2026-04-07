@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Requests;
 
-namespace TFG.Application.Interfaces.Surveys
+namespace TFG.Application.Interfaces.UseCases.Surveys
 {
     public interface ICancelProgressUseCase
     {

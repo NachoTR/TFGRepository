@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.DTOs.Responses;
 
-namespace TFG.Application.Interfaces
+namespace TFG.Application.Interfaces.UseCases
 {
-    public interface IDeleteUserUseCase
+    public interface ICreateUserUseCase
     {
-        Task ExecuteAsync(Guid id);
+        Task<CreateUserResponse> ExecuteAsync(CreateUserRequest request);
     }
 }

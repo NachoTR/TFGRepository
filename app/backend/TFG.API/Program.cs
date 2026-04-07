@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using TFG.API.Middleware;
-using TFG.Application.Interfaces;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.Interfaces.UseCases;
+using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Application.Services;
 using TFG.Application.UseCases;
 using TFG.Application.UseCases.Surveys;

@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.DTOs.Responses;
 
-namespace TFG.Application.Interfaces.Surveys
+namespace TFG.Application.Interfaces.UseCases.Surveys
 {
-    public interface IGoBackUseCase
+    public interface IRecordChoiceUseCase
     {
-        Task ExecuteAsync(Guid userId, int surveyId);
+        Task<bool> ExecuteAsync(int surveyId, RecordChoiceRequest request);
     }
 }

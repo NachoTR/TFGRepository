@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 
 
 namespace TFG.API.Controllers

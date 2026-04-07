@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 using TFG.Application.DTOs;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.Interfaces.UseCases.Surveys;
 
 namespace TFG.BackendTests.Common.API.Fakes.UseCases.Surveys
 {

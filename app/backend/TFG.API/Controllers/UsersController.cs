@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TFG.API.Utils;
 using TFG.Application.DTOs.Requests;
 using TFG.Application.Exceptions;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 using TFG.Application.UseCases;
 using TFG.Domain.Entities;
 

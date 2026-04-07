@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 using TFG.Application.Exceptions;
 using TFG.Application.HttpExceptionMessages;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Application.Mappers;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;

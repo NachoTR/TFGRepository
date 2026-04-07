@@ -5,13 +5,13 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
 
-namespace TFG.Application.Interfaces
+namespace TFG.Application.Interfaces.UseCases
 {
-  
-   public interface IObtainAllMusicalGenresUseCase
-   {
+
+    public interface IObtainAllMusicalGenresUseCase
+    {
         Task<ObtainAllMusicalGenresResponse> ExecuteAsync();
-   }
-    
+    }
+
 
 }

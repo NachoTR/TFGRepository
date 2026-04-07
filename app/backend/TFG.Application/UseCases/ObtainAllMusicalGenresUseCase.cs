@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.DTOs.Responses;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 using TFG.Application.Mappers;
 using TFG.Domain.Interfaces;
 
