@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TFG.Domain.Entities.Enums
 {
-    // Identifies every prediction variant. SVD_k1..SVD_k5 share the same
+    // Identifies every prediction variant. SVD_k1..SVD_kFull share the same
     // algorithm but use a different number of singular values (k = enum value).
     public enum PredictionAlgorithm
     {
@@ -15,6 +15,7 @@ namespace TFG.Domain.Entities.Enums
         Svd_k3 = 3,
         Svd_k4 = 4,
         Svd_k5 = 5,
+        Svd_kFull = 6,
         SvdFunk = 10,
         RankNet = 20
     }

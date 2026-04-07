@@ -62,8 +62,8 @@ namespace TFG.Domain.Services
             return total == 0 ? 0.0 : (double)(concordant - discordant) / total;
         }
 
-        /// (Top-1 accuracy) Returns true when the audio with rank 4 in actual"
-        /// also has rank 4 in predicted
+        // (Top-1 accuracy) Returns true when the audio with rank 4 in actual"
+        // also has rank 4 in predicted
         public static bool ComputeTop1(
             Dictionary<int, int> predicted,
             Dictionary<int, int> actual)
