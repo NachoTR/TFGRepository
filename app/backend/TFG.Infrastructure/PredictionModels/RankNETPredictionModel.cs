@@ -14,21 +14,20 @@ namespace TFG.Infrastructure.PredictionModels
     //
     //  ── Feature vector φ(audio, survey) ──────────────────────────────────────
     //
-    //  The vector has a FIXED prefix of 4 dimensions (acoustic + bias) followed
-    //  by a DYNAMIC suffix of (numGenres − 1) genre one-hot dimensions. This
-    //  layout means the acoustic feature indices never change regardless of how
-    //  many musical genres are added to the system.
+    //  Fixed prefix (never changes, regardless of how many genres exist):
     //
     //    [0]  TRmid             z-normalised mid-frequency reverberation time
     //    [1]  Gmid              z-normalised mid-frequency strength (dB)
     //    [2]  LF                z-normalised lateral fraction
-    //    [3]  bias              always 1
-    //    [4 .. 4 + G − 2]      one-hot genre features  (G = number of distinct
+    //
+    //  Dynamic genre suffix (appended after the fixed prefix):
+    //
+    //    [3 .. 3 + G − 2]       one-hot genre features  (G = number of distinct
     //                           genres found in training data; the last genre in
     //                           ascending ID order is the reference category and
     //                           is dropped to avoid perfect multicollinearity)
     //
-    //  The total feature dimension is therefore FeatureDim = 4 + (G − 1).
+    //  The total feature dimension: FixedDim + (G − 1).
     //  It is computed fresh on every PredictRanking call from the training data,
     //  so no code change is required when new genres are added to the database.
     //
@@ -49,8 +48,7 @@ namespace TFG.Infrastructure.PredictionModels
         private const int IdxTRmid = 0;
         private const int IdxGmid = 1;
         private const int IdxLF = 2;
-        private const int IdxBias = 3;
-        private const int FixedDim = 4;   // dimensions that never change
+        private const int FixedDim = 3;   // dimensions that never change
 
         // Hyperparameters
         private const double Lr = 0.005;
@@ -182,10 +180,6 @@ namespace TFG.Infrastructure.PredictionModels
 
         // Feature construction 
         // Builds the feature vector for one (audio, survey) pair.
-        //
-        // Layout (never changes regardless of genre count):
-        //   [0] TRmid  [1] Gmid  [2] LF  [3] bias=1  [4..] genre one-hot
-        //
         // Returns null when room data is unavailable for the audio.
         private static double[]? BuildFeature(
             int audioId,
@@ -208,12 +202,8 @@ namespace TFG.Infrastructure.PredictionModels
             phi[IdxTRmid] = ZScore(room.TRmid, trmidMean, trmidStd);
             phi[IdxGmid] = ZScore(room.Gmid, gmidMean, gmidStd);
             phi[IdxLF] = ZScore(room.LF, lfMean, lfStd);
-            phi[IdxBias] = 1.0;
 
             // Dynamic genre suffix
-            // If surveyId maps to a column, set the corresponding one-hot bit.
-            // If surveyId is the reference category (not in genreIndex), all
-            // genre bits stay 0 — that IS the reference encoding.
             if (genreIndex.TryGetValue(surveyId, out int col))
                 phi[FixedDim + col] = 1.0;
 
