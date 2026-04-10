@@ -49,7 +49,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.RecordChoice(1, new Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
+            var result = await controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
 
             Assert.IsType<OkObjectResult>(result);
         }
@@ -60,7 +60,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.RecordChoice(1, new Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
+               controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
             );
         }
 

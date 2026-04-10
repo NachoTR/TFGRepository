@@ -80,5 +80,7 @@ namespace TFG.Domain.Entities.Surveys
             DeltaMae = deltaMae;
             Timestamp = DateTime.UtcNow;
         }
+
+        public void SetTimestamp(DateTime timestamp) { Timestamp = timestamp; }
     }
 }
