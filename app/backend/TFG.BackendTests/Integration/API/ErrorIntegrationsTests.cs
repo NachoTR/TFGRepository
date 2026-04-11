@@ -7,10 +7,10 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
-using TFG.Application.Interfaces;
 using TFG.BackendTests.Common.API.Fakes.UseCases.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using TFG.Infrastructure.Persistence;
+using TFG.Application.Interfaces.UseCases;
 
 namespace TFG.BackendTests.Integration.API
 {

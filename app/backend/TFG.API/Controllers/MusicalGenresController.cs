@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 
 
 namespace TFG.API.Controllers
@@ -15,7 +15,7 @@ namespace TFG.API.Controllers
         {
             _obtainAllMusicalGenres = obtainAllMusicalGenres;
         }
-
+         
         /// <summary>
         /// Obtain all musical genre names in a list.
         /// </summary>

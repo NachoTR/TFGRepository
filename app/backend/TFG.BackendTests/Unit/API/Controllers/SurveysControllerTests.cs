@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.API.Controllers;
-using TFG.Application.DTOs.Responses;
+using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
 using TFG.BackendTests.Common.API.Fakes.UseCases.Surveys;
 
@@ -49,7 +49,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.RecordChoice(1, new Application.DTOs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
+            var result = await controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
 
             Assert.IsType<OkObjectResult>(result);
         }
@@ -60,7 +60,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.RecordChoice(1, new Application.DTOs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
+               controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
             );
         }
 

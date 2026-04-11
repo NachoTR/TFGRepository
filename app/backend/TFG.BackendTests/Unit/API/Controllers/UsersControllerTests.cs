@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TFG.API.Controllers;
-using TFG.Application.DTOs.Requests;
+using TFG.Application.DTOs.APIs.Requests;
 using TFG.Application.Exceptions;
 using TFG.BackendTests.Common.API.Fakes.UseCases;
 using TFG.BackendTests.Common.API.Fakes.UseCases.Surveys;

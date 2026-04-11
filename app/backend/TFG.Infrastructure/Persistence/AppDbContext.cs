@@ -33,6 +33,7 @@ namespace TFG.Infrastructure.Persistence
         public DbSet<UserSurvey> UserSurveys => Set<UserSurvey>();
         public DbSet<UserSurveyRanking> UserSurveyRankings => Set<UserSurveyRanking>();
         public DbSet<UserSurveyProgress> UserSurveyProgresses => Set<UserSurveyProgress>();
+        public DbSet<PredictionLog> PredictionLogs => Set<PredictionLog>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -403,6 +404,92 @@ namespace TFG.Infrastructure.Persistence
                           v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList()
                       )
                       .Metadata.SetValueComparer(initialOrderComparer);
+            });
+
+            // ────────────────────────────────────────────────────────────────────────────
+            // prediction_log
+            // ────────────────────────────────────────────────────────────────────────────
+            modelBuilder.Entity<PredictionLog>(entity =>
+            {
+                entity.ToTable("prediction_log");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Id)
+                      .HasColumnName("id")
+                      .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.UserId)
+                      .HasColumnName("user_id")
+                      .HasColumnType("char(36)")
+                      .IsRequired();
+
+                entity.Property(e => e.SurveyId)
+                      .HasColumnName("survey_id")
+                      .IsRequired();
+
+                entity.Property(e => e.Algorithm)
+                      .HasColumnName("algorithm")
+                      .HasConversion<int>()   // stores the enum integer value
+                      .IsRequired();
+
+                entity.Property(e => e.PredictedRanking)
+                      .HasColumnName("predicted_ranking")
+                      .HasColumnType("json")
+                      .IsRequired();
+
+                entity.Property(e => e.ActualRanking)
+                      .HasColumnName("actual_ranking")
+                      .HasColumnType("json")
+                      .IsRequired();
+
+                entity.Property(e => e.Mae)
+                      .HasColumnName("mae")
+                      .HasColumnType("double")
+                      .IsRequired();
+
+                entity.Property(e => e.Spearman)
+                      .HasColumnName("spearman")
+                      .HasColumnType("double")
+                      .IsRequired();
+
+                entity.Property(e => e.KendallTau)
+                      .HasColumnName("kendall_tau")
+                      .HasColumnType("double")
+                      .IsRequired();
+
+                entity.Property(e => e.Top1Correct)
+                      .HasColumnName("top1_correct")
+                      .IsRequired();
+
+                entity.Property(e => e.DeltaMae)
+                      .HasColumnName("delta_mae")
+                      .HasColumnType("double");   // nullable
+
+                entity.Property(e => e.Timestamp)
+                      .HasColumnName("timestamp")
+                      .IsRequired();
+
+                // Indices for the most frequent queries
+                entity.HasIndex(e => new { e.UserId, e.SurveyId, e.Algorithm })
+                      .HasDatabaseName("ix_prediction_log_user_survey_algo");
+
+                entity.HasIndex(e => new { e.SurveyId, e.Algorithm, e.Timestamp })
+                      .HasDatabaseName("ix_prediction_log_survey_algo_ts");
+
+                // FK → user (no cascade – keep logs even if user is deleted for research purposes)
+                entity.HasOne<User>()
+                      .WithMany()
+                      .HasForeignKey(e => e.UserId)
+                      .HasConstraintName("fk_prediction_log_user")
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // FK → survey
+                entity.HasOne<Survey>()
+                      .WithMany()
+                      .HasForeignKey(e => e.SurveyId)
+                      .HasConstraintName("fk_prediction_log_survey")
+                      .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

@@ -42,5 +42,11 @@ namespace TFG.Domain.Entities.Surveys
 
             _Audios.Add(audio);
         }
+
+        public void SetMusicalGenre(MusicalGenre musicalGenre)
+        {
+            MusicalGenre = musicalGenre;
+            MusicalGenreId = musicalGenre.Id;
+        }
     }
 }

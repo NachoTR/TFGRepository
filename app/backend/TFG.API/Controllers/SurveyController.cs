@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TFG.API.Utils;
-using TFG.Application.DTOs.Requests;
+using TFG.Application.DTOs.APIs.Requests;
 using TFG.Application.Exceptions;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Domain.Entities;
 
 namespace TFG.API.Controllers
