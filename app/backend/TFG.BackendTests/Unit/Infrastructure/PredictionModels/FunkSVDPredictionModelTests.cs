@@ -8,7 +8,7 @@ using TFG.BackendTests.Common;
 using TFG.Domain.Entities.Enums;
 using TFG.Infrastructure.PredictionModels;
 
-namespace TFG.BackendTests.Unit.Infrastructure
+namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
 {
     public class SVDFunkPredictionModelTests
     {

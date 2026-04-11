@@ -8,6 +8,7 @@ using TFG.Domain.Entities.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using TFG.Application.DTOs.Logs;
+using System.Diagnostics;
 
 
 namespace TFG.Infrastructure.Commands
@@ -61,60 +62,71 @@ namespace TFG.Infrastructure.Commands
     {
         public static async Task RunAsync(string[] args, IHost host)
         {
-            using var scope = host.Services.CreateScope();
-            var services = scope.ServiceProvider;
-
-            string command = GetArg(args, "--command") ?? "";
-            string? algoStr = GetArg(args, "--algorithm");
-
-            int? maxUsers = ParseInt(GetArg(args, "--max-users"));
-            int? surveyId = ParseInt(GetArg(args, "--survey-id"));
-            string? genreStr = GetArg(args, "--genre");
-            DateTime? before = ParseDate(GetArg(args, "--before"));
-
-            var algorithms = ResolveAlgorithms(algoStr);
-
-            switch (command.ToLower())
+            try
             {
-                case "snapshot":
-                    foreach (var algo in algorithms)
-                        await RunSnapshot(services, algo, before, maxUsers);
-                    break;
+                using var scope = host.Services.CreateScope();
+                var services = scope.ServiceProvider;
 
-                case "survey-stats":
-                    if (surveyId == null)
-                    {
-                        Console.WriteLine("--survey-id required");
-                        return;
-                    }
+                string command = GetArg(args, "--command") ?? "";
+                string? algoStr = GetArg(args, "--algorithm");
+ 
+                int? maxUsers = ParseInt(GetArg(args, "--max-users"));
+                int? surveyId = ParseInt(GetArg(args, "--survey-id"));
+                string? genreStr = GetArg(args, "--genre");
+                DateTime? before = ParseDate(GetArg(args, "--before"));
 
-                    foreach (var algo in algorithms)
-                        await RunSurveyStats(services, algo, surveyId.Value, before, maxUsers);
-                    break;
+                var algorithms = ResolveAlgorithms(algoStr).ToList(); 
+                
+                switch (command.ToLower())
+                {
+                    case "snapshot":
+                        foreach (var algo in algorithms)
+                            await RunSnapshot(services, algo, before, maxUsers);
+                        break;
 
-                case "generate-svd":
-                    await RunGenerateSvdMatrix(services, before, maxUsers);
-                    break;
+                    case "survey-stats":
+                        if (surveyId == null)
+                        {
+                            Console.Error.WriteLine("--survey-id required");
+                            return;
+                        }
 
-                case "best-room":
-                    await RunBestRoom(services, genreStr, before, maxUsers);
-                    break;
+                        foreach (var algo in algorithms)
+                            await RunSurveyStats(services, algo, surveyId.Value, before, maxUsers);
+                        break;
 
-                case "best-room-survey":
-                    if (surveyId == null)
-                    { 
-                        Console.Error.WriteLine("--survey-id is required for best-room-survey"); 
-                        return; 
-                    }
-                    await RunBestRoomSurvey(services, surveyId.Value, before, maxUsers);
-                    break;
+                    case "generate-svd":
+                        await RunGenerateSvdMatrix(services, before, maxUsers);
+                        break;
 
-                default:
-                    Console.WriteLine($"Unknown command: {command}");
-                    break;
+                    case "best-room":
+                        await RunBestRoom(services, genreStr, before, maxUsers);
+                        break;
+
+                    case "best-room-survey":
+                        if (surveyId == null)
+                        {
+                            Console.Error.WriteLine("--survey-id is required for best-room-survey");
+                            return;
+                        }
+                        await RunBestRoomSurvey(services, surveyId.Value, before, maxUsers);
+                        break;
+
+                    default:
+                        Console.WriteLine($"Unknown command: {command}");
+                        break;
+                     
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"ERROR: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+
+                throw;
             }
         }
-
+       
         private static async Task RunSnapshot(
             IServiceProvider services,
             PredictionAlgorithm algorithm,
@@ -175,7 +187,9 @@ namespace TFG.Infrastructure.Commands
             var result = await svc.GenerateSurveyAsync(surveyId, before, maxUsers);
 
             if (result == null)
-            { Console.Error.WriteLine($"Survey {surveyId} not found."); return; }
+            { 
+                Console.Error.WriteLine($"Survey {surveyId} not found."); return; 
+            }
 
             PrintBestRoom(result);
         }
@@ -204,16 +218,16 @@ namespace TFG.Infrastructure.Commands
             return local.ToUniversalTime();
         }
 
-        private static IEnumerable<PredictionAlgorithm> ResolveAlgorithms(string? algoStr)
+        private static IReadOnlyList<PredictionAlgorithm> ResolveAlgorithms(string? algoStr)
         {
             if (string.IsNullOrEmpty(algoStr))
                 return Enum.GetValues(typeof(PredictionAlgorithm))
-                    .Cast<PredictionAlgorithm>();
+                    .Cast<PredictionAlgorithm>()
+                    .ToList();
 
-            if (Enum.TryParse<PredictionAlgorithm>(
-                algoStr.Replace("-", ""),
-                true,
-                out var algo))
+            var normalized = algoStr.Replace("-", "_");
+
+            if (Enum.TryParse<PredictionAlgorithm>(normalized, true, out var algo))
                 return new[] { algo };
 
             throw new Exception($"Unknown algorithm: {algoStr}");
@@ -290,6 +304,11 @@ namespace TFG.Infrastructure.Commands
                 Console.WriteLine(
                     $"{pos,-4} {room.RoomName,-12} {room.AvgRank,9:F3} {room.Top1Pct,7:F1} {room.Votes,7}  " +
                     $"{room.TRmid,7:F2} {room.Gmid,7:F2} {room.LF,6:F2}");
+                pos++;
+
+                Debug.WriteLine(
+                   $"{pos,-4} {room.RoomName,-12} {room.AvgRank,9:F3} {room.Top1Pct,7:F1} {room.Votes,7}  " +
+                   $"{room.TRmid,7:F2} {room.Gmid,7:F2} {room.LF,6:F2}");
                 pos++;
             }
 

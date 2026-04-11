@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.Interfaces.Predictions;
 
-namespace TFG.BackendTests.Unit.Infrastructure
+namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
 {
     public static class AlgorithmTestHelpers
     {
