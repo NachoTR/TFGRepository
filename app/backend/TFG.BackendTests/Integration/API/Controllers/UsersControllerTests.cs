@@ -15,11 +15,11 @@ using TFG.Infrastructure.Persistence;
 
 namespace TFG.BackendTests.Integration.API.Controllers
 {
-    public class UsersControllerTests : IntegrationTestBase, IClassFixture<ApiFactory>
+    public class UsersControllerTests : IntegrationTestBase, IClassFixture<IntegrationFactory>
     {
         private readonly HttpClient _client;
 
-        public UsersControllerTests(ApiFactory factory) : base(factory)
+        public UsersControllerTests(IntegrationFactory factory) : base(factory)
         {
             _client = factory.CreateClient();
         }

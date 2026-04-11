@@ -11,14 +11,19 @@ using TFG.Domain.Entities.Surveys;
 using TFG.Infrastructure.Persistence.Converters;
 using TFG.Infrastructure.Persistence.Entities.Enums;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Hosting;
 
 namespace TFG.Infrastructure.Persistence
 {
     public class AppDbContext : DbContext
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options)
+        private readonly IWebHostEnvironment? _environment;
+
+        public AppDbContext(DbContextOptions<AppDbContext> options, IWebHostEnvironment? environment = null)
             : base(options)
         {
+            _environment = environment;
         }
 
         // DbSets
@@ -39,6 +44,11 @@ namespace TFG.Infrastructure.Persistence
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            if (_environment == null || !_environment.IsEnvironment("Testing"))
+            {
+                ApplyHasData(modelBuilder);
+            }
 
             // ────────────────────────────────────────────
             // user
@@ -113,15 +123,6 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasIndex(e => e.MusicalGenreName)
                       .IsUnique()
                       .HasDatabaseName("uq_musical_genre_name");
-
-                /// SEED DATA
-                entity.HasData(
-                   new MusicalGenre(1,"Rock"),
-                   new MusicalGenre(2,"Pop"),
-                   new MusicalGenre(3,"Jazz"),
-                   new MusicalGenre(4, "Flamenco")
-                );
-
             });
 
             // Survey related entities
@@ -162,16 +163,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey(e => e.RoomId)
                       .HasConstraintName("fk_room_audio")
                       .OnDelete(DeleteBehavior.Restrict);
-
-                // SEED DATA (Id, SurveyId, FilePath, IsOriginal, RoomId)
-                entity.HasData(
-
-                    // Processed audio
-                    new Audio(2, 1, "flamenco-1/lonja.mp3", 2),
-                    new Audio(3, 1, "flamenco-1/parainfo.mp3", 1),
-                    new Audio(4, 1, "flamenco-1/teatro.mp3", 4),
-                    new Audio(5, 1, "flamenco-1/torrent.mp3", 3)
-                );
             });
 
             // ────────────────────────────────────────────
@@ -202,14 +193,6 @@ namespace TFG.Infrastructure.Persistence
                 entity.Property(e => e.LF)
                       .HasColumnName("lf")
                       .HasColumnType("decimal(6,2)");
-
-                // SEED DATA (Id, Name, TRmid, Gmid, LF)
-                entity.HasData(
-                    new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
-                    new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
-                    new Room(3, "Torrent", 1.87m, 6m, 0.18m),
-                    new Room(4, "Teatro", 0.35m, -2m, 0.01m)
-                );
             });
 
             // ────────────────────────────────────────────
@@ -244,9 +227,6 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey(a => a.SurveyId)
                       .HasConstraintName("fk_audio_survey")
                       .OnDelete(DeleteBehavior.Cascade);
-
-                // SEED DATA (Id, Title, MusicalGenreId)
-                entity.HasData(new Survey(1, "Flamenco 1", 4));
             });
 
             // ────────────────────────────────────────────
@@ -491,6 +471,38 @@ namespace TFG.Infrastructure.Persistence
                       .HasConstraintName("fk_prediction_log_survey")
                       .OnDelete(DeleteBehavior.Restrict);
             });
+        }
+
+        private void ApplyHasData(ModelBuilder modelBuilder)
+        {
+            // Musical genres
+            modelBuilder.Entity<MusicalGenre>().HasData(
+                new MusicalGenre(1, "Rock"),
+                new MusicalGenre(2, "Pop"),
+                new MusicalGenre(3, "Jazz"),
+                new MusicalGenre(4, "Flamenco")
+            );
+
+            // Rooms
+            modelBuilder.Entity<Room>().HasData(
+                new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
+                new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
+                new Room(3, "Torrent", 1.87m, 6m, 0.18m),
+                new Room(4, "Teatro", 0.35m, -2m, 0.01m)
+            );
+
+            // Survey
+            modelBuilder.Entity<Survey>().HasData(
+                new Survey(1, "Flamenco 1", 4)
+            );
+
+            // Audios
+            modelBuilder.Entity<Audio>().HasData(
+                new Audio(2, 1, "flamenco-1/lonja.mp3", 2),
+                new Audio(3, 1, "flamenco-1/parainfo.mp3", 1),
+                new Audio(4, 1, "flamenco-1/teatro.mp3", 4),
+                new Audio(5, 1, "flamenco-1/torrent.mp3", 3)
+            );
         }
     }
 }

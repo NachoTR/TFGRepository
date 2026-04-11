@@ -16,11 +16,11 @@ using TFG.Infrastructure.Persistence;
 
 namespace TFG.BackendTests.Integration.API.Controllers
 {
-    public class SurveysControllerTests : IntegrationTestBase, IClassFixture<ApiFactory>
+    public class SurveysControllerTests : IntegrationTestBase, IClassFixture<IntegrationFactory>
     {
         private readonly HttpClient _client;
 
-        public SurveysControllerTests(ApiFactory factory) : base(factory)
+        public SurveysControllerTests(IntegrationFactory factory) : base(factory)
         {
             _client = factory.CreateClient();
         }
@@ -148,7 +148,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
                 await db.SaveChangesAsync();
             }
 
-            var user = new User(userId, Infrastructure.Persistence.Entities.Enums.PreferredLanguage.Es);
+            var user = new User(userId, PreferredLanguage.Es);
             user.AddGenre(rockGenre);
             db.Users.Add(user);
             await db.SaveChangesAsync();
