@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Application.DTOs.Responses;
 using TFG.Application.DTOs;
 using TFG.Application.Services;
 using TFG.Domain.Entities.Surveys;
+using TFG.Application.DTOs.APIs.Responses;
 
 namespace TFG.Application.Mappers
 {
@@ -23,7 +23,6 @@ namespace TFG.Application.Mappers
                 SurveyId = userSurvey.SurveyId,
                 LeftAudioUrl = StaticFileUrlService.GetAudioUrl(leftAudio.FilePath),
                 RightAudioUrl = StaticFileUrlService.GetAudioUrl(rightAudio.FilePath),
-                IsFinished = userSurvey.IsSorted,
                 CurrentIteration = userSurvey.CurrentIteration
             };
         }

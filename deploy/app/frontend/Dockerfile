@@ -2,6 +2,9 @@
 FROM node:20 AS build
 WORKDIR /app
 
+ARG VITE_API_BASE
+ENV VITE_API_BASE=$VITE_API_BASE
+
 # Copy package.json and package-lock.json
 COPY app/frontend/web/package*.json ./
 RUN npm install

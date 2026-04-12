@@ -2,7 +2,7 @@
 
 namespace TFG.API.Utils
 {
-    internal class GuidParser
+    public class GuidParser
     {
         public static Guid ParseOrThrow(string id)
         {

@@ -13,6 +13,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.Application", "backend\
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.BackendTests", "backend\TFG.BackendTests\TFG.BackendTests.csproj", "{1D067415-7DD0-44FE-8BF8-30AB9C6607F7}"
+	ProjectSection(ProjectDependencies) = postProject
+		{50DE1CDF-9BC1-47D2-9C7F-1CE0F16073E0} = {50DE1CDF-9BC1-47D2-9C7F-1CE0F16073E0}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TFG.Domain", "backend\TFG.Domain\TFG.Domain.csproj", "{3616DDAB-97FD-4A46-8BD5-64AD2582A478}"
 EndProject

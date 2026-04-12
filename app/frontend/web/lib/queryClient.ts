@@ -1,15 +1,21 @@
 import { QueryClient } from "@tanstack/react-query";
-import { handleError } from "../utils/errorHandler";
+import { triggerGlobalError } from "../utils/errorBridge";
 
 export const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
             retry: false,
             refetchOnWindowFocus: false,
-            onError: handleError,
+            refetchOnReconnect: false,
+            throwOnError: (error) => {
+                triggerGlobalError(error);
+                return false;
+            },
         },
         mutations: {
-            onError: handleError,
+            onError: (error) => {
+                triggerGlobalError(error);
+            },
         },
     },
 });

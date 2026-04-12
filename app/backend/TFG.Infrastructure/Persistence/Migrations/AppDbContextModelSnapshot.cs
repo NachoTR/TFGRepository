@@ -123,6 +123,70 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.PredictionLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActualRanking")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("actual_ranking");
+
+                    b.Property<int>("Algorithm")
+                        .HasColumnType("int")
+                        .HasColumnName("algorithm");
+
+                    b.Property<double?>("DeltaMae")
+                        .HasColumnType("double")
+                        .HasColumnName("delta_mae");
+
+                    b.Property<double>("KendallTau")
+                        .HasColumnType("double")
+                        .HasColumnName("kendall_tau");
+
+                    b.Property<double>("Mae")
+                        .HasColumnType("double")
+                        .HasColumnName("mae");
+
+                    b.Property<string>("PredictedRanking")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("predicted_ranking");
+
+                    b.Property<double>("Spearman")
+                        .HasColumnType("double")
+                        .HasColumnName("spearman");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int")
+                        .HasColumnName("survey_id");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("timestamp");
+
+                    b.Property<bool>("Top1Correct")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("top1_correct");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SurveyId", "Algorithm", "Timestamp")
+                        .HasDatabaseName("ix_prediction_log_survey_algo_ts");
+
+                    b.HasIndex("UserId", "SurveyId", "Algorithm")
+                        .HasDatabaseName("ix_prediction_log_user_survey_algo");
+
+                    b.ToTable("prediction_log", (string)null);
+                });
+
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -280,6 +344,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("iteration");
 
+                    b.Property<int?>("_lastSelectedAudio")
+                        .HasColumnType("int")
+                        .HasColumnName("last_selected_audio");
+
                     b.Property<int>("_loserAB")
                         .HasColumnType("int")
                         .HasColumnName("loser_ab");
@@ -394,6 +462,23 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("Room");
 
                     b.Navigation("Survey");
+                });
+
+            modelBuilder.Entity("TFG.Domain.Entities.Surveys.PredictionLog", b =>
+                {
+                    b.HasOne("TFG.Domain.Entities.Surveys.Survey", null)
+                        .WithMany()
+                        .HasForeignKey("SurveyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prediction_log_survey");
+
+                    b.HasOne("TFG.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prediction_log_user");
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>
