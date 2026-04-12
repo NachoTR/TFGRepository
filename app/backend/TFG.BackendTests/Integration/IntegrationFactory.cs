@@ -11,9 +11,9 @@ using System.Threading.Tasks;
 using TFG.Domain.Entities;
 using TFG.Infrastructure.Persistence;
 
-namespace TFG.BackendTests.Integration.API
+namespace TFG.BackendTests.Integration
 {
-    public class ApiFactory : WebApplicationFactory<Program>
+    public class IntegrationFactory : WebApplicationFactory<Program>
     {
         private IServiceScope _scope;
         private AppDbContext _db;
@@ -47,7 +47,7 @@ namespace TFG.BackendTests.Integration.API
 
             await _db.Database.EnsureCreatedAsync();
 
-          
+
             if (!await _db.MusicalGenres.AnyAsync())
             {
                 await _db.MusicalGenres.AddRangeAsync(
@@ -71,7 +71,7 @@ namespace TFG.BackendTests.Integration.API
             _scope?.Dispose();
         }
 
-    
+
         public AppDbContext CreateDbContext()
         {
             var scope = Services.CreateScope();

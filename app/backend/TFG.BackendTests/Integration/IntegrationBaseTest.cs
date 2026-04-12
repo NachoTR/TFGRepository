@@ -4,17 +4,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.BackendTests.Integration.API;
+using TFG.BackendTests.Integration;
 using TFG.Infrastructure.Persistence;
 
 public abstract class IntegrationTestBase
 {
     protected readonly HttpClient _client;
-    protected readonly ApiFactory _factory;
+    protected readonly IntegrationFactory _factory;
     private IServiceScope _scope;
     private bool _disposed = false;
 
-    protected IntegrationTestBase(ApiFactory factory)
+    protected IntegrationTestBase(IntegrationFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();

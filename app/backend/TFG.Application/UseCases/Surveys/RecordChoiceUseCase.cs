@@ -40,7 +40,7 @@ namespace TFG.Application.UseCases.Surveys
             _surveyRepository = surveyRepository;
             _userRepository = userRepository;
             _predictionLogRepository = predictionLogRepository;
-
+            _models = models;
         }
 
         public async Task<bool> ExecuteAsync(int surveyId, RecordChoiceRequest request)

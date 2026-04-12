@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 
 namespace TFG.BackendTests.Integration.API.Controllers
 {
-    public class MusicalGenresIntegrationTests : IClassFixture<ApiFactory>
+    public class MusicalGenresIntegrationTests : IClassFixture<IntegrationFactory>
     {
         private readonly HttpClient _client;
 
-        public MusicalGenresIntegrationTests(ApiFactory factory)
+        public MusicalGenresIntegrationTests(IntegrationFactory factory)
         {
             _client = factory.CreateClient();
         }
