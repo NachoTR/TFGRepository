@@ -73,6 +73,9 @@ builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: n
 // Funk SVD
 builder.Services.AddTransient<IPredictionModel, FunkSVDPredictionModel>();
 
+// RankNET
+builder.Services.AddTransient<IPredictionModel, RankNetPredictionModel>();
+
 //Services
 StaticFileUrlService.Configure(builder.Configuration);
 
