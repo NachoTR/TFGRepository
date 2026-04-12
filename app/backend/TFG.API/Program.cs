@@ -1,14 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using TFG.API.Middleware;
-using TFG.Application.Interfaces;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.Interfaces.Predictions;
+using TFG.Application.Interfaces.UseCases;
+using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Application.Services;
 using TFG.Application.UseCases;
 using TFG.Application.UseCases.Surveys;
 using TFG.Domain.Interfaces;
+using TFG.Infrastructure.Commands;
 using TFG.Infrastructure.Persistence;
 using TFG.Infrastructure.Persistence.Repositories;
+using TFG.Infrastructure.PredictionModels;
 
 
 
@@ -47,11 +50,28 @@ builder.Services.AddScoped<IGoBackUseCase, GoBackUseCase>();
 builder.Services.AddScoped<ICancelProgressUseCase, CancelProgressUseCase>();
 builder.Services.AddScoped<IGetUserSurveyStatusesUseCase, GetUserSurveyStatusesUseCase>();
 
-//Repositories
+// Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
+builder.Services.AddScoped<IPredictionLogRepository, PredictionLogRepository>();
+
+// Prediction models 
+
+// Truncated SVD variants (k = 1 to 5 singular values)
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 1));
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 2));
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 3));
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 4));
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: 5));
+
+// Full SVD: k = null → all non-zero singular values are kept.
+// Acts as an upper-bound baseline for imputation-based SVD.
+builder.Services.AddTransient<IPredictionModel>(_ => new SvdPredictionModel(k: null));
+
+// Funk SVD
+builder.Services.AddTransient<IPredictionModel, FunkSVDPredictionModel>();
 
 //Services
 StaticFileUrlService.Configure(builder.Configuration);
@@ -124,6 +144,12 @@ if (!env.IsEnvironment("Testing"))
         // For in memory database
         db.Database.EnsureCreated();
     }
+}
+
+if (args.Contains("--command"))
+{
+    await ConsoleCommandRunner.RunAsync(args, app);
+    return;
 }
 
 app.Run();

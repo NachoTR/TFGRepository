@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Application.DTOs.Requests;
-using TFG.Application.DTOs.Responses;
+using TFG.Application.DTOs.APIs.Requests;
+using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
 using TFG.Application.HttpExceptionMessages;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 using TFG.Application.Mappers;
 using TFG.Domain.Interfaces;
 

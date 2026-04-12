@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TFG.Application.Exceptions;
 using TFG.Application.HttpExceptionMessages;
-using TFG.Application.Interfaces;
+using TFG.Application.Interfaces.UseCases;
 using TFG.Domain.Exceptions;
 using TFG.Domain.Interfaces;
 

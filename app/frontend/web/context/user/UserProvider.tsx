@@ -19,18 +19,18 @@ export function UserProvider({ children }: UserProviderProps) {
     });
 
     // User validation 
-    const { isLoading: isValidatingUser } = useQuery({
+    const { isLoading: isValidatingUser, data: validatedUser } = useQuery({
         queryKey: ["validateUser", userId],
         queryFn: () => getUserById(userId!),
         enabled: !!userId,
-        retry: false, 
-        onSuccess: (user) => {
-            if (!user) {
-                setUserId(null);
-            }
-        },
-
+        retry: false,
     });
+
+    useEffect(() => {
+        if (!isValidatingUser && userId && validatedUser === null) {
+            setUserId(null);
+        }
+    }, [isValidatingUser, validatedUser, userId]);
 
     useEffect(() => {
         if (userId) {

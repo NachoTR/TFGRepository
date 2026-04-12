@@ -5,7 +5,7 @@ using System.Net.Http.Json;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Application.DTOs.Requests;
+using TFG.Application.DTOs.APIs.Requests;
 using TFG.Domain.Entities;
 using TFG.Infrastructure.Persistence.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +15,11 @@ using TFG.Infrastructure.Persistence;
 
 namespace TFG.BackendTests.Integration.API.Controllers
 {
-    public class UsersControllerTests : IntegrationTestBase, IClassFixture<ApiFactory>
+    public class UsersControllerTests : IntegrationTestBase, IClassFixture<IntegrationFactory>
     {
         private readonly HttpClient _client;
 
-        public UsersControllerTests(ApiFactory factory) : base(factory)
+        public UsersControllerTests(IntegrationFactory factory) : base(factory)
         {
             _client = factory.CreateClient();
         }

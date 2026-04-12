@@ -58,5 +58,10 @@ namespace TFG.Infrastructure.Persistence.Repositories
                 .Include(us => us.Rankings)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<UserSurveyRanking>> GetAllRankingsAsync()
+        {
+           return await _context.UserSurveyRankings.ToListAsync();
+        }
     }
 }
