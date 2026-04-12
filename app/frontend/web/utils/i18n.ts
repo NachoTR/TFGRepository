@@ -15,11 +15,13 @@ type TranslationKeys = {
     // Main menu
     mainMenuTitle: string;
     surveyAlreadyCompletedWarning: string;
+    mainMenuAllSurveysCompleted: string;
     statusLabels: {
         "not-completed": string;
         "in-progress": string;
         "completed": string;
     }
+    mainMenuSuggestion: string;
 
     // Edit profile text
     editTitle: string;
@@ -74,6 +76,8 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Main menu
         mainMenuTitle: "Menú principal",
+        mainMenuSuggestion: "Para maximizar la obtención de información relevante para el TFG, le sugerimos realizar las encuestas no completadas en el siguiente orden (dicho orden puede cambiar variar al entrar de nuevo en la página)",
+        mainMenuAllSurveysCompleted: "Ha completado todas las encuestas. ¡Muchas gracias por su participación!",
         surveyAlreadyCompletedWarning:
             "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
         statusLabels: {
@@ -133,6 +137,8 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Main menu
         mainMenuTitle: "Main menu",
+        mainMenuSuggestion: "To maximize the retrieval of relevant information for the Bachelor's Thesis, we suggest completing the uncompleted surveys in the following order (this order may change each time you enter the page)",
+        mainMenuAllSurveysCompleted: "You have completed all surveys. Thank you very much for your participation!",
         surveyAlreadyCompletedWarning:
             "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
         statusLabels: {
