@@ -1,32 +1,65 @@
 import { useEffect, useState } from "react";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import { getUserById, updateUser } from "../../../api/users";
-import { useNavigate } from "react-router-dom";
+import { getUserSurveyStatuses } from "../../../api/surveys";
+import { useNavigate, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "../../../routes/routes";
+import { useErrorHandler } from "../../../hooks/useErrorHandler";
+import { HttpError } from "../../../api/apiClient";
 
 
+export function SurveyIntroPage() {
 
-interface Props {
-    surveyId: number;
-    surveyTitle: string;
-}
-
-export function SurveyIntroPage({ surveyId , surveyTitle}: Props) {
-
+    const { surveyId } = useParams();
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
+    const { handle } = useErrorHandler();
+
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ["userSurveyStatuses", userId],
+        queryFn: () => getUserSurveyStatuses(userId!),
+        enabled: !!userId,
+    });
+
+    const surveys = data?.userSurveyStatuses ?? [];
+
+    const survey = surveys.find(s => String(s.surveyId) === surveyId);
+
+    useEffect(() => {
+        if (!isLoading && !isError && userId && surveyId && !survey) {
+
+            // Throw SURVEY_NOT_FOUND error manually
+            const error = new HttpError(
+                `Survey with id ${surveyId} was not found`,
+                404,
+                "SURVEY_NOT_FOUND"
+            );
+            handle(error);
+        }
+    }, [isLoading, isError, userId, surveyId, survey, handle]);
+
+    if (isLoading) return <div className="container">{t.loading}</div>;
+
+    if (isError || !survey) return <div className="container">{t.loading}</div>;
+
+    function handleStartSurvey() {
+
+        navigate(ROUTES.SURVEY_ITERATION(survey.surveyId));
+
+    }
 
     return (
         <div className="container">
             <div className="card">
 
-                
+
                 <h2 className="title">
-                    {survey.surveyTitle}
+                    {survey.title}
                 </h2>
 
-               
+
                 <p style={{ whiteSpace: "pre-line", marginBottom: 20 }}>
                     {t.surveyInstructions}
                 </p>

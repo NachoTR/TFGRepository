@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TFG.Application.DTOs.Responses;
+using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
-using TFG.Application.Interfaces.Surveys;
+using TFG.Application.HttpExceptionMessages;
+using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Application.Mappers;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;
@@ -17,11 +18,13 @@ namespace TFG.Application.UseCases.Surveys
     {
         private readonly IUserSurveyRepository _userSurveyRepository;
         private readonly ISurveyRepository _surveyRepository;
+        private readonly IUserRepository _userRepository;
 
-        public GetNextComparisonUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository)
+        public GetNextComparisonUseCase(IUserSurveyRepository userSurveyRepository, ISurveyRepository surveyRepository, IUserRepository userRepository)
         {
             _userSurveyRepository = userSurveyRepository;
             _surveyRepository = surveyRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<GetNextComparisonResponse> ExecuteAsync(Guid userId, int surveyId)
@@ -29,7 +32,10 @@ namespace TFG.Application.UseCases.Surveys
             var userSurvey = await _userSurveyRepository.GetByIdAsync(userId, surveyId);
 
             var survey = await _surveyRepository.GetByIdAsync(surveyId)
-                            ?? throw new HttpException(404, "Survey not found", "The requested survey does not exist.", "SURVEY_NOT_FOUND");
+                            ?? throw SurveyHttpExceptionMessages.NotFound();
+
+            var user = await _userRepository.GetByIdAsync(userId)
+                            ?? throw UserHttpExceptionMessages.NotFound();
 
             // Extract the ids of the processed audios that are part of the survey (exclude the original audio,
             // which is not part of the comparisons)
@@ -58,15 +64,6 @@ namespace TFG.Application.UseCases.Surveys
                 // Persist the updated state
                 await _userSurveyRepository.UpdateAsync(userSurvey);
             }
-
-            // If the survey is completed, we cannot get the next comparison, since there are no more comparisons to do.
-            if (userSurvey.Status == SurveyStatus.Completed)
-                throw new HttpException(
-                400,
-                "Survey already completed",
-                "The survey has already been completed, so there are no more audio pairs to compare.",
-                "SURVEY_ALREADY_COMPLETED"
-            );
 
             // Get the audio ids for the next comparison
             var (leftId, rightId) = userSurvey.GetNextPair();

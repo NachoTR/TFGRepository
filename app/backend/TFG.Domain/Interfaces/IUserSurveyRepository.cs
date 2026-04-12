@@ -14,5 +14,6 @@ namespace TFG.Domain.Interfaces
         Task<UserSurvey> GetByIdAsync(Guid userId, int surveyId);
         Task UpdateAsync(UserSurvey userSurvey);
         Task<IEnumerable<UserSurvey>> GetAllByUserIdAsync(Guid userId);
+        Task<IEnumerable<UserSurveyRanking>> GetAllRankingsAsync();
     }
 }

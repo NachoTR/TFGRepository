@@ -34,5 +34,19 @@ namespace TFG.Domain.Entities.Surveys
             Title = title;
             MusicalGenreId = musicalGenreId;
         }
+
+        public void AddAudio(Audio audio)
+        {
+            if (audio.SurveyId != Id)
+                throw new InvalidOperationException("Audio belongs to a different survey.");
+
+            _Audios.Add(audio);
+        }
+
+        public void SetMusicalGenre(MusicalGenre musicalGenre)
+        {
+            MusicalGenre = musicalGenre;
+            MusicalGenreId = musicalGenre.Id;
+        }
     }
 }

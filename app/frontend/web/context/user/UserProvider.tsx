@@ -1,8 +1,8 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { UserContext } from "./UserContext";
 import type { Language } from "../../utils/i18n";
-import { getUserById } from "../../api/users";
-import { updateUser } from "../../api/users";
+import { getUserById, updateUser} from "../../api/users";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface UserProviderProps {
     children: ReactNode;
@@ -18,7 +18,19 @@ export function UserProvider({ children }: UserProviderProps) {
         return stored === "en" ? "en" : "es";
     });
 
-    const [isValidatingUser, setIsValidatingUser] = useState<boolean>(true);
+    // User validation 
+    const { isLoading: isValidatingUser, data: validatedUser } = useQuery({
+        queryKey: ["validateUser", userId],
+        queryFn: () => getUserById(userId!),
+        enabled: !!userId,
+        retry: false,
+    });
+
+    useEffect(() => {
+        if (!isValidatingUser && userId && validatedUser === null) {
+            setUserId(null);
+        }
+    }, [isValidatingUser, validatedUser, userId]);
 
     useEffect(() => {
         if (userId) {
@@ -31,32 +43,6 @@ export function UserProvider({ children }: UserProviderProps) {
     useEffect(() => {
         localStorage.setItem("preferredLanguage", preferredLanguage);
     }, [preferredLanguage]);
-
-    useEffect(() => {
-        async function validateUser() {
-            if (!userId) {
-                setIsValidatingUser(false);
-                return;
-            }
-
-            try {
-                const user = await getUserById(userId);
-
-                // 404 or 400 error
-                if (!user) {
-
-                    setUserId(null);
-                }
-
-            } catch (error) {
-                console.error("Validation error:", error);
-            } finally {
-                setIsValidatingUser(false);
-            }
-        }
-        validateUser();
-
-    }, []);
 
     useEffect(() => {
         function handleStorageChange(event: StorageEvent) {
@@ -76,17 +62,20 @@ export function UserProvider({ children }: UserProviderProps) {
         };
     }, []);
 
+    const updateUserMutation = useMutation({
+        mutationFn: (lang: Language) =>
+            updateUser(userId!, { preferredLanguage: lang }),
+        retry: false,
+       
+    });
+
+
     useEffect(() => {
         async function syncLanguage() {
             if (!userId) return;
 
-            try {
-                await updateUser(userId, {
-                    preferredLanguage: preferredLanguage,
-                });
-            } catch (error) {
-                console.error("Failed to sync language:", error);
-            }
+            updateUserMutation.mutate(preferredLanguage);
+           
         }
 
         syncLanguage();

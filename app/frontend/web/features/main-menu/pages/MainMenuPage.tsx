@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { translations } from "../../../utils/i18n";
 import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "../../../routes/routes";
 
 export default function MainMenuPage() {
     const { userId, preferredLanguage } = useUser();
@@ -34,6 +35,8 @@ export default function MainMenuPage() {
             const confirmed = window.confirm(t.surveyAlreadyCompletedWarning);
             if (!confirmed) return;
         }
+
+        navigate(ROUTES.SURVEY_INTRO(survey.surveyId));
        
     }
 
@@ -69,14 +72,14 @@ export default function MainMenuPage() {
                                     borderRadius: "8px",
                                     padding: "16px",
                                     cursor: "pointer",
-                                    backgroundColor: isHovered ? "#f1f5f9" : "white",
+                                    backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
                                     boxShadow: isHovered
                                         ? "0 4px 6px rgba(0, 0, 0, 0.1)"
                                         : "none",
                                     transition: "background-color 0.2s, box-shadow 0.2s",
                                 }}
                             >
-                                <h3 style={{ marginBottom: "8px" }}>{survey.title}</h3>
+                                <h3 style={{ marginBottom: "8px" , fontWeight: "600"}}>{survey.title}</h3>
                                 <div
                                     style={{
                                         display: "flex",

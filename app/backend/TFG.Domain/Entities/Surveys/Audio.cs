@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -30,6 +31,18 @@ namespace TFG.Domain.Entities.Surveys
             SurveyId = surveyId;
             FilePath = filePath;
             RoomId = roomId;
+        }
+
+        public void SetRoom(Room room) {
+
+            RoomId = room.Id;
+            Room = room;
+        }
+
+        public void SetSurvey(Survey survey) {
+
+            SurveyId = survey.Id;
+            Survey = survey;
         }
     }
 }

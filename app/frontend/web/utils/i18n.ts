@@ -16,7 +16,7 @@ type TranslationKeys = {
     mainMenuTitle: string;
     surveyAlreadyCompletedWarning: string;
     statusLabels: {
-        "not-started": string;
+        "not-completed": string;
         "in-progress": string;
         "completed": string;
     }
@@ -36,6 +36,21 @@ type TranslationKeys = {
     startSurvey: string
     pageNotFound: string
     anotherTabOpen: string
+
+    //Survey iteration text
+    surveyComparisonTitle: string;
+    preferThis: string;
+    iteration: string;
+    cancelSurveyConfirm: string;
+    previousComparison: string;
+    nextComparison: string;
+    cancelSurvey: string;
+    stopAndMute: string;
+
+    // Error handling text
+    surveyNotFound: string;
+    userNotFound: string;
+    serverError: string;
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -62,7 +77,7 @@ export const translations: Record<Language, TranslationKeys> = {
         surveyAlreadyCompletedWarning:
             "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
         statusLabels: {
-            "not-started": "No iniciada",
+            "not-completed": "No iniciada",
             "in-progress": "En progreso",
             "completed": "Completada",
         },
@@ -75,18 +90,28 @@ export const translations: Record<Language, TranslationKeys> = {
 
 
         //Survey intro text
-        surveyInstructions: `Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo.
-
-Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto.
-
-Si es posible, utiliza auriculares o altavoces externos para escuchar las canciones.
-
-Si no dispones de auriculares de buena calidad o de altavoces externos y estás escuchando desde el altavoz del móvil u otro dispositivo de baja calidad, por favor selecciona la opción Otro.`,
+        surveyInstructions: `A continuación, se le mostrará un máximo de 5 comparaciones (mínimo 4) donde en cada una ha de elegir qué audio de entre 2 prefiere. Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto. Si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
         listeningMethodLabel: "Método de escucha",
         headphones: "Auriculares",
         speakers: "Altavoces",
         other: "Otro",
-        startSurvey: "Comenzar encuesta"
+        startSurvey: "Acceder a encuesta",
+
+        //Survey iteration text
+        surveyComparisonTitle: "Seleccione qué audio prefiere",
+        preferThis: "Prefiero este",
+        iteration: "Iteración",
+        cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
+        previousComparison: "⭠ Comparación anterior",
+        nextComparison: "Siguiente comparación ⭢",
+        cancelSurvey: "Cancelar encuesta",
+        stopAndMute: "Detener y silenciar",
+
+        // Error handling text
+        surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
+        userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
+        serverError: "Hubo un error en el servidor.",
+
     },
     en: {
 
@@ -111,7 +136,7 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         surveyAlreadyCompletedWarning:
             "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
         statusLabels: {
-            "not-started": "Not started",
+            "not-completed": "Not started",
             "in-progress": "In progress",
             "completed": "Completed",
         },
@@ -123,17 +148,26 @@ Si no dispones de auriculares de buena calidad o de altavoces externos y estás 
         deleteWarning: "This action is irreversible. Do you want to continue?",
 
         // Survey intro text
-        surveyInstructions: `To obtain more reliable results, try to complete the survey in a quiet environment without background noise.
-
-Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert.
-
-If possible, use headphones or external speakers to listen to the tracks.
-
-If you do not have good quality headphones or external speakers and you are listening from a mobile phone speaker or another low-quality device, please select the option Other.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
         other: "Other",
-        startSurvey: "Start survey"
+        startSurvey: "Access to survey",
+
+        //Survey iteration text
+        surveyComparisonTitle: "Select which audio you prefer",
+        preferThis: "I prefer this one",
+        iteration: "Iteration",
+        cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
+        previousComparison: "⭠ Previous comparison",
+        nextComparison: "Next comparison ⭢",
+        cancelSurvey: "Cancel survey",
+        stopAndMute: "Stop and mute",
+
+        // Error handling text
+        surveyNotFound: "Survey not found. You will be redirected to the main menu",
+        userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
+        serverError: "There was an error in the server.",
     },
 };

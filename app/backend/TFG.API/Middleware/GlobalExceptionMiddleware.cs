@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System.Text.Json;
-using TFG.Application.DTOs.Responses.Errors;
+using TFG.Application.DTOs.APIs.Responses.Errors;
 using TFG.Application.Exceptions;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Mvc;
