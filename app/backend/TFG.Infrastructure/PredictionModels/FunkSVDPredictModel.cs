@@ -41,7 +41,7 @@ namespace TFG.Infrastructure.PredictionModels
         private const double Reg = 0.02;
         private const int Epochs = 150;
 
-        public PredictionAlgorithm Algorithm => PredictionAlgorithm.SvdFunk;
+        public PredictionAlgorithm Algorithm => PredictionAlgorithm.FunkSvd;
 
         public Dictionary<int, int>? PredictRanking(
             Guid targetUserId,

@@ -177,7 +177,7 @@ namespace TFG.Application.UseCases.Surveys
         private static readonly HashSet<PredictionAlgorithm> DisagreementAlgorithms = new()
         {
             PredictionAlgorithm.Svd_k2,   
-            PredictionAlgorithm.SvdFunk,   
+            PredictionAlgorithm.FunkSvd,   
             PredictionAlgorithm.RankNet    
         };
 

@@ -239,7 +239,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
             {
                 UseCaseTestHelpers.MakeLogWithPredicted(userId, 1, PredictionAlgorithm.Svd_k2,
                     predicted: new() { { 2, 4 }, { 3, 3 }, { 4, 2 }, { 5, 1 } }),
-                UseCaseTestHelpers.MakeLogWithPredicted(userId, 1, PredictionAlgorithm.SvdFunk,
+                UseCaseTestHelpers.MakeLogWithPredicted(userId, 1, PredictionAlgorithm.FunkSvd,
                     predicted: new() { { 2, 1 }, { 3, 2 }, { 4, 3 }, { 5, 4 } }),
             };
 
@@ -248,7 +248,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
             {
                 UseCaseTestHelpers.MakeLogWithPredicted(userId, 2, PredictionAlgorithm.Svd_k2,
                     predicted: new() { { 2, 4 }, { 3, 3 }, { 4, 2 }, { 5, 1 } }),
-                UseCaseTestHelpers.MakeLogWithPredicted(userId, 2, PredictionAlgorithm.SvdFunk,
+                UseCaseTestHelpers.MakeLogWithPredicted(userId, 2, PredictionAlgorithm.FunkSvd,
                     predicted: new() { { 2, 4 }, { 3, 3 }, { 4, 2 }, { 5, 1 } }),
             };
 

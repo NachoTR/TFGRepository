@@ -16,7 +16,7 @@ namespace TFG.Domain.Entities.Enums
         Svd_k4 = 4,
         Svd_k5 = 5,
         Svd_kFull = 6,
-        SvdFunk = 10,
+        FunkSvd = 10,
         RankNet = 20
     }
 }

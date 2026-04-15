@@ -47,7 +47,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
         {
             var repo = new PredictionLogRepository(_db);
             await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo));
-            await repo.AddAsync(TestFactories.MakeLog(U2, 1, PredictionAlgorithm.SvdFunk));
+            await repo.AddAsync(TestFactories.MakeLog(U2, 1, PredictionAlgorithm.FunkSvd));
 
             var result = await repo.GetByAlgorithmAsync(Algo);
 
@@ -229,7 +229,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
             var repo = new PredictionLogRepository(_db);
 
             await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.Svd_k2));
-            await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.SvdFunk));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.FunkSvd));
             await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.RankNet));
 
             var result = await repo.GetLatestPerUserForSurveyAsync(1);
