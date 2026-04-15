@@ -174,14 +174,21 @@ namespace TFG.Application.UseCases.Surveys
                      + 0.10 * validation[s.Id]);
         }
 
-        // ── Component helpers ────────────────────────────────────────────────
+        private static readonly HashSet<PredictionAlgorithm> DisagreementAlgorithms = new()
+        {
+            PredictionAlgorithm.Svd_k2,   
+            PredictionAlgorithm.SvdFunk,   
+            PredictionAlgorithm.RankNet    
+        };
 
+
+        // ── Component helpers ────────────────────────────────────────────────
         private static double ComputeModelDisagreement(
             Guid userId, List<SurveyLogSummary> logs)
         {
             // Latest prediction per algorithm for this user on this survey
             var userLogs = logs
-                .Where(l => l.UserId == userId)
+                .Where(l => l.UserId == userId && DisagreementAlgorithms.Contains(l.Algorithm))
                 .GroupBy(l => l.Algorithm)
                 .Select(g => g.OrderByDescending(l => l.Timestamp).First())
                 .ToList();
