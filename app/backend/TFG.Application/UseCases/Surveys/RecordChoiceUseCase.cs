@@ -77,9 +77,12 @@ namespace TFG.Application.UseCases.Surveys
             Guid guid, int surveyId,
             UserSurvey userSurvey, Survey survey)
         {
-            // Actual ranking produced by the user (audioId → rank 1–4)
-            var actualDict = userSurvey.Rankings
+            // Actual ranking produced by the user (audioId → rank 1–4) (domain where 1 = best)
+            var actualDomain = userSurvey.Rankings
                 .ToDictionary(r => r.AudioId, r => r.Position);
+
+            // Convert to model ranking (where 4 = best)
+            var actualModelFormat = ConvertDomainToModelRanking(actualDomain);
 
             // All rankings across all users except (this user, this survey)
             // → leave-one-out training set
@@ -112,7 +115,7 @@ namespace TFG.Application.UseCases.Surveys
                 .ToList();
 
             var surveyAudioIds = survey.Audios.Select(a => a.Id).ToList();
-            string actualJson = SerializeRanking(actualDict);
+            string actualJson = SerializeRanking(actualModelFormat);
 
             foreach (var model in _models)
             {
@@ -124,10 +127,10 @@ namespace TFG.Application.UseCases.Surveys
 
                 string predictedJson = SerializeRanking(predicted);
 
-                double mae = PredictionMetricsService.ComputeMae(predicted, actualDict);
-                double spearman = PredictionMetricsService.ComputeSpearman(predicted, actualDict);
-                double kendall = PredictionMetricsService.ComputeKendallTau(predicted, actualDict);
-                bool top1 = PredictionMetricsService.ComputeTop1(predicted, actualDict);
+                double mae = PredictionMetricsService.ComputeMae(predicted, actualModelFormat);
+                double spearman = PredictionMetricsService.ComputeSpearman(predicted, actualModelFormat);
+                double kendall = PredictionMetricsService.ComputeKendallTau(predicted, actualModelFormat);
+                bool top1 = PredictionMetricsService.ComputeTop1(predicted, actualModelFormat);
 
                 double? prevAvgMae = await _predictionLogRepository
                     .GetAverageMaeAsync(surveyId, model.Algorithm);
@@ -145,5 +148,12 @@ namespace TFG.Application.UseCases.Surveys
         private static string SerializeRanking(Dictionary<int, int> ranking)
             => JsonSerializer.Serialize(
                    ranking.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value));
+
+        private static Dictionary<int, int> ConvertDomainToModelRanking(Dictionary<int, int> domainRanking)
+        {
+            return domainRanking.ToDictionary(
+                kv => kv.Key,
+                kv => 5 - kv.Value);   // 1→4, 2→3, 3→2, 4→1
+        }
     }
 }
