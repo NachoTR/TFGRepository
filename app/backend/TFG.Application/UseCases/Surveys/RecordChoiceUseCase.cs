@@ -82,14 +82,24 @@ namespace TFG.Application.UseCases.Surveys
                 .ToDictionary(r => r.AudioId, r => r.Position);
 
             // Convert to model ranking (where 4 = best)
-            var actualModelFormat = ConvertDomainToModelRanking(actualDomain);
+            var actualModelFormat = PredictionMetricsService.ConvertDomainToModelRanking(actualDomain);
 
             // All rankings across all users except (this user, this survey)
             // → leave-one-out training set
-            var allRankings = (await _userSurveyRepository.GetAllRankingsAsync())
+            var allRankingsDomain = (await _userSurveyRepository.GetAllRankingsAsync())
                 .Where(r => !(r.UserId == guid && r.SurveyId == surveyId))
                 .Select(r => new RankingEntry(r.UserId, r.SurveyId, r.AudioId, r.Position))
                 .ToList();
+
+            // Convert to model format (where 4 = best)
+            var allRankings = allRankingsDomain
+            .Select(r => new RankingEntry(
+                r.UserId,
+                r.SurveyId,
+                r.AudioId,
+                PredictionMetricsService.ConvertDomainRankToModelRank(r.Rank)   
+            ))
+            .ToList();
 
             // Build audio and room helpers
             var allSurveys = (await _surveyRepository.GetAllAsync()).ToList();
@@ -148,12 +158,5 @@ namespace TFG.Application.UseCases.Surveys
         private static string SerializeRanking(Dictionary<int, int> ranking)
             => JsonSerializer.Serialize(
                    ranking.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value));
-
-        private static Dictionary<int, int> ConvertDomainToModelRanking(Dictionary<int, int> domainRanking)
-        {
-            return domainRanking.ToDictionary(
-                kv => kv.Key,
-                kv => 5 - kv.Value);   // 1→4, 2→3, 3→2, 4→1
-        }
     }
 }
