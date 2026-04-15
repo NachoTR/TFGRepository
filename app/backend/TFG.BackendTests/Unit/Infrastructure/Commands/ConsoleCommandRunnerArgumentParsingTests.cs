@@ -21,7 +21,7 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
         [InlineData("svd-k4")]
         [InlineData("svd-k5")]
         [InlineData("svd-kfull")]
-        [InlineData("svdfunk")]
+        [InlineData("funksvd")]
         [InlineData("ranknet")]
         public async Task AlgorithmArg_AllValidValues_DoNotThrow(string algoArg)
         {
