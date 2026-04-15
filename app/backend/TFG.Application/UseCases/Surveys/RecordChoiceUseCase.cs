@@ -91,8 +91,13 @@ namespace TFG.Application.UseCases.Surveys
             // Build audio and room helpers
             var allSurveys = (await _surveyRepository.GetAllAsync()).ToList();
             var audios = allSurveys
-                .SelectMany(s => s.Audios)
-                .Select(a => new AudioInfo(a.Id, a.SurveyId, a.RoomId))
+                .SelectMany(s => s.Audios, (s, a) => new { s, a })
+                .Select(x => new AudioInfo(
+                    x.a.Id,
+                    x.a.SurveyId,
+                    x.a.RoomId,
+                    x.s.MusicalGenreId
+                ))
                 .Distinct()
                 .ToList();
             var rooms = allSurveys
