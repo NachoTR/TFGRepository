@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Logs;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Interfaces;
+using TFG.Domain.Services;
 
 namespace TFG.Application.Services
 {
@@ -62,12 +63,17 @@ namespace TFG.Application.Services
 
             // Actual rankings: (userId, surveyId) → "r1-r2-r3-r4"
             var actualRankings = (await _userSurveyRepository.GetAllRankingsAsync())
-                .Where(r => userIds.Contains(r.UserId))
-                .GroupBy(r => (r.UserId, r.SurveyId))
-                .ToDictionary(
-                    g => g.Key,
-                    g => string.Join("-",
-                        g.OrderBy(r => r.AudioId).Select(r => r.Position)));
+               .Where(r => userIds.Contains(r.UserId))
+               .GroupBy(r => (r.UserId, r.SurveyId))
+               .ToDictionary(
+                   g => g.Key,
+                   g => string.Join("-",
+                       g.OrderBy(r => r.AudioId)
+                        .Select(r =>
+                            // convert domain → model rank
+                            PredictionMetricsService.ConvertDomainRankToModelRank(r.Position)
+                        )
+               ));
 
             // Predicted rankings indexed by (userId, surveyId)
             var predIndex = predLogs

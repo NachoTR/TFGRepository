@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Logs;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Interfaces;
+using TFG.Domain.Services;
 
 namespace TFG.Application.Services
 {
@@ -134,9 +135,9 @@ namespace TFG.Application.Services
                         TRmid: room.TRmid,
                         Gmid: room.Gmid,
                         LF: room.LF,
-                        AvgRank: g.Average(r => r.Position),
+                        AvgRank: g.Average(r => PredictionMetricsService.ConvertDomainRankToModelRank(r.Position)),
                         Votes: votes,
-                        Top1Pct: g.Count(r => r.Position == 4) * 100.0 / votes);
+                        Top1Pct: g.Count(r => r.Position == 1) * 100.0 / votes); // 1 = best (domain)
                 })
                 .OrderByDescending(r => r.AvgRank)
                 .ToList();
