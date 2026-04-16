@@ -252,5 +252,143 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             Assert.Equal(0.3, result!.Mae, 5);
         }
+
+        // ── ExcludeFirstSurveyPerUser (GetLatestPerUserForSurveyAsync) ─────────────
+
+        [Fact]
+        public async Task GetLatestPerUserForSurveyAsync_ExcludeFalse_ReturnsAll()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, timestamp: now.AddHours(-2)));
+            await repo.AddAsync(TestFactories.MakeLog(U2, 1, Algo, timestamp: now.AddHours(-1)));
+
+            var result = await repo.GetLatestPerUserForSurveyAsync(1,
+                excludeFirstSurveyPerUser: false);
+
+            Assert.Equal(2, result.Count());
+        }
+
+        [Fact]
+        public async Task GetLatestPerUserForSurveyAsync_ExcludeTrue_ColdUserExcluded()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+      
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, timestamp: now.AddHours(-3)));
+
+            await repo.AddAsync(TestFactories.MakeLog(U2, 2, Algo, timestamp: now.AddHours(-2)));
+            await repo.AddAsync(TestFactories.MakeLog(U2, 1, Algo, timestamp: now.AddHours(-1)));
+
+            var result = (await repo.GetLatestPerUserForSurveyAsync(1,
+                excludeFirstSurveyPerUser: true)).ToList();
+
+            Assert.Single(result);
+            Assert.Equal(U2, result.Single().UserId);
+        }
+
+        [Fact]
+        public async Task GetLatestPerUserForSurveyAsync_ExcludeTrue_MultipleAlgorithms_AllExcluded()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.Svd_k2, timestamp: now));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.FunkSvd, timestamp: now));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, PredictionAlgorithm.RankNet, timestamp: now));
+
+            var result = await repo.GetLatestPerUserForSurveyAsync(1,
+                excludeFirstSurveyPerUser: true);
+
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetLatestPerUserForSurveyAsync_ExcludeTrue_WarmUser_ReturnsLatest()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 2, Algo, timestamp: now.AddHours(-3)));
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, mae: 1.0, timestamp: now.AddHours(-2)));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, mae: 0.3, timestamp: now.AddHours(-1)));
+
+            var result = (await repo.GetLatestPerUserForSurveyAsync(1,
+                excludeFirstSurveyPerUser: true)).ToList();
+
+            Assert.Single(result);
+            Assert.Equal(0.3, result.Single().Mae, 5);
+        }
+
+
+        // ── ExcludeFirstSurveyPerUser (GetAverageMaeAsync) ─────────────────────────
+
+        [Fact]
+        public async Task GetAverageMaeAsync_ExcludeFalse_IncludesColdStart()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, mae: 0.1, timestamp: now.AddHours(-3)));
+
+            await repo.AddAsync(TestFactories.MakeLog(U2, 2, Algo, timestamp: now.AddHours(-4)));
+            await repo.AddAsync(TestFactories.MakeLog(U2, 1, Algo, mae: 1.0, timestamp: now.AddHours(-1)));
+
+            var withCold = await repo.GetAverageMaeAsync(1, Algo,
+                excludeFirstSurveyPerUser: false);
+
+            var withoutCold = await repo.GetAverageMaeAsync(1, Algo,
+                excludeFirstSurveyPerUser: true);
+
+            Assert.True(withCold < withoutCold);
+        }
+
+        [Fact]
+        public async Task GetAverageMaeAsync_ExcludeTrue_OnlyColdStart_ReturnsNull()
+        {
+            var repo = new PredictionLogRepository(_db);
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo));
+
+            var result = await repo.GetAverageMaeAsync(1, Algo,
+                excludeFirstSurveyPerUser: true);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetAverageMaeAsync_ExcludeTrue_MixedUsers_OnlyWarmUsed()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 1, Algo, mae: 0.1, timestamp: now.AddHours(-3)));
+
+            await repo.AddAsync(TestFactories.MakeLog(U2, 2, Algo, timestamp: now.AddHours(-4)));
+            await repo.AddAsync(TestFactories.MakeLog(U2, 1, Algo, mae: 0.9, timestamp: now.AddHours(-1)));
+
+            var result = await repo.GetAverageMaeAsync(1, Algo,
+                excludeFirstSurveyPerUser: true);
+
+            Assert.Equal(0.9, result!.Value, 5);
+        }
+
+        [Fact]
+        public async Task GetAverageMaeAsync_ExcludeTrue_RepeatedFirstSurvey_ReturnsNull()
+        {
+            var repo = new PredictionLogRepository(_db);
+            var now = DateTime.UtcNow;
+
+            await repo.AddAsync(TestFactories.MakeLog(U1, 3, Algo, mae: 0.2, timestamp: now.AddHours(-5)));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 3, Algo, mae: 0.3, timestamp: now.AddHours(-4)));
+            await repo.AddAsync(TestFactories.MakeLog(U1, 3, Algo, mae: 0.4, timestamp: now.AddHours(-3)));
+
+            var result = await repo.GetAverageMaeAsync(3, Algo,
+                excludeFirstSurveyPerUser: true);
+
+            Assert.Null(result);
+        }
     }
 }
