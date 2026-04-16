@@ -60,8 +60,8 @@ namespace TFG.BackendTests.Unit.Application.Services
             var userSurveyRepository = new Mock<IUserSurveyRepository>();
 
             predictionLogRepository.Setup(r => r.GetLatestPerUserSurveyAsync(
-              It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>()))
-            .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max) =>
+              It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+            .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max, bool excludeFirst) =>
             {
                var filtered = logs.Where(l => l.Algorithm == algo);
                if (before.HasValue)
