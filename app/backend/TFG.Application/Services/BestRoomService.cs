@@ -130,14 +130,20 @@ namespace TFG.Application.Services
                 {
                     var room = audioToRoom[g.First().AudioId];
                     int votes = g.Count();
+
+                    // convert domain (1=best) → model (4=best)
+                    var convertedRanks = g
+                        .Select(r => PredictionMetricsService.ConvertDomainRankToModelRank(r.Position))
+                        .ToList();
+
                     return new RoomRankRow(
                         RoomName: room.Name,
                         TRmid: room.TRmid,
                         Gmid: room.Gmid,
                         LF: room.LF,
-                        AvgRank: g.Average(r => PredictionMetricsService.ConvertDomainRankToModelRank(r.Position)),
+                        AvgRank: convertedRanks.Average(),
                         Votes: votes,
-                        Top1Pct: g.Count(r => r.Position == 1) * 100.0 / votes); // 1 = best (domain)
+                        Top1Pct: convertedRanks.Count(r => r == 4) * 100.0 / votes);
                 })
                 .OrderByDescending(r => r.AvgRank)
                 .ToList();
