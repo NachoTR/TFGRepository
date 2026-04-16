@@ -142,8 +142,12 @@ namespace TFG.Application.UseCases.Surveys
                 double kendall = PredictionMetricsService.ComputeKendallTau(predicted, actualModelFormat);
                 bool top1 = PredictionMetricsService.ComputeTop1(predicted, actualModelFormat);
 
+                // Exclude first-survey-per-user logs from the baseline MAE.
+                // Those logs have artificially low MAE (cold-start colMean predictions),
+                // which would make deltaMae appear positive even when the model is
+                // genuinely improving.
                 double? prevAvgMae = await _predictionLogRepository
-                    .GetAverageMaeAsync(surveyId, model.Algorithm);
+                    .GetAverageMaeAsync(surveyId, model.Algorithm, excludeFirstSurveyPerUser: true);
                 double? deltaMae = prevAvgMae.HasValue ? mae - prevAvgMae.Value : null;
 
                 var log = new PredictionLog(

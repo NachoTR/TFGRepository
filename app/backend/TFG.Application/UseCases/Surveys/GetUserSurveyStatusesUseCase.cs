@@ -117,11 +117,12 @@ namespace TFG.Application.UseCases.Surveys
         {
             // Gather all latest prediction logs per survey
             // (one per user per survey per algorithm)
+            // excludeFistSurveyPerUser = true → avoid cold-start noise from users first-ever survey
             var logsBySurvey = new Dictionary<int, List<SurveyLogSummary>>();
             foreach (var s in allSurveys)
             {
                 var logs = (await _predictionLogRepository
-                    .GetLatestPerUserForSurveyAsync(s.Id))
+                    .GetLatestPerUserForSurveyAsync(s.Id, excludeFirstSurveyPerUser: true))
                     .ToList();
                 logsBySurvey[s.Id] = BuildSummaries(logs);
             }
