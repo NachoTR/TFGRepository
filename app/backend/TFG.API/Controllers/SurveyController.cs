@@ -4,6 +4,7 @@ using TFG.Application.DTOs.APIs.Requests;
 using TFG.Application.Exceptions;
 using TFG.Application.Interfaces.UseCases.Surveys;
 using TFG.Domain.Entities;
+using TFG.Domain.Entities.Surveys;
 
 namespace TFG.API.Controllers
 {
@@ -29,42 +30,50 @@ namespace TFG.API.Controllers
             _recordChoice = recordChoice;
             _goBack = goBack;
             _cancelProgress = cancelProgress;
-            _getUserSurveyStatusesUseCase = getUserSurveyStatusesUseCase;   
+            _getUserSurveyStatusesUseCase = getUserSurveyStatusesUseCase;
         }
 
         [HttpPost("{surveyId}/next-comparison")]
-        public async Task<IActionResult> GetNextComparison(int surveyId, [FromBody] string userId)
+        public async Task<IActionResult> GetNextComparison(string surveyId, [FromBody] string userId)
         {
             Guid guid = GuidParser.ParseOrThrow(userId);
 
-            var response = await _getNextComparison.ExecuteAsync(guid, surveyId);
+            int parsedSurveyId = ParseintOrThrow(surveyId);
+
+            var response = await _getNextComparison.ExecuteAsync(guid, parsedSurveyId);
             return Ok(response);
         }
 
         [HttpPost("{surveyId}/record-choice")]
-        public async Task<IActionResult> RecordChoice(int surveyId, [FromBody] RecordChoiceRequest request)
+        public async Task<IActionResult> RecordChoice(string surveyId, [FromBody] RecordChoiceRequest request)
         {
             Guid guid = GuidParser.ParseOrThrow(request.UserId);
 
-            bool finished = await _recordChoice.ExecuteAsync(surveyId, request);
+            int parsedSurveyId = ParseintOrThrow(surveyId);
+
+            bool finished = await _recordChoice.ExecuteAsync(parsedSurveyId, request);
             return Ok(finished);
         }
 
         [HttpPost("{surveyId}/go-back")]
-        public async Task<IActionResult> GoBack(int surveyId, [FromBody] string userId)
+        public async Task<IActionResult> GoBack(string surveyId, [FromBody] string userId)
         {
             Guid guid = GuidParser.ParseOrThrow(userId);
 
-            await _goBack.ExecuteAsync(guid,surveyId);
+            int parsedSurveyId = ParseintOrThrow(surveyId);
+
+            await _goBack.ExecuteAsync(guid, parsedSurveyId);
             return NoContent();
         }
 
         [HttpDelete("{surveyId}/progress")]
-        public async Task<IActionResult> CancelProgress(int surveyId, [FromBody] string userId)
+        public async Task<IActionResult> CancelProgress(string surveyId, [FromBody] string userId)
         {
             Guid guid = GuidParser.ParseOrThrow(userId);
 
-            await _cancelProgress.ExecuteAsync(guid,surveyId);
+            int parsedSurveyId = ParseintOrThrow(surveyId);
+
+            await _cancelProgress.ExecuteAsync(guid, parsedSurveyId);
             return NoContent();
         }
 
@@ -78,5 +87,20 @@ namespace TFG.API.Controllers
             return Ok(response);
         }
 
+        public static int ParseintOrThrow(string id)
+        {
+            if (!int.TryParse(id, out var intId))
+            {
+                throw new HttpException(
+                    400,
+                    "Invalid survey id",
+                    $"The survey id {id} is invalid. Use a non negative whole number.",
+                    "INVALID_SURVEY_ID"
+                );
+            }
+
+            return intId;
+
+        }
     }
 }
