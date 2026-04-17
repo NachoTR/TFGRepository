@@ -9,21 +9,27 @@ using TFG.Domain.Services;
 
 namespace TFG.Infrastructure.PredictionModels
 {
-    //  Funk SVD.
+    //  Funk SVD (with item bias).
     //
     //  Unlike classic SVD, Funk SVD trains directly on observed ratings using
     //  stochastic gradient descent (SGD), completely ignoring missing entries.
     //  This makes it more robust than imputation-based SVD for sparse matrices
     //  (relevant when most users answer only 1–2 out of 10 surveys).
     //
-    //  Model:  r̂(u,a) = pᵤ · qₐ
+    //  Model:  r̂(u,a) = bₐ + pᵤ · qₐ
     //    pᵤ = user latent vector (length k)
     //    qₐ = audio latent vector (length k)
+    //    bₐ = item (audio) bias capturing global preference
     // 
     //  Loss per observed rating:  eᵤₐ = rᵤₐ − r̂(u,a)
     //  SGD updates:
+    //    bₐ ← bₐ + lr*(eᵤₐ − reg*bₐ)
     //    pᵤ ← pᵤ + lr*(eᵤₐ*qₐ − reg*pᵤ)
     //    qₐ ← qₐ + lr*(eᵤₐ*pᵤ − reg*qₐ)
+    //
+    //  Cold start behavior:
+    //    - new users: r̂(u,a) = bₐ
+    //    - known users: r̂(u,a) = bₐ + pᵤ · q
     //
     // Hyperparameters chosen for the expected dataset size (50–80 users, 40 items):
     //   k=15, lr=0.005, reg=0.02, epochs=150
@@ -35,7 +41,7 @@ namespace TFG.Infrastructure.PredictionModels
         private const double Reg = 0.02;
         private const int Epochs = 150;
 
-        public PredictionAlgorithm Algorithm => PredictionAlgorithm.SvdFunk;
+        public PredictionAlgorithm Algorithm => PredictionAlgorithm.FunkSvd;
 
         public Dictionary<int, int>? PredictRanking(
             Guid targetUserId,
@@ -67,19 +73,41 @@ namespace TFG.Infrastructure.PredictionModels
 
             var P = new double[n, Factors]; // user factors
             var Q = new double[m, Factors]; // audio factors
+            var itemBias = new double[m];     // global audio preference
 
             for (int i = 0; i < n; i++)
                 for (int f = 0; f < Factors; f++)
                     P[i, f] = Rand();
 
             for (int j = 0; j < m; j++)
+            {
                 for (int f = 0; f < Factors; f++)
                     Q[j, f] = Rand();
 
+                itemBias[j] = 0.0;
+            }
+
+            // ── USER SURVEY STATE ────────────────────────────────────────────
+            var userSurveys = trainingRankings
+                .Where(r => r.UserId == targetUserId)
+                .Select(r => r.SurveyId)
+                .Distinct()
+                .ToList();
+
+            bool isColdStart =
+              userSurveys.Count == 0 ||
+              (userSurveys.Count == 1 && userSurveys.Contains(targetSurveyId));
+
             // ── Pre-compute observation array ─────────────────────────────────────────────────
             var entries = trainingRankings
-                .Select(r => (ui: userIndex[r.UserId], ai: audioIndex[r.AudioId], r: (double)r.Rank))
-                .ToArray();
+              .Where(r => !(r.UserId == targetUserId && r.SurveyId == targetSurveyId))
+              .Select(r =>
+                  (
+                      ui: userIndex[r.UserId],
+                      ai: audioIndex[r.AudioId],
+                      r: (double)r.Rank
+                  ))
+              .ToArray();
 
             // ── SGD training ─────────────────────────────────────────────────
             for (int epoch = 0; epoch < Epochs; epoch++)
@@ -93,8 +121,10 @@ namespace TFG.Infrastructure.PredictionModels
 
                 foreach (var (ui, ai, r) in entries)
                 {
-                    double pred = Predict(P, ui, Q, ai);
+                    double pred = itemBias[ai] + Dot(P, ui, Q, ai);
                     double err = r - pred;
+
+                    itemBias[ai] += Lr * (err - Reg * itemBias[ai]);
 
                     for (int f = 0; f < Factors; f++)
                     {
@@ -107,21 +137,31 @@ namespace TFG.Infrastructure.PredictionModels
             }
 
             // ── Predict scores for the 4 target audios ───────────────────────
-            int tui = userIndex[targetUserId];
-
             var scores = new Dictionary<int, double>();
+
             foreach (var aid in surveyAudioIds)
             {
-                scores[aid] = audioIndex.TryGetValue(aid, out int ai)
-                     ? Predict(P, tui, Q, ai)
-                     : 0.0; // fallback for audio not seen in training
+                if (!audioIndex.TryGetValue(aid, out int ai))
+                {
+                    scores[aid] = 0.0;
+                    continue;
+                }
+
+                if (isColdStart)
+                {
+                    scores[aid] = itemBias[ai];
+                    continue;
+                }
+
+                int ui = userIndex[targetUserId];
+                scores[aid] = itemBias[ai] + Dot(P, ui, Q, ai);
             }
 
             return PredictionMetricsService.ScoresToRanks(scores);
         }
 
         // Computes pᵤ · qₐ without allocating intermediate vectors.
-        private static double Predict(double[,] P, int ui, double[,] Q, int ai)
+        private static double Dot(double[,] P, int ui, double[,] Q, int ai)
         {
             double s = 0;
             int k = P.GetLength(1);

@@ -77,22 +77,40 @@ namespace TFG.Application.UseCases.Surveys
             Guid guid, int surveyId,
             UserSurvey userSurvey, Survey survey)
         {
-            // Actual ranking produced by the user (audioId → rank 1–4)
-            var actualDict = userSurvey.Rankings
+            // Actual ranking produced by the user (audioId → rank 1–4) (domain where 1 = best)
+            var actualDomain = userSurvey.Rankings
                 .ToDictionary(r => r.AudioId, r => r.Position);
+
+            // Convert to model ranking (where 4 = best)
+            var actualModelFormat = PredictionMetricsService.ConvertDomainToModelRanking(actualDomain);
 
             // All rankings across all users except (this user, this survey)
             // → leave-one-out training set
-            var allRankings = (await _userSurveyRepository.GetAllRankingsAsync())
+            var allRankingsDomain = (await _userSurveyRepository.GetAllRankingsAsync())
                 .Where(r => !(r.UserId == guid && r.SurveyId == surveyId))
                 .Select(r => new RankingEntry(r.UserId, r.SurveyId, r.AudioId, r.Position))
                 .ToList();
 
+            // Convert to model format (where 4 = best)
+            var allRankings = allRankingsDomain
+            .Select(r => new RankingEntry(
+                r.UserId,
+                r.SurveyId,
+                r.AudioId,
+                PredictionMetricsService.ConvertDomainRankToModelRank(r.Rank)   
+            ))
+            .ToList();
+
             // Build audio and room helpers
             var allSurveys = (await _surveyRepository.GetAllAsync()).ToList();
             var audios = allSurveys
-                .SelectMany(s => s.Audios)
-                .Select(a => new AudioInfo(a.Id, a.SurveyId, a.RoomId))
+                .SelectMany(s => s.Audios, (s, a) => new { s, a })
+                .Select(x => new AudioInfo(
+                    x.a.Id,
+                    x.a.SurveyId,
+                    x.a.RoomId,
+                    x.s.MusicalGenreId
+                ))
                 .Distinct()
                 .ToList();
             var rooms = allSurveys
@@ -107,7 +125,7 @@ namespace TFG.Application.UseCases.Surveys
                 .ToList();
 
             var surveyAudioIds = survey.Audios.Select(a => a.Id).ToList();
-            string actualJson = SerializeRanking(actualDict);
+            string actualJson = SerializeRanking(actualModelFormat);
 
             foreach (var model in _models)
             {
@@ -119,13 +137,17 @@ namespace TFG.Application.UseCases.Surveys
 
                 string predictedJson = SerializeRanking(predicted);
 
-                double mae = PredictionMetricsService.ComputeMae(predicted, actualDict);
-                double spearman = PredictionMetricsService.ComputeSpearman(predicted, actualDict);
-                double kendall = PredictionMetricsService.ComputeKendallTau(predicted, actualDict);
-                bool top1 = PredictionMetricsService.ComputeTop1(predicted, actualDict);
+                double mae = PredictionMetricsService.ComputeMae(predicted, actualModelFormat);
+                double spearman = PredictionMetricsService.ComputeSpearman(predicted, actualModelFormat);
+                double kendall = PredictionMetricsService.ComputeKendallTau(predicted, actualModelFormat);
+                bool top1 = PredictionMetricsService.ComputeTop1(predicted, actualModelFormat);
 
+                // Exclude first-survey-per-user logs from the baseline MAE.
+                // Those logs have artificially low MAE (cold-start colMean predictions),
+                // which would make deltaMae appear positive even when the model is
+                // genuinely improving.
                 double? prevAvgMae = await _predictionLogRepository
-                    .GetAverageMaeAsync(surveyId, model.Algorithm);
+                    .GetAverageMaeAsync(surveyId, model.Algorithm, excludeFirstSurveyPerUser: true);
                 double? deltaMae = prevAvgMae.HasValue ? mae - prevAvgMae.Value : null;
 
                 var log = new PredictionLog(

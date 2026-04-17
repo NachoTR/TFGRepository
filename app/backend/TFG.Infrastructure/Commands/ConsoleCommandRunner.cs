@@ -28,6 +28,10 @@ namespace TFG.Infrastructure.Commands
     //         --algorithm   → specific algorithm (otherwise all)
     //         --max-users   → limits to first N users who completed ≥1 survey
     //         --before      → only logs before a given date (local time, converted to UTC)
+    //         --exclude-first-survey → Omits each user's first-ever completed survey.
+    //                                  Cold-start predictions (colMean / itemBias) on
+    //                                  the first survey artificially lower MAE; this
+    //                                  flag removes that bias from the snapshot.
     //
     // 2. survey-stats
     //    - Generates detailed statistics for a specific survey.
@@ -36,6 +40,10 @@ namespace TFG.Infrastructure.Commands
     //         --algorithm   → specific algorithm (otherwise all)
     //         --max-users   → limits to first N users who answered the survey
     //         --before      → only logs before a given date
+    //         --exclude-first-survey → Omits each user's first-ever completed survey.
+    //                                  Cold-start predictions (colMean / itemBias) on
+    //                                  the first survey artificially lower MAE; this
+    //                                  flag removes that bias from the snapshot.
     //
     // 3. generate-svd
     //    - Reconstructs the global rating matrix R (actual + SVD k=2 predictions).
@@ -74,6 +82,7 @@ namespace TFG.Infrastructure.Commands
                 int? surveyId = ParseInt(GetArg(args, "--survey-id"));
                 string? genreStr = GetArg(args, "--genre");
                 DateTime? before = ParseDate(GetArg(args, "--before"));
+                bool excludeFirst = HasFlag(args, "--exclude-first-survey");
 
                 var algorithms = ResolveAlgorithms(algoStr).ToList(); 
                 
@@ -81,7 +90,7 @@ namespace TFG.Infrastructure.Commands
                 {
                     case "snapshot":
                         foreach (var algo in algorithms)
-                            await RunSnapshot(services, algo, before, maxUsers);
+                            await RunSnapshot(services, algo, before, maxUsers, excludeFirst);
                         break;
 
                     case "survey-stats":
@@ -92,7 +101,7 @@ namespace TFG.Infrastructure.Commands
                         }
 
                         foreach (var algo in algorithms)
-                            await RunSurveyStats(services, algo, surveyId.Value, before, maxUsers);
+                            await RunSurveyStats(services, algo, surveyId.Value, before, maxUsers, excludeFirst);
                         break;
 
                     case "generate-svd":
@@ -131,12 +140,13 @@ namespace TFG.Infrastructure.Commands
             IServiceProvider services,
             PredictionAlgorithm algorithm,
             DateTime? before,
-            int? maxUsers)
+            int? maxUsers,
+            bool excludeFirst)
         {
             var svc = services.GetRequiredService<ModelSnapshotService>();
 
             var snapshot = await svc.GenerateAsync(
-                algorithm, before, maxUsers);
+                algorithm, before, maxUsers,excludeFirst);
 
             PrintSnapshot(snapshot);
         }
@@ -146,12 +156,13 @@ namespace TFG.Infrastructure.Commands
             PredictionAlgorithm algorithm,
             int surveyId,
             DateTime? before,
-            int? maxUsers)
+            int? maxUsers,
+            bool excludeFirst)
         {
             var svc = services.GetRequiredService<SurveyStatsService>();
 
             var stats = await svc.GenerateAsync(
-                algorithm, surveyId, before, maxUsers);
+                algorithm, surveyId, before, maxUsers,excludeFirst);
 
             PrintSurveyStats(stats);
         }
@@ -201,6 +212,11 @@ namespace TFG.Infrastructure.Commands
             int i = Array.IndexOf(args, name);
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
+
+        //Returns true when parameter appears as a standalone flag (no value).
+        private static bool HasFlag(string[] args, string flag)
+            => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
+
 
         private static int? ParseInt(string? s)
             => s != null ? int.Parse(s) : null;
@@ -304,11 +320,6 @@ namespace TFG.Infrastructure.Commands
                 Console.WriteLine(
                     $"{pos,-4} {room.RoomName,-12} {room.AvgRank,9:F3} {room.Top1Pct,7:F1} {room.Votes,7}  " +
                     $"{room.TRmid,7:F2} {room.Gmid,7:F2} {room.LF,6:F2}");
-                pos++;
-
-                Debug.WriteLine(
-                   $"{pos,-4} {room.RoomName,-12} {room.AvgRank,9:F3} {room.Top1Pct,7:F1} {room.Votes,7}  " +
-                   $"{room.TRmid,7:F2} {room.Gmid,7:F2} {room.LF,6:F2}");
                 pos++;
             }
 

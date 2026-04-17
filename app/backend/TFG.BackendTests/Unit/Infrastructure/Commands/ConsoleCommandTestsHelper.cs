@@ -31,8 +31,8 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
             // ── PredictionLogRepository mock ──────────────────────────────────
             var logRepo = new Mock<IPredictionLogRepository>();
             logRepo.Setup(r => r.GetLatestPerUserSurveyAsync(
-               It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>()))
-              .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max) =>
+               It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+              .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max, bool excludeFirst) =>
               {
                   var logs = new[] { defaultLog };
                   if (before.HasValue)

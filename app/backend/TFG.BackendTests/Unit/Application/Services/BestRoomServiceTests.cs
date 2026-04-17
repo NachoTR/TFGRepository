@@ -60,8 +60,8 @@ namespace TFG.BackendTests.Unit.Application.Services
             var userSurveyRepository = new Mock<IUserSurveyRepository>();
 
             predictionLogRepository.Setup(r => r.GetLatestPerUserSurveyAsync(
-              It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>()))
-            .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max) =>
+              It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+            .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max, bool excludeFirst) =>
             {
                var filtered = logs.Where(l => l.Algorithm == algo);
                if (before.HasValue)
@@ -164,7 +164,7 @@ namespace TFG.BackendTests.Unit.Application.Services
 
             // Assert rooms ordered by AvgRank descending
             var orderedRoomIds = result.Rooms.Select(r => r.RoomName).ToList();
-            Assert.Equal(new[] { "Lonja", "Torrent", "Parainfo", "Teatro" }, orderedRoomIds);
+            Assert.Equal(new[] { "Teatro", "Parainfo", "Torrent", "Lonja" }, orderedRoomIds);
         }
 
         [Fact]
@@ -178,10 +178,10 @@ namespace TFG.BackendTests.Unit.Application.Services
             var audioIdLonja = TestFactories.GetAudioIdForRoom(2, 4);
 
             // Create realistic rankings where each user ranks all 4 rooms with unique positions (1-4)
-            // User 1: Prefers Lonja(4) > Torrent(3) > Parainfo(2) > Teatro(1)
-            // User 2: Prefers Lonja(4) > Parainfo(3) > Torrent(2) > Teatro(1)
-            // User 3: Prefers Torrent(4) > Lonja(3) > Teatro(2) > Parainfo(1)
-            // User 4: Prefers Parainfo(4) > Lonja(3) > Torrent(2) > Teatro(1)
+            // User 1: Prefers Lonja(worst) < Torrent < Parainfo < Teatro(best)
+            // User 2: Prefers Lonja(worst) < Parainfo < Torrent < Teatro(best)
+            // User 3: Prefers Torrent(worst) < Lonja < Teatro < Parainfo(best)
+            // User 4: Prefers Parainfo(worst) < Lonja < Torrent < Teatro(best)
             var rankings = new List<UserSurveyRanking>
             {
                 // User 1: Lonja(4), Torrent(3), Parainfo(2), Teatro(1)
@@ -227,34 +227,34 @@ namespace TFG.BackendTests.Unit.Application.Services
             Assert.NotNull(result);
             Assert.Equal(4, result!.Rooms.Count);
 
-            // Calculate expected values:
-            // Lonja:   ranks [4,4,3,3] → Avg = 14/4 = 3.5, Top1 = 2/4 = 50%
-            // Torrent: ranks [3,2,4,2] → Avg = 11/4 = 2.75, Top1 = 1/4 = 25%
-            // Parainfo: ranks [2,3,1,4] → Avg = 10/4 = 2.5, Top1 = 1/4 = 25%
-            // Teatro:  ranks [1,1,2,1] → Avg = 5/4 = 1.25, Top1 = 0/4 = 0%
-            var lonja = result.Rooms.Single(r => r.RoomName == "Lonja");
-            Assert.Equal(3.5, lonja.AvgRank);
-            Assert.Equal(50, lonja.Top1Pct);
-            Assert.Equal(4, lonja.Votes);
-
-            var torrent = result.Rooms.Single(r => r.RoomName == "Torrent");
-            Assert.Equal(2.75, torrent.AvgRank);
-            Assert.Equal(25, torrent.Top1Pct);
-            Assert.Equal(4, torrent.Votes);
+            // Calculate expected values (converted domain rankings to model rankings for Avg and Top1):
+            // Teatro:   ranks [4,4,3,4] → Avg = 15/4 = 3.75, Top1 = 3/4 = 75%
+            // Parainfo: ranks [3,2,4,1] → Avg = 10/4 = 2.5, Top1 = 1/4 = 25%
+            // Torrent: ranks [2,3,1,3] → Avg = 9/4 = 2.25, Top1 = 0/4 = 0%
+            // Lonja:  ranks [1,1,2,2] → Avg = 6/4 = 1.5, Top1 = 0/4 = 0%
+            var teatro = result.Rooms.Single(r => r.RoomName == "Teatro");
+            Assert.Equal(3.75, teatro.AvgRank);
+            Assert.Equal(75, teatro.Top1Pct);
+            Assert.Equal(4, teatro.Votes);
 
             var parainfo = result.Rooms.Single(r => r.RoomName == "Parainfo");
             Assert.Equal(2.5, parainfo.AvgRank);
             Assert.Equal(25, parainfo.Top1Pct);
             Assert.Equal(4, parainfo.Votes);
 
-            var teatro = result.Rooms.Single(r => r.RoomName == "Teatro");
-            Assert.Equal(1.25, teatro.AvgRank);
-            Assert.Equal(0, teatro.Top1Pct);
-            Assert.Equal(4, teatro.Votes);
+            var torrent = result.Rooms.Single(r => r.RoomName == "Torrent");
+            Assert.Equal(2.25, torrent.AvgRank);
+            Assert.Equal(0, torrent.Top1Pct);
+            Assert.Equal(4, torrent.Votes);
 
-            // Verify order by AvgRank descending: Lonja(3.5) > Torrent(2.75) > Parainfo(2.5) > Teatro(1.25)
+            var lonja = result.Rooms.Single(r => r.RoomName == "Lonja");
+            Assert.Equal(1.5, lonja.AvgRank);
+            Assert.Equal(0, lonja.Top1Pct);
+            Assert.Equal(4, lonja.Votes);
+
+            // Verify order by AvgRank descending: Teatro(3.75) > Parainfo(2.5) > Torrent(2.25) > Lonja(1.5)
             var orderedRoomIds = result.Rooms.Select(r => r.RoomName).ToList();
-            Assert.Equal(new[] { "Lonja", "Torrent", "Parainfo", "Teatro" }, orderedRoomIds);
+            Assert.Equal(new[] { "Teatro", "Parainfo", "Torrent", "Lonja" }, orderedRoomIds);
         }
 
         [Fact]
@@ -287,7 +287,7 @@ namespace TFG.BackendTests.Unit.Application.Services
             Assert.NotNull(result);
             Assert.Equal(2, result!.ActualUsers);
 
-            var expectedAvg = (4 + 3) / 2.0;
+            var expectedAvg = (1 + 2) / 2.0;
             Assert.Equal(expectedAvg, result.Rooms.Single(r => r.RoomName == "Lonja").AvgRank);
         }
 
@@ -299,7 +299,7 @@ namespace TFG.BackendTests.Unit.Application.Services
 
             var rankings = new List<UserSurveyRanking>
             {
-                new(U1,4,audioIdLonja,4),
+                new(U1,4,audioIdLonja,1),
                 new(U2,4,audioIdLonja,2)
             };
 
