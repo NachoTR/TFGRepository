@@ -21,6 +21,11 @@ export function useErrorHandler() {
                 navigate(ROUTES.MAIN_MENU);
                 break;
 
+            case "INVALID_SURVEY_ID":
+                alert(t.invalidSurveyId);
+                navigate(ROUTES.MAIN_MENU);
+                break;
+
             case "USER_NOT_FOUND":
                 alert(t.userNotFound);
                 setUserId(null);
@@ -31,6 +36,8 @@ export function useErrorHandler() {
             default:
                 alert(t.serverError);
                 break;
+
+
         }
     }
 

@@ -51,6 +51,7 @@ type TranslationKeys = {
 
     // Error handling text
     surveyNotFound: string;
+    invalidSurveyId: string;
     userNotFound: string;
     serverError: string;
 };
@@ -113,6 +114,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Error handling text
         surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
+        invalidSurveyId: "ID de encuesta no válido. Se le reenviará al menú principal.",
         userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
         serverError: "Hubo un error en el servidor.",
 
@@ -173,6 +175,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Error handling text
         surveyNotFound: "Survey not found. You will be redirected to the main menu",
+        invalidSurveyId: "Invalid survey ID. You will be redirected to the main menu.",
         userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
         serverError: "There was an error in the server.",
     },
