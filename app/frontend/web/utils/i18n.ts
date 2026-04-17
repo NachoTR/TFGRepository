@@ -15,11 +15,13 @@ type TranslationKeys = {
     // Main menu
     mainMenuTitle: string;
     surveyAlreadyCompletedWarning: string;
+    mainMenuAllSurveysCompleted: string;
     statusLabels: {
         "not-completed": string;
         "in-progress": string;
         "completed": string;
     }
+    mainMenuSuggestion: string;
 
     // Edit profile text
     editTitle: string;
@@ -62,7 +64,7 @@ export const translations: Record<Language, TranslationKeys> = {
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales prefiere?",
-        consentText: `Los datos introducidos (preferencias de género musical y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación.`,
+        consentText: `Los datos introducidos (preferencias de género musical y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página.`,
         submit: "Guardar",
         acceptConsent: "Aceptar consentimiento",
         consentNotAcceptedWarning: "Debes aceptar el consentimiento para crear una cuenta.",
@@ -74,6 +76,8 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Main menu
         mainMenuTitle: "Menú principal",
+        mainMenuSuggestion: "Para maximizar la obtención de información relevante para el TFG, le sugerimos realizar las encuestas no completadas en el siguiente orden (dicho orden puede cambiar variar al entrar de nuevo en la página)",
+        mainMenuAllSurveysCompleted: "Ha completado todas las encuestas. ¡Muchas gracias por su participación!",
         surveyAlreadyCompletedWarning:
             "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
         statusLabels: {
@@ -121,7 +125,7 @@ export const translations: Record<Language, TranslationKeys> = {
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres do you prefer?",
-        consentText: `The data provided (musical genre preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application.`,
+        consentText: `The data provided (musical genre preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as it does not clear the browser's local storage associated with this page.`,
         submit: "Save",
         acceptConsent: "Accept consent",
         consentNotAcceptedWarning: "You must accept the consent to create an account.",
@@ -133,6 +137,8 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Main menu
         mainMenuTitle: "Main menu",
+        mainMenuSuggestion: "To maximize the retrieval of relevant information for the Bachelor's Thesis, we suggest completing the uncompleted surveys in the following order (this order may change each time you enter the page)",
+        mainMenuAllSurveysCompleted: "You have completed all surveys. Thank you very much for your participation!",
         surveyAlreadyCompletedWarning:
             "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
         statusLabels: {

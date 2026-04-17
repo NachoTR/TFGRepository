@@ -44,7 +44,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
             userRepo.Setup(r => r.GetByIdAsync(userId))
                     .ReturnsAsync(TestFactories.MakeUser(userId));
             logRepo.Setup(r => r.GetAverageMaeAsync(
-                    It.IsAny<int>(), It.IsAny<PredictionAlgorithm>()))
+                    It.IsAny<int>(), It.IsAny<PredictionAlgorithm>(), It.IsAny<bool>()))
                    .ReturnsAsync((double?)null);
 
             var uc = new RecordChoiceUseCase(

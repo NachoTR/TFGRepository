@@ -26,10 +26,11 @@ namespace TFG.Application.Services
             PredictionAlgorithm algorithm,
             int surveyId,
             DateTime? before,
-            int? maxUsers)
+            int? maxUsers,
+            bool excludeFirstSurveyPerUser = false)
         {
             var allLogs = await _repo.GetLatestPerUserSurveyAsync(
-                algorithm, before: null, maxUsers: null);
+                algorithm, before: null, maxUsers: null, excludeFirstSurveyPerUser: excludeFirstSurveyPerUser);
 
             if (before.HasValue)
                 allLogs = allLogs.Where(l => l.Timestamp < before.Value).ToList();

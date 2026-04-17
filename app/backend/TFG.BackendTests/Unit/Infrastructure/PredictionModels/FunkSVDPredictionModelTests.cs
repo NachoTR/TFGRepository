@@ -17,7 +17,7 @@ namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
 
         [Fact]
         public void Algorithm_ReturnsCorrectEnum()
-            => Assert.Equal(PredictionAlgorithm.SvdFunk, new FunkSVDPredictionModel().Algorithm);
+            => Assert.Equal(PredictionAlgorithm.FunkSvd, new FunkSVDPredictionModel().Algorithm);
 
         [Fact]
         public void PredictRanking_EmptyTrainingSet_ReturnsNull()

@@ -13,7 +13,7 @@ namespace TFG.Application.Interfaces.Predictions
     public record RankingEntry(Guid UserId, int SurveyId, int AudioId, int Rank);
 
     // Metadata about an audio file.
-    public record AudioInfo(int AudioId, int SurveyId, int? RoomId);
+    public record AudioInfo(int AudioId, int SurveyId, int? RoomId, int GenreId);
 
     // Acoustic properties of a room (features used by RankNet).
     public record RoomInfo(int RoomId, double TRmid, double Gmid, double LF);

@@ -87,5 +87,19 @@ namespace TFG.Domain.Services
 
             return ordered.ToDictionary(x => x.Key, x => x.Rank);
         }
+
+        // Converts from domain ranking (where 1 = best) to model ranking (where 4 = best)
+        public static Dictionary<int, int> ConvertDomainToModelRanking(Dictionary<int, int> domainRanking)
+        {
+            return domainRanking.ToDictionary(
+                kv => kv.Key,
+                kv => 5 - kv.Value);   // 1→4, 2→3, 3→2, 4→1
+        }
+
+        // Converts a single rank from domain format (1=best) to model format (4=best)
+        public static int ConvertDomainRankToModelRank(int domainRank)
+        {
+            return 5 - domainRank;     // 1→4, 2→3, 3→2, 4→1
+        }
     }
 }
