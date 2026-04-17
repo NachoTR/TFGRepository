@@ -23,7 +23,7 @@ export default function CreateProfile() {
     const [consentAccepted, setConsentAccepted] = useState(false);
 
 
-    const { data } = useQuery({
+    const { data, isLoading, isFetching, isError } = useQuery({
         queryKey: ["genres"],
         queryFn: fetchGenres,
     });
@@ -51,6 +51,10 @@ export default function CreateProfile() {
             musicalGenres: selectedGenres,
         });
     };
+
+    if (isLoading || isFetching) {
+        return <div className="container">{t.loading}</div>;
+    }
 
     return (
         <div className="container">
