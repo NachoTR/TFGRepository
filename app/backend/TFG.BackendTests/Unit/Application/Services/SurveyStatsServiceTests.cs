@@ -26,7 +26,7 @@ namespace TFG.BackendTests.Unit.Application.Services
             var surveyRepo = new Mock<ISurveyRepository>();
 
             logRepo.Setup(r => r.GetLatestPerUserSurveyAsync(
-                    It.IsAny<PredictionAlgorithm>(), null, null))
+                    It.IsAny<PredictionAlgorithm>(), null, null, It.IsAny<bool>()))
                 .ReturnsAsync(logs);
 
             surveyRepo.Setup(r => r.GetByIdAsync(SurveyId))

@@ -65,20 +65,37 @@ namespace TFG.Infrastructure.Persistence.Repositories
         }
 
         public async Task<double?> GetAverageMaeAsync(
-            int surveyId, PredictionAlgorithm algorithm)
+            int surveyId, PredictionAlgorithm algorithm, bool excludeFirstSurveyPerUser = false)
         {
-            var maes = await _context.PredictionLogs
+            // All logs for this (survey, algorithm)
+            var logs = await _context.PredictionLogs
                 .Where(l => l.SurveyId == surveyId && l.Algorithm == algorithm)
-                .Select(l => l.Mae)
+                .OrderBy(l => l.Timestamp)
                 .ToListAsync();
 
-            return maes.Count == 0 ? null : maes.Average();
+            if (!logs.Any()) return null;
+
+            if (excludeFirstSurveyPerUser)
+            {
+                var firstSurveyIds = await GetFirstSurveyPerUserAsync(
+                    logs.Select(l => l.UserId).Distinct().ToList());
+
+                logs = logs
+                    .Where(l => !firstSurveyIds.TryGetValue(l.UserId, out int fid)
+                                || l.SurveyId != fid)
+                    .ToList();
+
+                if (!logs.Any()) return null;
+            }
+
+            return logs.Average(l => l.Mae);
         }
 
         public async Task<IEnumerable<PredictionLog>> GetLatestPerUserSurveyAsync(
             PredictionAlgorithm algorithm,
             DateTime? before = null,
-            int? maxUsers = null)
+            int? maxUsers = null,
+            bool excludeFirstSurveyPerUser = false)
         {
             var query = _context.PredictionLogs
                 .Where(l => l.Algorithm == algorithm);
@@ -91,10 +108,19 @@ namespace TFG.Infrastructure.Persistence.Repositories
             if (maxUsers.HasValue)
                 all = FilterToMaxUsers(all, maxUsers.Value).ToList();
 
-            // Keep only the latest log per (userId, surveyId)
-            return all
-                .GroupBy(l => (l.UserId, l.SurveyId))
-                .Select(g => g.OrderByDescending(l => l.Timestamp).First())
+            var latestPerPair = all
+              .GroupBy(l => (l.UserId, l.SurveyId))
+              .Select(g => g.OrderByDescending(l => l.Timestamp).First())
+              .ToList();
+
+            if (!excludeFirstSurveyPerUser) return latestPerPair;
+
+            var firstSurveyIds = await GetFirstSurveyPerUserAsync(
+                latestPerPair.Select(l => l.UserId).Distinct().ToList());
+
+            return latestPerPair
+                .Where(l => !firstSurveyIds.TryGetValue(l.UserId, out int fid)
+                            || l.SurveyId != fid)
                 .ToList();
         }
 
@@ -117,18 +143,54 @@ namespace TFG.Infrastructure.Persistence.Repositories
         }
 
         public async Task<IEnumerable<PredictionLog>> GetLatestPerUserForSurveyAsync(
-            int surveyId)
+            int surveyId, bool excludeFirstSurveyPerUser = false)
         {
             var all = await _context.PredictionLogs
                 .Where(l => l.SurveyId == surveyId)
                 .OrderBy(l => l.Timestamp)
                 .ToListAsync();
 
-            // Latest per (userId, algorithm) for this survey
-            return all
+            // Latest per (userId, algorithm)
+            var latest = all
                 .GroupBy(l => (l.UserId, l.Algorithm))
                 .Select(g => g.OrderByDescending(l => l.Timestamp).First())
                 .ToList();
+
+            if (!excludeFirstSurveyPerUser) return latest;
+
+            var firstSurveyIds = await GetFirstSurveyPerUserAsync(
+                latest.Select(l => l.UserId).Distinct().ToList());
+
+            return latest
+                .Where(l => !firstSurveyIds.TryGetValue(l.UserId, out int fid)
+                            || l.SurveyId != fid)
+                .ToList();
+        }
+
+        // ── Shared first-survey helper ────────────────────────────────────────
+
+        // Returns a dictionary userId → surveyId of each user's first-ever
+        // completed survey, determined by the minimum Timestamp across ALL
+        // prediction logs for those users (all algorithms, all surveys).
+        //
+        // Handles repeated completions of the same survey: if a user completed
+        // survey 3 three times before completing anything else, survey 3 is still
+        // their first survey and all their logs for survey 3 are excluded.
+        private async Task<Dictionary<Guid, int>> GetFirstSurveyPerUserAsync(
+            IReadOnlyCollection<Guid> userIds)
+        {
+            if (!userIds.Any()) return new Dictionary<Guid, int>();
+
+            var allForUsers = await _context.PredictionLogs
+                .Where(l => userIds.Contains(l.UserId))
+                .OrderBy(l => l.Timestamp)
+                .ToListAsync();
+
+            return allForUsers
+                .GroupBy(l => l.UserId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderBy(l => l.Timestamp).First().SurveyId);
         }
 
         // ── Helpers ──────────────────────────────────────────────────────────

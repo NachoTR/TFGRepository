@@ -25,10 +25,10 @@ namespace TFG.Application.Services
         public async Task<ModelSnapshot> GenerateAsync(
             PredictionAlgorithm algorithm,
             DateTime? before,
-            int? maxUsers)
+            int? maxUsers, bool excludeFirstSurveyPerUser = false)
         {
             var allLogs = await _repo.GetLatestPerUserSurveyAsync(
-                algorithm, before: null, maxUsers: null);
+                algorithm, before: null, maxUsers: null, excludeFirstSurveyPerUser: excludeFirstSurveyPerUser);
 
             // ── Temporal filter (UTC) ─────────────────────────
             if (before.HasValue)
@@ -45,6 +45,13 @@ namespace TFG.Application.Services
             var logs = allLogs
                 .Where(l => userIds.Contains(l.UserId))
                 .ToList();
+
+            if (!logs.Any())
+                return new ModelSnapshot
+                {
+                    Algorithm = algorithm,
+                    GeneratedAt = DateTime.UtcNow,
+                };
 
             var surveys = (await _surveyRepo.GetAllAsync())
                 .ToDictionary(s => s.Id);

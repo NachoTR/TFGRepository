@@ -31,7 +31,7 @@ namespace TFG.Domain.Interfaces
         // Returns the average MAE across all existing logs for the given
         // (survey, algorithm) pair. Used to compute DeltaMae at log-creation time.
         // Returns null when no prior log exists.
-        Task<double?> GetAverageMaeAsync(int surveyId, PredictionAlgorithm algorithm);
+        Task<double?> GetAverageMaeAsync(int surveyId, PredictionAlgorithm algorithm, bool excludeFirstSurveyPerUser = false);
 
         // Returns the most recent log for every (userId, surveyId) combination
         // for the given algorithm. Used for model-quality snapshots (avoids
@@ -39,7 +39,8 @@ namespace TFG.Domain.Interfaces
         Task<IEnumerable<PredictionLog>> GetLatestPerUserSurveyAsync(
             PredictionAlgorithm algorithm,
             DateTime? before = null,
-            int? maxUsers = null);
+            int? maxUsers = null,
+            bool excludeFirstSurveyPerUser = false);
         
         // Returns the latest log for a specific (user, survey, algorithm) triple.
         Task<PredictionLog?> GetLatestAsync(
@@ -48,6 +49,6 @@ namespace TFG.Domain.Interfaces
         // Returns the most recent logs per (userId, surveyId) for a given survey.
         // Used inside <see cref="GetUserSurveyStatusesUseCase"/> to compute the
         // per-survey scoring formula.
-        Task<IEnumerable<PredictionLog>> GetLatestPerUserForSurveyAsync(int surveyId);
+        Task<IEnumerable<PredictionLog>> GetLatestPerUserForSurveyAsync(int surveyId, bool excludeFirstSurveyPerUser = false);
     }
 }

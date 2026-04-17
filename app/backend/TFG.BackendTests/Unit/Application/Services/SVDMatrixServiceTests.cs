@@ -27,7 +27,7 @@ namespace TFG.BackendTests.Unit.Application.Services
             var usRepo = new Mock<IUserSurveyRepository>();
 
             logRepo.Setup(r => r.GetLatestPerUserSurveyAsync(
-                    PredictionAlgorithm.Svd_k2, null, null))
+                    PredictionAlgorithm.Svd_k2, null, null,It.IsAny<bool>()))
                    .ReturnsAsync(predLogs);
 
             surveyRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(surveys);

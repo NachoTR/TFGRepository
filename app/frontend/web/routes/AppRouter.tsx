@@ -9,6 +9,7 @@ import MainMenuPage from "../features/main-menu/pages/MainMenuPage";
 import { ROUTES } from "./routes";
 import { SurveyIntroPage }  from "../features/surveys/pages/SurveyIntroPage";
 import SurveyIterationPage from "../features/surveys/pages/SurveyIterationPage";
+import ErrorPage from "../shared/pages/ErrorPage";
 
 
 
@@ -61,6 +62,7 @@ const AppRouter: React.FC = () => {
                   </Route>
 
                 <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
+                <Route path={ROUTES.ERROR} element={<ErrorPage />} />
                 </Routes>
             </main>
       

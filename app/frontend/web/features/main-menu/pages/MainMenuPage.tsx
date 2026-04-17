@@ -6,6 +6,12 @@ import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "../../../routes/routes";
 
+const textStyle: React.CSSProperties = {
+    width: "100%",
+    whiteSpace: "pre-line",
+    hyphens: "auto",
+};
+
 export default function MainMenuPage() {
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
@@ -20,7 +26,7 @@ export default function MainMenuPage() {
     const surveys = data?.userSurveyStatuses ?? [];
 
     const [hoveredSurveyId, setHoveredSurveyId] = useState<number | null>(null);
-
+  
     function getStatusColor(status: string) {
         switch (status) {
             case "not-completed": return "red";
@@ -48,10 +54,19 @@ export default function MainMenuPage() {
             </div>
         );
 
+    const allCompleted = surveys.length > 0 && surveys.every(
+        (survey: any) => survey.status === "completed"
+    );
+
+
     return (
         <div className="container">
             <div className="card">
                 <h2 className="title">{t.mainMenuTitle}</h2>
+                <h3 style={{ ...textStyle, marginBottom: "16px" }}>{allCompleted
+                    ? t.mainMenuAllSurveysCompleted
+                    : t.mainMenuSuggestion}</h3>
+                <div></div>
                 <div
                     style={{
                         display: "grid",
