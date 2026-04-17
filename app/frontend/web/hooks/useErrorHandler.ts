@@ -34,7 +34,7 @@ export function useErrorHandler() {
 
             case "UNEXPECTED_ERROR":
             default:
-                alert(t.serverError);
+                navigate("/error");
                 break;
 
 
