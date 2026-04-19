@@ -74,6 +74,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -91,7 +92,6 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Editar cuenta",
         deleteButton: "Eliminar cuenta",
         updateButton: "Actualizar datos",
-        deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
 
 
         //Survey intro text
@@ -136,6 +136,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
+        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
@@ -153,7 +154,6 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Edit account",
         deleteButton: "Delete account",
         updateButton: "Update data",
-        deleteWarning: "This action is irreversible. Do you want to continue?",
 
         // Survey intro text
         surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
