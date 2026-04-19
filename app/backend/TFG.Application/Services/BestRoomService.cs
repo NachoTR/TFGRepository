@@ -103,7 +103,7 @@ namespace TFG.Application.Services
 
             var rooms = BuildRoomRows(rankings, audioToRoom);
 
-            string label = $"{survey.Title} ({survey.MusicalGenre.MusicalGenreName})";
+            string label = $"{survey.TitleEs} ({survey.MusicalGenre.MusicalGenreName})";
 
             return new BestRoom
             {

@@ -207,10 +207,15 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("id")
                       .ValueGeneratedOnAdd();
 
-                entity.Property(e => e.Title)
-                      .HasColumnName("title")
+                entity.Property(e => e.TitleEs)
+                      .HasColumnName("title_es")
                       .HasMaxLength(150)
                       .IsRequired();
+
+                entity.Property(e => e.TitleEn)
+                     .HasColumnName("title_en")
+                     .HasMaxLength(150)
+                     .IsRequired();
 
                 entity.Property(e => e.MusicalGenreId)
                       .HasColumnName("musical_genre_id")
@@ -497,20 +502,20 @@ namespace TFG.Infrastructure.Persistence
             // Survey
             modelBuilder.Entity<Survey>().HasData(
 
-                new Survey(1, "Flamenco (Calmado/Relaxed)", 1),
-                new Survey(2, "Flamenco (Energético/Intense)", 1),
+                new Survey(1, "Flamenco (Calmado)", "Flamenco (Relaxed)", 1),
+                new Survey(2, "Flamenco (Energético)", "Flamenco (Intense)", 1),
 
-                new Survey(3, "Piano (Alegre/Happy)", 2),
-                new Survey(4, "Piano (Triste/Sad)", 2),
+                new Survey(3, "Piano (Animado)", "Piano (Lively)", 2),
+                new Survey(4, "Piano (Triste)", "Piano (Sad)", 2),
 
-                new Survey(5, "Opera (Soprano solo)", 3),
-                new Survey(6, "Opera (Soprano accompagnato)", 3),
+                new Survey(5, "Ópera (Sólo soprano)", "Opera (Soprano solo)", 3),
+                new Survey(6, "Ópera (Soprano acompañado)","Opera (Accompanied soprano)", 3),
 
-                new Survey(7, "Blues (Armónica/Harmonica solo)", 4),
-                new Survey(8, "Blues (Voz + Guitarra/Voice + Guitar)", 4),
+                new Survey(7, "Blues (Sólo armónica)","Blues (Harmonica solo)", 4),
+                new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", 4),
 
-                new Survey(9, "Gregorian/Gregoriano (Hombre/Male)", 5),
-                new Survey(10, "Gregorian/Gregoriano (Mujer/Female)", 5)
+                new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", 5),
+                new Survey(10, "Canto gregoriano (Mujer)", "Gregorian chant (Female)", 5)
 
             );
 

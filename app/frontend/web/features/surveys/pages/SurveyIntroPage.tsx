@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "../../../routes/routes";
 import { useErrorHandler } from "../../../hooks/useErrorHandler";
 import { HttpError } from "../../../api/apiClient";
+import { useSurveyLocalization } from "../../../hooks/useSurveyLocalization";
 
 
 export function SurveyIntroPage() {
@@ -16,6 +17,7 @@ export function SurveyIntroPage() {
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
     const { handle } = useErrorHandler();
+    const { getLocalizedName } = useSurveyLocalization();
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["userSurveyStatuses", userId],
@@ -56,7 +58,7 @@ export function SurveyIntroPage() {
 
 
                 <h2 className="title">
-                    {survey.title}
+                    {getLocalizedName(survey)}
                 </h2>
 
 

@@ -161,7 +161,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
             db.Audios.AddRange(audio1, audio2, audio3, audio4);
             await db.SaveChangesAsync();
 
-            var survey = new Survey(0, "Test Survey", rockGenre.Id);
+            var survey = new Survey(0, "Test Survey","TestSurvey", rockGenre.Id);
 
             survey.AddAudio(audio1);
             survey.AddAudio(audio2);
