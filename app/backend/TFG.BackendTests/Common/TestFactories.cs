@@ -154,7 +154,7 @@ namespace TFG.BackendTests.Common
         public static Survey MakeSurvey(int id, string title = "Test Survey", int genreId = 1, string genreName = "Genre1")
         {
             var genre = new MusicalGenre(genreId, genreName); // create musical genre
-            var survey = new Survey(id, title, genreId);
+            var survey = new Survey(id, title, title, genreId);
             survey.SetMusicalGenre(genre); 
             return survey;
         }

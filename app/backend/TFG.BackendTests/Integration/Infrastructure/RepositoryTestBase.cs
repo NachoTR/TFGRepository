@@ -84,13 +84,13 @@ namespace TFG.BackendTests.Integration.Infrastructure
             await _db.SaveChangesAsync();
 
             // Create survey 1
-            var survey1 = new Survey(1, "Flamenco 1", flamenco.Id);
+            var survey1 = new Survey(1,"Flamenco 1","Flamenco 1", flamenco.Id);
             survey1.SetMusicalGenre(flamenco);
             AddAudiosToSurvey(survey1, rooms);
             await _db.Surveys.AddAsync(survey1);
 
             // Create survey 2 (for tests that need multiple surveys)
-            var survey2 = new Survey(2, "Flamenco 2", flamenco.Id);
+            var survey2 = new Survey(2, "Flamenco 2", "Flamenco 2", flamenco.Id);
             survey2.SetMusicalGenre(flamenco);
             AddAudiosToSurvey(survey2, rooms);
             await _db.Surveys.AddAsync(survey2);

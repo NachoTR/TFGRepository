@@ -1,10 +1,11 @@
-import { useState } from "react"; // <- importante importarlo
+import { useState } from "react"; 
 import { useUser } from "../../../context/user/useUser";
 import { useNavigate } from "react-router-dom";
 import { translations } from "../../../utils/i18n";
 import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "../../../routes/routes";
+import { useSurveyLocalization } from "../../../hooks/useSurveyLocalization";
 
 const textStyle: React.CSSProperties = {
     width: "100%",
@@ -16,6 +17,7 @@ export default function MainMenuPage() {
     const { userId, preferredLanguage } = useUser();
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
+    const { getLocalizedName } = useSurveyLocalization();
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["userSurveyStatuses", userId],
@@ -94,7 +96,7 @@ export default function MainMenuPage() {
                                     transition: "background-color 0.2s, box-shadow 0.2s",
                                 }}
                             >
-                                <h3 style={{ marginBottom: "8px" , fontWeight: "600"}}>{survey.title}</h3>
+                                <h3 style={{ marginBottom: "8px", fontWeight: "600" }}>{getLocalizedName(survey)}</h3>
                                 <div
                                     style={{
                                         display: "flex",

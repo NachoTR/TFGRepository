@@ -32,7 +32,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
             var survey = await repo.GetByIdAsync(1);
 
             Assert.NotNull(survey);
-            Assert.Equal("Flamenco 1", survey!.Title);
+            Assert.Equal("Flamenco 1", survey!.TitleEs);
             Assert.NotEmpty(survey.Audios);
             Assert.All(survey.Audios, a => Assert.NotNull(a.Room));
         }

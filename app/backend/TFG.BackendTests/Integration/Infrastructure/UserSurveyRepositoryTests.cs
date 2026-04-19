@@ -33,7 +33,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             await _db.SaveChangesAsync();
 
-            var survey = new Survey(1, "Flamenco 1", flamenco.Id);
+            var survey = new Survey(1, "Flamenco 1", "Flamenco 1", flamenco.Id);
             survey.SetMusicalGenre(flamenco);
 
             foreach (var room in rooms)

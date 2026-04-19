@@ -99,7 +99,7 @@ namespace TFG.Application.Services
                 GeneratedAt = DateTime.UtcNow,
                 Before = before,
                 MaxUsers = maxUsers,
-                SurveyTitles = allSurveys.Select(s => s.Title).ToList(),
+                SurveyTitles = allSurveys.Select(s => s.TitleEs).ToList(),
                 Rows = rows
             };
         }

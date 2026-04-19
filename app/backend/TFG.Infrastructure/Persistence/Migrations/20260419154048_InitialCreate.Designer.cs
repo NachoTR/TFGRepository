@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260407102027_InitialCreate")]
+    [Migration("20260419154048_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -47,22 +47,27 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            MusicalGenreName = "Rock"
+                            MusicalGenreName = "Flamenco"
                         },
                         new
                         {
                             Id = 2,
-                            MusicalGenreName = "Pop"
+                            MusicalGenreName = "Piano"
                         },
                         new
                         {
                             Id = 3,
-                            MusicalGenreName = "Jazz"
+                            MusicalGenreName = "Opera"
                         },
                         new
                         {
                             Id = 4,
-                            MusicalGenreName = "Flamenco"
+                            MusicalGenreName = "Blues"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            MusicalGenreName = "Canto Gregoriano/Gregorian chant"
                         });
                 });
 
@@ -98,31 +103,283 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 1,
+                            FilePath = "flamenco-relaxed/1.mp3",
+                            RoomId = 1,
+                            SurveyId = 1
+                        },
+                        new
+                        {
                             Id = 2,
-                            FilePath = "flamenco-1/lonja.mp3",
+                            FilePath = "flamenco-relaxed/2.mp3",
                             RoomId = 2,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 3,
-                            FilePath = "flamenco-1/parainfo.mp3",
-                            RoomId = 1,
+                            FilePath = "flamenco-relaxed/3.mp3",
+                            RoomId = 3,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 4,
-                            FilePath = "flamenco-1/teatro.mp3",
+                            FilePath = "flamenco-relaxed/4.mp3",
                             RoomId = 4,
                             SurveyId = 1
                         },
                         new
                         {
                             Id = 5,
-                            FilePath = "flamenco-1/torrent.mp3",
+                            FilePath = "flamenco-intense/2.mp3",
+                            RoomId = 1,
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            FilePath = "flamenco-intense/3.mp3",
+                            RoomId = 2,
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            FilePath = "flamenco-intense/4.mp3",
                             RoomId = 3,
-                            SurveyId = 1
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            FilePath = "flamenco-intense/1.mp3",
+                            RoomId = 4,
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            FilePath = "piano-happy/1.mp3",
+                            RoomId = 1,
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            Id = 10,
+                            FilePath = "piano-happy/4.mp3",
+                            RoomId = 2,
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            Id = 11,
+                            FilePath = "piano-happy/2.mp3",
+                            RoomId = 3,
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            Id = 12,
+                            FilePath = "piano-happy/3.mp3",
+                            RoomId = 4,
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            Id = 13,
+                            FilePath = "piano-sad/4.mp3",
+                            RoomId = 1,
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            Id = 14,
+                            FilePath = "piano-sad/3.mp3",
+                            RoomId = 2,
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            Id = 15,
+                            FilePath = "piano-sad/1.mp3",
+                            RoomId = 3,
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            Id = 16,
+                            FilePath = "piano-sad/2.mp3",
+                            RoomId = 4,
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            Id = 17,
+                            FilePath = "opera-solo/4.mp3",
+                            RoomId = 1,
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            Id = 18,
+                            FilePath = "opera-solo/2.mp3",
+                            RoomId = 2,
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            Id = 19,
+                            FilePath = "opera-solo/3.mp3",
+                            RoomId = 3,
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            Id = 20,
+                            FilePath = "opera-solo/1.mp3",
+                            RoomId = 4,
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            Id = 21,
+                            FilePath = "opera-accompagnato/3.mp3",
+                            RoomId = 1,
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            Id = 22,
+                            FilePath = "opera-accompagnato/1.mp3",
+                            RoomId = 2,
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            Id = 23,
+                            FilePath = "opera-accompagnato/4.mp3",
+                            RoomId = 3,
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            Id = 24,
+                            FilePath = "opera-accompagnato/2.mp3",
+                            RoomId = 4,
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            Id = 25,
+                            FilePath = "blues-harmonica/2.mp3",
+                            RoomId = 1,
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            Id = 26,
+                            FilePath = "blues-harmonica/1.mp3",
+                            RoomId = 2,
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            Id = 27,
+                            FilePath = "blues-harmonica/3.mp3",
+                            RoomId = 3,
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            Id = 28,
+                            FilePath = "blues-harmonica/4.mp3",
+                            RoomId = 4,
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            Id = 29,
+                            FilePath = "blues-voice-guitar/4.mp3",
+                            RoomId = 1,
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            Id = 30,
+                            FilePath = "blues-voice-guitar/3.mp3",
+                            RoomId = 2,
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            Id = 31,
+                            FilePath = "blues-voice-guitar/2.mp3",
+                            RoomId = 3,
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            Id = 32,
+                            FilePath = "blues-voice-guitar/1.mp3",
+                            RoomId = 4,
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            Id = 33,
+                            FilePath = "gregorian-male/1.mp3",
+                            RoomId = 1,
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            Id = 34,
+                            FilePath = "gregorian-male/3.mp3",
+                            RoomId = 2,
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            Id = 35,
+                            FilePath = "gregorian-male/2.mp3",
+                            RoomId = 3,
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            Id = 36,
+                            FilePath = "gregorian-male/4.mp3",
+                            RoomId = 4,
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            Id = 37,
+                            FilePath = "gregorian-female/2.mp3",
+                            RoomId = 1,
+                            SurveyId = 10
+                        },
+                        new
+                        {
+                            Id = 38,
+                            FilePath = "gregorian-female/3.mp3",
+                            RoomId = 2,
+                            SurveyId = 10
+                        },
+                        new
+                        {
+                            Id = 39,
+                            FilePath = "gregorian-female/4.mp3",
+                            RoomId = 3,
+                            SurveyId = 10
+                        },
+                        new
+                        {
+                            Id = 40,
+                            FilePath = "gregorian-female/1.mp3",
+                            RoomId = 4,
+                            SurveyId = 10
                         });
                 });
 
@@ -249,7 +506,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 4,
                             Gmid = -2m,
                             LF = 0.01m,
-                            Name = "Teatro",
+                            Name = "Principal",
                             TRmid = 0.35m
                         });
                 });
@@ -265,11 +522,17 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("musical_genre_id");
 
-                    b.Property<string>("Title")
+                    b.Property<string>("TitleEn")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)")
-                        .HasColumnName("title");
+                        .HasColumnName("title_en");
+
+                    b.Property<string>("TitleEs")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasColumnName("title_es");
 
                     b.HasKey("Id");
 
@@ -281,8 +544,72 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
+                            MusicalGenreId = 1,
+                            TitleEn = "Flamenco (Relaxed)",
+                            TitleEs = "Flamenco (Calmado)"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            MusicalGenreId = 1,
+                            TitleEn = "Flamenco (Intense)",
+                            TitleEs = "Flamenco (Energético)"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            MusicalGenreId = 2,
+                            TitleEn = "Piano (Lively)",
+                            TitleEs = "Piano (Animado)"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            MusicalGenreId = 2,
+                            TitleEn = "Piano (Sad)",
+                            TitleEs = "Piano (Triste)"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            MusicalGenreId = 3,
+                            TitleEn = "Opera (Soprano solo)",
+                            TitleEs = "Ópera (Sólo soprano)"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            MusicalGenreId = 3,
+                            TitleEn = "Opera (Accompanied soprano)",
+                            TitleEs = "Ópera (Soprano acompañado)"
+                        },
+                        new
+                        {
+                            Id = 7,
                             MusicalGenreId = 4,
-                            Title = "Flamenco 1"
+                            TitleEn = "Blues (Harmonica solo)",
+                            TitleEs = "Blues (Sólo armónica)"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            MusicalGenreId = 4,
+                            TitleEn = "Blues (Voice + Guitar)",
+                            TitleEs = "Blues (Voz + Guitarra)"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            MusicalGenreId = 5,
+                            TitleEn = "Gregorian chant (Male chorus)",
+                            TitleEs = "Canto gregoriano (Coro masculino)"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            MusicalGenreId = 5,
+                            TitleEn = "Gregorian chant (Female)",
+                            TitleEs = "Canto gregoriano (Mujer)"
                         });
                 });
 
