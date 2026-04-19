@@ -74,7 +74,7 @@ namespace TFG.Infrastructure.PredictionModels
             // 1. Build lookup tables
             var audioById = audios.ToDictionary(a => a.AudioId);
             var roomById = rooms.ToDictionary(r => r.RoomId);
-        
+
             // 2. z-score normalisation constants across all known rooms
             double trmidMean = rooms.Average(r => r.TRmid);
             double trmidStd = PopStd(rooms.Select(r => r.TRmid));
@@ -179,7 +179,7 @@ namespace TFG.Infrastructure.PredictionModels
             var scores = new Dictionary<int, double>();
             foreach (var aid in surveyAudioIds)
             {
-                var phi = BuildFeature(aid, targetSurveyId, featureDim, genreIndex,
+                var phi = BuildFeature(aid, targetGenreId, featureDim, genreIndex,
                                        audioById, roomById,
                                        trmidMean, trmidStd,
                                        gmidMean, gmidStd,
@@ -196,9 +196,9 @@ namespace TFG.Infrastructure.PredictionModels
         // Returns null when room data is unavailable for the audio.
         private static double[]? BuildFeature(
             int audioId,
-            int surveyId,
+            int genreId,
             int featureDim,
-            Dictionary<int, int> genreIndex,   // surveyId → column in genre block
+            Dictionary<int, int> genreIndex,
             Dictionary<int, AudioInfo> audioById,
             Dictionary<int, RoomInfo> roomById,
             double trmidMean, double trmidStd,
@@ -217,7 +217,7 @@ namespace TFG.Infrastructure.PredictionModels
             phi[IdxLF] = ZScore(room.LF, lfMean, lfStd);
 
             // Dynamic genre suffix
-            if (genreIndex.TryGetValue(surveyId, out int col))
+            if (genreIndex.TryGetValue(genreId, out int col))
                 phi[FixedDim + col] = 1.0;
 
             return phi;
