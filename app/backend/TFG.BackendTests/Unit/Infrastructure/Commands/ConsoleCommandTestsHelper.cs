@@ -31,8 +31,8 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
             // ── PredictionLogRepository mock ──────────────────────────────────
             var logRepo = new Mock<IPredictionLogRepository>();
             logRepo.Setup(r => r.GetLatestPerUserSurveyAsync(
-               It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>()))
-              .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max) =>
+               It.IsAny<PredictionAlgorithm>(), It.IsAny<DateTime?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+              .ReturnsAsync((PredictionAlgorithm algo, DateTime? before, int? max, bool excludeFirst) =>
               {
                   var logs = new[] { defaultLog };
                   if (before.HasValue)
@@ -50,8 +50,8 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
                      return logs;
                  });
 
-            Survey survey = new Survey(1, "Flamenco 1", 4);
-            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco");
+            Survey survey = new Survey(1, "Flamenco 1", "Flamenco 1", 4);
+            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco", "Flamenco");
             survey.SetMusicalGenre(musicalGenre);
 
             // ── ISurveyRepository mock ────────────────────────────────────────

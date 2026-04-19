@@ -54,10 +54,10 @@ namespace TFG.BackendTests.Common
         public static IReadOnlyList<AudioInfo> AudiosForSurvey(int surveyId)
             => new[]
             {
-                new AudioInfo(surveyId * 10 + 1, surveyId, 1),
-                new AudioInfo(surveyId * 10 + 2, surveyId, 2),
-                new AudioInfo(surveyId * 10 + 3, surveyId, 3),
-                new AudioInfo(surveyId * 10 + 4, surveyId, 4),
+                new AudioInfo(surveyId * 10 + 1, surveyId, 1,1),
+                new AudioInfo(surveyId * 10 + 2, surveyId, 2,1),
+                new AudioInfo(surveyId * 10 + 3, surveyId, 3,1),
+                new AudioInfo(surveyId * 10 + 4, surveyId, 4,1),
             };
 
         public static int GetAudioIdForRoom(int surveyId, int roomId)
@@ -153,8 +153,8 @@ namespace TFG.BackendTests.Common
 
         public static Survey MakeSurvey(int id, string title = "Test Survey", int genreId = 1, string genreName = "Genre1")
         {
-            var genre = new MusicalGenre(genreId, genreName); // create musical genre
-            var survey = new Survey(id, title, genreId);
+            var genre = new MusicalGenre(genreId, genreName, genreName); // create musical genre
+            var survey = new Survey(id, title, title, genreId);
             survey.SetMusicalGenre(genre); 
             return survey;
         }

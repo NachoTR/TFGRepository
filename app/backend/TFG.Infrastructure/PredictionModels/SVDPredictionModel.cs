@@ -64,7 +64,7 @@ namespace TFG.Infrastructure.PredictionModels
             var userIndex = userIds.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
             var audioIndex = audioIds.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
 
-            // ── 2. Build rating matrix (NaN = missing) ───────────────────────
+            // ── 2. Raw matrix (NaN = missing) ───────────────────────
             double[,] raw = new double[n, m];
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < m; j++)
@@ -73,24 +73,30 @@ namespace TFG.Infrastructure.PredictionModels
             foreach (var r in trainingRankings)
                 raw[userIndex[r.UserId], audioIndex[r.AudioId]] = r.Rank;
 
-            // ── 3. Column-mean imputation ────────────────────────────────────
+            // ── 3. Column-mean imputation (EXCLUDING target user in target survey)────────────────────────────────────
             double[] colMean = new double[m];
             for (int j = 0; j < m; j++)
             {
-                var vals = Enumerable.Range(0, n)
-                    .Select(i => raw[i, j])
-                    .Where(v => !double.IsNaN(v))
-                    .ToList();
+                int audioId = audioIds[j];
+
+                var vals = trainingRankings
+               .Where(r =>
+                   r.AudioId == audioId &&
+                   !(r.UserId == targetUserId && r.SurveyId == targetSurveyId))
+               .Select(r => (double)r.Rank)
+               .ToList();
+
                 colMean[j] = vals.Count > 0 ? vals.Average() : 2.5;
             }
 
+            // ── 4. Imputation ────────────────────────────────────────────────
             double[,] imputed = (double[,])raw.Clone();
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < m; j++)
                     if (double.IsNaN(imputed[i, j]))
                         imputed[i, j] = colMean[j];
 
-            // ── 4. Global mean and centring ──────────────────────────────────
+            // ── 5. Global mean and centring ──────────────────────────────────
             double globalMean = 0;
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < m; j++)
@@ -100,13 +106,14 @@ namespace TFG.Infrastructure.PredictionModels
             var matrix = Matrix<double>.Build.Dense(n, m,
                 (i, j) => imputed[i, j] - globalMean);
 
-            // ── 5. SVD and rank-k (or full-rank) reconstruction ─────────────
+            // ── 6. SVD and rank-k (or full-rank) reconstruction ─────────────
             var svd = matrix.Svd(computeVectors: true);
 
             // How many components to keep
             int maxRank = Math.Min(n, m);
 
             int k;
+
             if (_k.HasValue)
             {
                 // Truncated: cap at the actual rank of the matrix
@@ -128,7 +135,7 @@ namespace TFG.Infrastructure.PredictionModels
 
             var Rhat = Uk * Sk * VTk;   // n × m  (centred reconstruction)
 
-            // ── 6. Scores for the target user ────────────────────────────────
+            // ── 7. Scores for the target user ────────────────────────────────
             double[] userScores;
 
             if (userIndex.TryGetValue(targetUserId, out int ui))
@@ -140,29 +147,11 @@ namespace TFG.Infrastructure.PredictionModels
             }
             else
             {
-                // Fold-in for cold-start users:
-                //   ũ = r̃_centred · Vₖ    (r̃[j] = 0 for unobserved entries)
-                //   scores = ũ · VTk + μ
-                var userObs = trainingRankings
-                    .Where(r => r.UserId == targetUserId && audioIndex.ContainsKey(r.AudioId))
-                    .ToDictionary(
-                        r => audioIndex[r.AudioId],
-                        r => (double)r.Rank - globalMean);
-
-                double[] rUser = new double[m];
-                foreach (var (j, v) in userObs) rUser[j] = v;
-
-                var rVec = MathNet.Numerics.LinearAlgebra.Vector<double>.Build.DenseOfArray(rUser);
-                var Vk = VTk.Transpose();        // m × k
-                var uLatent = rVec * Vk;              // row vector of length k
-
-                userScores = (uLatent * VTk)          // row vector of length m
-                    .ToArray()
-                    .Select(v => v + globalMean)
-                    .ToArray();
+                // Cold start → use colMean directamente
+                userScores = colMean.ToArray();
             }
 
-            // ── 7. Map the 4 target-audio scores to ranks 1–4 ───────────────
+            // ── 8. Map the 4 target-audio scores to ranks 1–4 ───────────────
             var scores = new Dictionary<int, double>();
             foreach (var aid in surveyAudioIds)
             {

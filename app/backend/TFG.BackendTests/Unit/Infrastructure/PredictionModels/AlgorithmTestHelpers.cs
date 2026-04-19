@@ -53,10 +53,10 @@ namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
         public static IReadOnlyList<AudioInfo> Audios()
             => new[]
             {
-                new AudioInfo(11, SurveyId, 1),
-                new AudioInfo(12, SurveyId, 2),
-                new AudioInfo(13, SurveyId, 3),
-                new AudioInfo(14, SurveyId, 4),
+                new AudioInfo(11, SurveyId, 1,1),
+                new AudioInfo(12, SurveyId, 2,1),
+                new AudioInfo(13, SurveyId, 3,1),
+                new AudioInfo(14, SurveyId, 4,1),
             };
 
         // Target user not in training set

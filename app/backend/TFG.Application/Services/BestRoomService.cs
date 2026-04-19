@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Logs;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Interfaces;
+using TFG.Domain.Services;
 
 namespace TFG.Application.Services
 {
@@ -43,7 +44,7 @@ namespace TFG.Application.Services
             if (!string.IsNullOrEmpty(genreName))
             {
                 allSurveys = allSurveys
-                    .Where(s => s.MusicalGenre.MusicalGenreName
+                    .Where(s => s.MusicalGenre.NameEs
                         .Equals(genreName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
@@ -102,7 +103,7 @@ namespace TFG.Application.Services
 
             var rooms = BuildRoomRows(rankings, audioToRoom);
 
-            string label = $"{survey.Title} ({survey.MusicalGenre.MusicalGenreName})";
+            string label = $"{survey.TitleEs} ({survey.MusicalGenre.NameEs})";
 
             return new BestRoom
             {
@@ -129,14 +130,20 @@ namespace TFG.Application.Services
                 {
                     var room = audioToRoom[g.First().AudioId];
                     int votes = g.Count();
+
+                    // convert domain (1=best) → model (4=best)
+                    var convertedRanks = g
+                        .Select(r => PredictionMetricsService.ConvertDomainRankToModelRank(r.Position))
+                        .ToList();
+
                     return new RoomRankRow(
                         RoomName: room.Name,
                         TRmid: room.TRmid,
                         Gmid: room.Gmid,
                         LF: room.LF,
-                        AvgRank: g.Average(r => r.Position),
+                        AvgRank: convertedRanks.Average(),
                         Votes: votes,
-                        Top1Pct: g.Count(r => r.Position == 4) * 100.0 / votes);
+                        Top1Pct: convertedRanks.Count(r => r == 4) * 100.0 / votes);
                 })
                 .OrderByDescending(r => r.AvgRank)
                 .ToList();

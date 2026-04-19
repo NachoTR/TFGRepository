@@ -23,7 +23,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    musical_genre_name = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                    name_es = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    name_en = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -71,7 +73,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    title = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
+                    title_es = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    title_en = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     musical_genre_id = table.Column<int>(type: "int", nullable: false)
                 },
@@ -270,13 +274,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "musical_genre",
-                columns: new[] { "id", "musical_genre_name" },
+                columns: new[] { "id", "name_en", "name_es" },
                 values: new object[,]
                 {
-                    { 1, "Rock" },
-                    { 2, "Pop" },
-                    { 3, "Jazz" },
-                    { 4, "Flamenco" }
+                    { 1, "Flamenco", "Flamenco" },
+                    { 2, "Piano", "Piano" },
+                    { 3, "Opera", "Ópera" },
+                    { 4, "Blues", "Blues" },
+                    { 5, "Gregorian chant", "Canto Gregoriano" }
                 });
 
             migrationBuilder.InsertData(
@@ -287,23 +292,71 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     { 1, 8.5m, 0.24m, "Parainfo", 1.19m },
                     { 2, 13.5m, 0.18m, "Lonja", 3.08m },
                     { 3, 6m, 0.18m, "Torrent", 1.87m },
-                    { 4, -2m, 0.01m, "Teatro", 0.35m }
+                    { 4, -2m, 0.01m, "Principal", 0.35m }
                 });
 
             migrationBuilder.InsertData(
                 table: "survey",
-                columns: new[] { "id", "musical_genre_id", "title" },
-                values: new object[] { 1, 4, "Flamenco 1" });
+                columns: new[] { "id", "musical_genre_id", "title_en", "title_es" },
+                values: new object[,]
+                {
+                    { 1, 1, "Flamenco (Relaxed)", "Flamenco (Calmado)" },
+                    { 2, 1, "Flamenco (Intense)", "Flamenco (Energético)" },
+                    { 3, 2, "Piano (Lively)", "Piano (Animado)" },
+                    { 4, 2, "Piano (Sad)", "Piano (Triste)" },
+                    { 5, 3, "Opera (Soprano solo)", "Ópera (Sólo soprano)" },
+                    { 6, 3, "Opera (Accompanied soprano)", "Ópera (Soprano acompañado)" },
+                    { 7, 4, "Blues (Harmonica solo)", "Blues (Sólo armónica)" },
+                    { 8, 4, "Blues (Voice + Guitar)", "Blues (Voz + Guitarra)" },
+                    { 9, 5, "Gregorian chant (Male chorus)", "Canto gregoriano (Coro masculino)" },
+                    { 10, 5, "Gregorian chant (Female)", "Canto gregoriano (Mujer)" }
+                });
 
             migrationBuilder.InsertData(
                 table: "audio",
                 columns: new[] { "id", "file_path", "room_id", "survey_id" },
                 values: new object[,]
                 {
-                    { 2, "flamenco-1/lonja.mp3", 2, 1 },
-                    { 3, "flamenco-1/parainfo.mp3", 1, 1 },
-                    { 4, "flamenco-1/teatro.mp3", 4, 1 },
-                    { 5, "flamenco-1/torrent.mp3", 3, 1 }
+                    { 1, "flamenco-relaxed/1.mp3", 1, 1 },
+                    { 2, "flamenco-relaxed/2.mp3", 2, 1 },
+                    { 3, "flamenco-relaxed/3.mp3", 3, 1 },
+                    { 4, "flamenco-relaxed/4.mp3", 4, 1 },
+                    { 5, "flamenco-intense/2.mp3", 1, 2 },
+                    { 6, "flamenco-intense/3.mp3", 2, 2 },
+                    { 7, "flamenco-intense/4.mp3", 3, 2 },
+                    { 8, "flamenco-intense/1.mp3", 4, 2 },
+                    { 9, "piano-happy/1.mp3", 1, 3 },
+                    { 10, "piano-happy/4.mp3", 2, 3 },
+                    { 11, "piano-happy/2.mp3", 3, 3 },
+                    { 12, "piano-happy/3.mp3", 4, 3 },
+                    { 13, "piano-sad/4.mp3", 1, 4 },
+                    { 14, "piano-sad/3.mp3", 2, 4 },
+                    { 15, "piano-sad/1.mp3", 3, 4 },
+                    { 16, "piano-sad/2.mp3", 4, 4 },
+                    { 17, "opera-solo/4.mp3", 1, 5 },
+                    { 18, "opera-solo/2.mp3", 2, 5 },
+                    { 19, "opera-solo/3.mp3", 3, 5 },
+                    { 20, "opera-solo/1.mp3", 4, 5 },
+                    { 21, "opera-accompagnato/3.mp3", 1, 6 },
+                    { 22, "opera-accompagnato/1.mp3", 2, 6 },
+                    { 23, "opera-accompagnato/4.mp3", 3, 6 },
+                    { 24, "opera-accompagnato/2.mp3", 4, 6 },
+                    { 25, "blues-harmonica/2.mp3", 1, 7 },
+                    { 26, "blues-harmonica/1.mp3", 2, 7 },
+                    { 27, "blues-harmonica/3.mp3", 3, 7 },
+                    { 28, "blues-harmonica/4.mp3", 4, 7 },
+                    { 29, "blues-voice-guitar/4.mp3", 1, 8 },
+                    { 30, "blues-voice-guitar/3.mp3", 2, 8 },
+                    { 31, "blues-voice-guitar/2.mp3", 3, 8 },
+                    { 32, "blues-voice-guitar/1.mp3", 4, 8 },
+                    { 33, "gregorian-male/1.mp3", 1, 9 },
+                    { 34, "gregorian-male/3.mp3", 2, 9 },
+                    { 35, "gregorian-male/2.mp3", 3, 9 },
+                    { 36, "gregorian-male/4.mp3", 4, 9 },
+                    { 37, "gregorian-female/2.mp3", 1, 10 },
+                    { 38, "gregorian-female/3.mp3", 2, 10 },
+                    { 39, "gregorian-female/4.mp3", 3, 10 },
+                    { 40, "gregorian-female/1.mp3", 4, 10 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -319,7 +372,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "uq_musical_genre_name",
                 table: "musical_genre",
-                column: "musical_genre_name",
+                column: "name_es",
                 unique: true);
 
             migrationBuilder.CreateIndex(

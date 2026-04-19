@@ -23,7 +23,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
         {
             var repo = new MusicalGenreRepository(_db);
             var names = (await repo.GetAllAsync())
-                            .Select(g => g.MusicalGenreName)
+                            .Select(g => g.NameEs)
                             .ToHashSet();
 
             Assert.Contains("Rock", names);
@@ -42,7 +42,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             Assert.Equal(2, result.Count());
             Assert.All(result, g =>
-                Assert.Contains(g.MusicalGenreName, new[] { "Rock", "Jazz" }));
+                Assert.Contains(g.NameEs, new[] { "Rock", "Jazz" }));
         }
 
         [Fact]
@@ -60,7 +60,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
             var result = await repo.GetByNamesAsync(new[] { "Rock", "DoesNotExist" });
 
             Assert.Single(result);
-            Assert.Equal("Rock", result.Single().MusicalGenreName);
+            Assert.Equal("Rock", result.Single().NameEs);
         }
     }
 }

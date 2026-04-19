@@ -135,10 +135,10 @@ namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
 
             var allAudios = new List<AudioInfo>(Audios)
             {
-                new AudioInfo(21, 2, 1),
-                new AudioInfo(22, 2, 2),
-                new AudioInfo(23, 2, 3),
-                new AudioInfo(24, 2, 4),
+                new AudioInfo(21, 2, 1, 1),
+                new AudioInfo(22, 2, 2, 1),
+                new AudioInfo(23, 2, 3,1),
+                new AudioInfo(24, 2, 4,1),
             };
 
             var result = new SvdPredictionModel(2).PredictRanking(

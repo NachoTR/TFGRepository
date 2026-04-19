@@ -51,6 +51,7 @@ type TranslationKeys = {
 
     // Error handling text
     surveyNotFound: string;
+    invalidSurveyId: string;
     userNotFound: string;
     serverError: string;
 };
@@ -63,7 +64,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
-        genresLabel: "¿Qué géneros musicales prefiere?",
+        genresLabel: "¿Qué géneros musicales/instrumentos prefiere escuchar?",
         consentText: `Los datos introducidos (preferencias de género musical y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página.`,
         submit: "Guardar",
         acceptConsent: "Aceptar consentimiento",
@@ -73,6 +74,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -90,7 +92,6 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Editar cuenta",
         deleteButton: "Eliminar cuenta",
         updateButton: "Actualizar datos",
-        deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
 
 
         //Survey intro text
@@ -113,8 +114,9 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Error handling text
         surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
+        invalidSurveyId: "ID de encuesta no válido. Se le reenviará al menú principal.",
         userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
-        serverError: "Hubo un error en el servidor.",
+        serverError: "Hubo un error en el servidor. Por favor, vuelva al menú principal e inténtelo de nuevo.",
 
     },
     en: {
@@ -124,7 +126,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
-        genresLabel: "Which musical genres do you prefer?",
+        genresLabel: "Which musical genres/instruments do you prefer to listen?",
         consentText: `The data provided (musical genre preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as it does not clear the browser's local storage associated with this page.`,
         submit: "Save",
         acceptConsent: "Accept consent",
@@ -134,6 +136,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
+        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
@@ -151,7 +154,6 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Edit account",
         deleteButton: "Delete account",
         updateButton: "Update data",
-        deleteWarning: "This action is irreversible. Do you want to continue?",
 
         // Survey intro text
         surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
@@ -173,7 +175,8 @@ export const translations: Record<Language, TranslationKeys> = {
 
         // Error handling text
         surveyNotFound: "Survey not found. You will be redirected to the main menu",
+        invalidSurveyId: "Invalid survey ID. You will be redirected to the main menu.",
         userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
-        serverError: "There was an error in the server.",
+        serverError: "There was an error in the server. Please return to the main menu and try again.",
     },
 };

@@ -37,10 +37,10 @@ namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
             // Audios have no room ID → no features can be built → no pairs
             var audiosNoRoom = new[]
             {
-                new AudioInfo(11, 1, null),
-                new AudioInfo(12, 1, null),
-                new AudioInfo(13, 1, null),
-                new AudioInfo(14, 1, null),
+                new AudioInfo(11, 1, null,1),
+                new AudioInfo(12, 1, null,1),
+                new AudioInfo(13, 1, null,1),
+                new AudioInfo(14, 1, null,1),
             };
 
             var result = new RankNetPredictionModel().PredictRanking(
@@ -83,12 +83,12 @@ namespace TFG.BackendTests.Unit.Infrastructure.PredictionModels
         [Fact]
         public void PredictRanking_GenreFeaturesDontBreakDimension()
         {
-            // Two surveys (genres) in training data
+            // Two surveys (each one having a different genre) in training data
             var training = new List<RankingEntry>(AlgorithmTestHelpers.ConsistentTrainingData(4));
             var surveyTwoAudios = new[]
             {
-                new AudioInfo(21, 2, 1), new AudioInfo(22, 2, 2),
-                new AudioInfo(23, 2, 3), new AudioInfo(24, 2, 4),
+                new AudioInfo(21, 2, 1, 1), new AudioInfo(22, 2, 2,2),
+                new AudioInfo(23, 2, 3,1), new AudioInfo(24, 2, 4,2),
             };
             for (int u = 0; u < 3; u++)
             {

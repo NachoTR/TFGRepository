@@ -27,11 +27,22 @@ namespace TFG.Application.UseCases.Surveys
     // Scoring formula within each sub-group:
     //
     //   score(u, e) =
-    //       0.40 * model_disagreement(u, e)      ← main driver
-    //     + 0.30 * coverage_deficit(e)            ← avoid over-sampling one survey
-    //     + 0.20 * information_gain_potential(e)  ← how much users disagree on this survey
-    //     + 0.10 * validation_bonus(u, e)         ← occasionally validate confident predictions
+    //       0.45 * model_disagreement(u, e)   ← main driver 
+    //     + 0.35 * coverage_deficit(e)             ← avoid over-sampling
+    //     + 0.10 * information_gain_potential(e)   ← cross-user ranking variance
+    //     + 0.10 * validation_bonus(u, e)          ← occasionally re-validate
     //
+    // ── Model disagreement
+    //
+    //   Measures how much the three representative models disagree on the
+    //   predicted ranking for THIS USER on THIS SURVEY:
+    //
+    //     disagreement = avg( kendall_distance(pred_A, pred_B) )
+    //                    over the three pairs {svd_k2 ↔ funk, svd_k2 ↔ ranknet,
+    //                                          funk ↔ ranknet}
+    //
+    //   where kendall_distance(A,B) = (1 - kendall_tau(A,B)) / 2 ∈ [0, 1].
+    //   A value of 1 means the two rankings are exactly opposite; 0 means identical.
     //   All components are normalised to [0, 1].
     //   When no PredictionLog data exists yet, scores default to 1.0 (random order).
     public class GetUserSurveyStatusesUseCase : IGetUserSurveyStatusesUseCase
@@ -86,12 +97,13 @@ namespace TFG.Application.UseCases.Surveys
 
                     return new SurveyOrderingEntry(
                         SurveyId: s.Id,
-                        Title: s.Title,
+                        TitleEs: s.TitleEs,
+                        TitleEn: s.TitleEn,
                         StatusString: MapStatus(status),
                         IsCompleted: isCompleted,
                         IsInProgress: isInProgress,
                         IsPreferred: isPreferred,
-                        Score: scores.GetValueOrDefault(s.Id, 0.5)
+                        Score: scores.GetValueOrDefault(s.Id, 1.0)
                     );
                 })
                 .OrderBy(e => e.IsCompleted ? 1 : 0)           // completed → bottom
@@ -100,7 +112,8 @@ namespace TFG.Application.UseCases.Surveys
                 .Select(e => new UserSurveyStatusDTO
                 {
                     SurveyId = e.SurveyId,
-                    Title = e.Title,
+                    TitleEs = e.TitleEs,
+                    TitleEn = e.TitleEn,
                     Status = e.StatusString
                 })
                 .ToList();
@@ -117,11 +130,12 @@ namespace TFG.Application.UseCases.Surveys
         {
             // Gather all latest prediction logs per survey
             // (one per user per survey per algorithm)
+            // excludeFistSurveyPerUser = true → avoid cold-start noise from users first-ever survey
             var logsBySurvey = new Dictionary<int, List<SurveyLogSummary>>();
             foreach (var s in allSurveys)
             {
                 var logs = (await _predictionLogRepository
-                    .GetLatestPerUserForSurveyAsync(s.Id))
+                    .GetLatestPerUserForSurveyAsync(s.Id, excludeFirstSurveyPerUser: true))
                     .ToList();
                 logsBySurvey[s.Id] = BuildSummaries(logs);
             }
@@ -168,47 +182,97 @@ namespace TFG.Application.UseCases.Surveys
             // ── Combine ────────────────────────────────────────────────────
             return allSurveys.ToDictionary(
                 s => s.Id,
-                s => 0.40 * disagreement[s.Id]
-                     + 0.30 * coverageDeficit[s.Id]
-                     + 0.20 * infoGain[s.Id]
+                s => 0.45 * disagreement[s.Id]
+                     + 0.35 * coverageDeficit[s.Id]
+                     + 0.10 * infoGain[s.Id]
                      + 0.10 * validation[s.Id]);
         }
 
-        // ── Component helpers ────────────────────────────────────────────────
+        private static readonly HashSet<PredictionAlgorithm> DisagreementAlgorithms = new()
+        {
+            PredictionAlgorithm.Svd_k2,   
+            PredictionAlgorithm.FunkSvd,   
+            PredictionAlgorithm.RankNet    
+        };
 
+
+        // ── Component helpers ────────────────────────────────────────────────
+ 
+
+        // Model disagreement for userId on a survey.
+        //
+        // For each of the three pairs (SVD_k2 ↔ FunkSVD, SVD_k2 ↔ RankNet,
+        // FunkSVD ↔ RankNet) we compute the Kendall distance:
+        //
+        //   kendall_distance(A, B) = (1 − kendall_tau(A, B)) / 2  ∈ [0, 1]
+        //
+        // The disagreement is the average over the three pairs.
+        //
+        // Returns 1.0 (maximum uncertainty) when fewer than 2 of the 3 models/algorithms
+        // have a logged prediction for this user on this survey.
         private static double ComputeModelDisagreement(
             Guid userId, List<SurveyLogSummary> logs)
         {
-            // Latest prediction per algorithm for this user on this survey
-            var userLogs = logs
-                .Where(l => l.UserId == userId)
+            // Latest prediction per algorithm for THIS user, filtered to the
+            // three representative algorithms only
+            var userPreds = logs
+                .Where(l => l.UserId == userId
+                         && DisagreementAlgorithms.Contains(l.Algorithm))
                 .GroupBy(l => l.Algorithm)
-                .Select(g => g.OrderByDescending(l => l.Timestamp).First())
+                .ToDictionary(
+                    g => g.Key,
+                    g => DeserializeRanking(
+                             g.OrderByDescending(l => l.Timestamp).First()
+                              .PredictedRankingJson));
+
+            // We need at least 2 algorithms to compute a pairwise distance
+            var available = userPreds
+                .Where(kv => kv.Value != null)
+                .Select(kv => (kv.Key, Ranking: kv.Value!))
                 .ToList();
 
-            if (userLogs.Count < 2) return 1.0; // no data → max uncertainty
+            if (available.Count < 2) return 1.0;
 
-            // For each audio position (1–4), collect predicted ranks from each algorithm
-            // We use predicted rank variance averaged over 4 audio slots
-            var allPredictions = userLogs
-                .Select(l => DeserializeRanking(l.PredictedRankingJson))
-                .Where(d => d != null)
-                .ToList();
+            // Enumerate all C(n,2) pairs and average their Kendall distances
+            double totalDist = 0;
+            int pairs = 0;
 
-            if (allPredictions.Count < 2) return 1.0;
+            for (int i = 0; i < available.Count - 1; i++)
+                for (int j = i + 1; j < available.Count; j++)
+                {
+                    double tau = ComputeKendallTau(available[i].Ranking, available[j].Ranking);
+                    double dist = (1.0 - tau) / 2.0;   // map [-1,1] → [0,1]
+                    totalDist += dist;
+                    pairs++;
+                }
 
-            var audioIds = allPredictions[0]!.Keys.ToList();
-            double totalVar = 0;
-            foreach (var aid in audioIds)
-            {
-                var ranks = allPredictions.Select(d => (double)d![aid]).ToList();
-                double mean = ranks.Average();
-                double var_ = ranks.Average(r => (r - mean) * (r - mean));
-                totalVar += var_;
-            }
+            return pairs == 0 ? 1.0 : totalDist / pairs;
+        }
 
-            // Max theoretical variance for 4 ranks 1-4: ~1.25
-            return Math.Min(totalVar / audioIds.Count / 1.25, 1.0);
+        // Kendall τ between two audioId→rank dictionaries.
+        // Returns 0.0 when the rankings share fewer than 2 common audio IDs.
+        private static double ComputeKendallTau(
+            Dictionary<int, int> a, Dictionary<int, int> b)
+        {
+            var ids = a.Keys.Intersect(b.Keys).ToList();
+            int n = ids.Count;
+            if (n < 2) return 0.0;
+
+            int concordant = 0, discordant = 0;
+
+            for (int i = 0; i < n - 1; i++)
+                for (int j = i + 1; j < n; j++)
+                {
+                    int signA = Math.Sign(a[ids[i]] - a[ids[j]]);
+                    int signB = Math.Sign(b[ids[i]] - b[ids[j]]);
+
+                    if (signA == 0 || signB == 0) continue;
+                    if (signA == signB) concordant++;
+                    else discordant++;
+                }
+
+            int total = concordant + discordant;
+            return total == 0 ? 0.0 : (double)(concordant - discordant) / total;
         }
 
         private static double ComputeInformationGain(List<SurveyLogSummary> logs)
@@ -298,7 +362,7 @@ namespace TFG.Application.UseCases.Surveys
         // ── Private types ────────────────────────────────────────────────────
 
         private record SurveyOrderingEntry(
-            int SurveyId, string Title, string StatusString,
+            int SurveyId, string TitleEs, string TitleEn ,string StatusString,
             bool IsCompleted, bool IsInProgress, bool IsPreferred, double Score);
 
         private record SurveyLogSummary(

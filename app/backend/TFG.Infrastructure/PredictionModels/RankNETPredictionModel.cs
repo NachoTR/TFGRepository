@@ -22,14 +22,18 @@ namespace TFG.Infrastructure.PredictionModels
     //
     //  Dynamic genre suffix (appended after the fixed prefix):
     //
-    //    [3 .. 3 + G − 2]       one-hot genre features  (G = number of distinct
-    //                           genres found in training data; the last genre in
-    //                           ascending ID order is the reference category and
-    //                           is dropped to avoid perfect multicollinearity)
+    //    [3 .. 3 + G − 2]     one-hot musical genre encoding.
+    //                         G = number of distinct genre IDs seen in the data.
+    //                         The last genre in ascending ID order is the reference
+    //                         category (its column is dropped to avoid perfect
+    //                         multicollinearity), so there are G-1 columns.
     //
-    //  The total feature dimension: FixedDim + (G − 1).
-    //  It is computed fresh on every PredictRanking call from the training data,
-    //  so no code change is required when new genres are added to the database.
+    //   Total dimension: FixedDim + (G - 1).
+    //
+    //   Using the real GenreId (from AudioInfo.GenreId) rather than SurveyId
+    //   is essential when multiple surveys share the same genre:  two surveys
+    //   of genre "Rock" must receive the same one-hot vector so the model can
+    //   learn "users prefer drier rooms for Rock regardless of which Rock survey".
     //
     //  ── Training ─────────────────────────────────────────────────────────────
     //
@@ -71,7 +75,7 @@ namespace TFG.Infrastructure.PredictionModels
             var audioById = audios.ToDictionary(a => a.AudioId);
             var roomById = rooms.ToDictionary(r => r.RoomId);
 
-            // z-score normalisation constants across all known rooms
+            // 2. z-score normalisation constants across all known rooms
             double trmidMean = rooms.Average(r => r.TRmid);
             double trmidStd = PopStd(rooms.Select(r => r.TRmid));
             double gmidMean = rooms.Average(r => r.Gmid);
@@ -79,34 +83,43 @@ namespace TFG.Infrastructure.PredictionModels
             double lfMean = rooms.Average(r => r.LF);
             double lfStd = PopStd(rooms.Select(r => r.LF));
 
-            // 2. Resolve genre for every survey present in training data 
-            var surveyGenreKey = trainingRankings
-                .Select(r => r.SurveyId)
-                .Append(targetSurveyId)
+            // 3. Genre one-hot index
+            // Map surveyId → genreId using AudioInfo.GenreId.
+            // All audios of the same survey share the same genre, so we take the
+            // first audio we find for each surveyId.
+            var surveyToGenre = audios
+                .GroupBy(a => a.SurveyId)
+                .ToDictionary(g => g.Key, g => g.First().GenreId);
+
+            // Collect all distinct genre IDs seen in training + target survey.
+            // Sort ascending; drop the last as the reference category.
+            // Two surveys of the same genre → same one-hot column.
+            int targetGenreId = surveyToGenre.GetValueOrDefault(targetSurveyId, 0);
+
+            var allGenreIds = trainingRankings
+                .Select(r => surveyToGenre.GetValueOrDefault(r.SurveyId, 0))
+                .Append(targetGenreId)
                 .Distinct()
                 .OrderBy(id => id)
                 .ToList();
 
-            // Build genre index: surveyId → one-hot column (0-based).
-            // The last surveyId in ascending order is the reference category
-            // (its column is dropped → maps to -1).
-            var genreIndex = surveyGenreKey
-                .Take(surveyGenreKey.Count - 1)   // drop reference category
+            // Reference category = last genre in ascending order → column = -1 (not in dict)
+            var genreIndex = allGenreIds
+                .Take(allGenreIds.Count - 1)
                 .Select((id, col) => (id, col))
                 .ToDictionary(x => x.id, x => x.col);
-            // Reference category surveyId → genreIndex returns -1 (not found)
 
-            int numGenreFeatures = genreIndex.Count;          // G − 1
-            int featureDim = FixedDim + numGenreFeatures;
+            int featureDim = FixedDim + genreIndex.Count;   // 3 + (G-1)
 
-            // 3. Build pairwise training set 
+
+            // 4. Build pairwise training set 
             var pairs = new List<double[]>();
 
             var byUserSurvey = trainingRankings.GroupBy(r => (r.UserId, r.SurveyId));
 
             foreach (var group in byUserSurvey)
             {
-                int surveyId = group.Key.SurveyId;
+                int genreId = surveyToGenre.GetValueOrDefault(group.Key.SurveyId, 0);
                 var ranked = group.ToList();
 
                 for (int a = 0; a < ranked.Count - 1; a++)
@@ -116,12 +129,12 @@ namespace TFG.Infrastructure.PredictionModels
                         var hi = ranked[a].Rank > ranked[b].Rank ? ranked[a] : ranked[b];
                         var lo = ranked[a].Rank > ranked[b].Rank ? ranked[b] : ranked[a];
 
-                        var phiHi = BuildFeature(hi.AudioId, surveyId, featureDim, genreIndex,
+                        var phiHi = BuildFeature(hi.AudioId, genreId, featureDim, genreIndex,
                                                  audioById, roomById,
                                                  trmidMean, trmidStd,
                                                  gmidMean, gmidStd,
                                                  lfMean, lfStd);
-                        var phiLo = BuildFeature(lo.AudioId, surveyId, featureDim, genreIndex,
+                        var phiLo = BuildFeature(lo.AudioId, genreId, featureDim, genreIndex,
                                                  audioById, roomById,
                                                  trmidMean, trmidStd,
                                                  gmidMean, gmidStd,
@@ -139,7 +152,7 @@ namespace TFG.Infrastructure.PredictionModels
 
             if (pairs.Count == 0) return null;
 
-            // 4. SGD training 
+            // 5. SGD training 
             var rng = new Random(42);
             double[] w = new double[featureDim]; // all zeros
 
@@ -162,11 +175,11 @@ namespace TFG.Infrastructure.PredictionModels
                 }
             }
 
-            // 5. Score the 4 target audios 
+            // 6. Score the 4 target audios 
             var scores = new Dictionary<int, double>();
             foreach (var aid in surveyAudioIds)
             {
-                var phi = BuildFeature(aid, targetSurveyId, featureDim, genreIndex,
+                var phi = BuildFeature(aid, targetGenreId, featureDim, genreIndex,
                                        audioById, roomById,
                                        trmidMean, trmidStd,
                                        gmidMean, gmidStd,
@@ -183,9 +196,9 @@ namespace TFG.Infrastructure.PredictionModels
         // Returns null when room data is unavailable for the audio.
         private static double[]? BuildFeature(
             int audioId,
-            int surveyId,
+            int genreId,
             int featureDim,
-            Dictionary<int, int> genreIndex,   // surveyId → column in genre block
+            Dictionary<int, int> genreIndex,
             Dictionary<int, AudioInfo> audioById,
             Dictionary<int, RoomInfo> roomById,
             double trmidMean, double trmidStd,
@@ -204,7 +217,7 @@ namespace TFG.Infrastructure.PredictionModels
             phi[IdxLF] = ZScore(room.LF, lfMean, lfStd);
 
             // Dynamic genre suffix
-            if (genreIndex.TryGetValue(surveyId, out int col))
+            if (genreIndex.TryGetValue(genreId, out int col))
                 phi[FixedDim + col] = 1.0;
 
             return phi;

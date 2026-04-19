@@ -19,14 +19,14 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             genreRepo.Setup(r => r.GetAllAsync())
                      .ReturnsAsync(new[]
                      {
-                         new MusicalGenre(3, "Rock"),
-                         new MusicalGenre(1, "Flamenco"),
-                         new MusicalGenre(2, "Jazz"),
+                         new MusicalGenre(3, "Rock", "Rock"),
+                         new MusicalGenre(1, "Flamenco", "Flamenco"),
+                         new MusicalGenre(2, "Jazz", "Jazz"),
                      });
 
             var result = await new ObtainAllMusicalGenresUseCase(genreRepo.Object).ExecuteAsync();
 
-            Assert.Equal(new[] { "Flamenco", "Jazz", "Rock" }, result.MusicalGenres);
+            Assert.Equal(new[] { "Rock", "Flamenco", "Jazz" }, result.MusicalGenres.Select(g => g.NameEs).ToArray());
         }
 
         [Fact]
