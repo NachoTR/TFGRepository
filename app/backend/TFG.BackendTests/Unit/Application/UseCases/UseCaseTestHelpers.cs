@@ -101,7 +101,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         public static User MakeUserWithGenres(Guid id, params (int Id, string Name)[] genres)
         {
             var user = TestFactories.MakeUser(id);
-            user.AddMultipleGenres(genres.Select(g => new MusicalGenre(g.Id, g.Name)));
+            user.AddMultipleGenres(genres.Select(g => new MusicalGenre(g.Id, g.Name, g.Name)));
             return user;
         }
 

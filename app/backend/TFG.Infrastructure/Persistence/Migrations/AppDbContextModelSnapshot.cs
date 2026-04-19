@@ -26,15 +26,21 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
-                    b.Property<string>("MusicalGenreName")
+                    b.Property<string>("NameEn")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
-                        .HasColumnName("musical_genre_name");
+                        .HasColumnName("name_en");
+
+                    b.Property<string>("NameEs")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("name_es");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MusicalGenreName")
+                    b.HasIndex("NameEs")
                         .IsUnique()
                         .HasDatabaseName("uq_musical_genre_name");
 
@@ -44,27 +50,32 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            MusicalGenreName = "Flamenco"
+                            NameEn = "Flamenco",
+                            NameEs = "Flamenco"
                         },
                         new
                         {
                             Id = 2,
-                            MusicalGenreName = "Piano"
+                            NameEn = "Piano",
+                            NameEs = "Piano"
                         },
                         new
                         {
                             Id = 3,
-                            MusicalGenreName = "Opera"
+                            NameEn = "Opera",
+                            NameEs = "Ópera"
                         },
                         new
                         {
                             Id = 4,
-                            MusicalGenreName = "Blues"
+                            NameEn = "Blues",
+                            NameEs = "Blues"
                         },
                         new
                         {
                             Id = 5,
-                            MusicalGenreName = "Canto Gregoriano/Gregorian chant"
+                            NameEn = "Gregorian chant",
+                            NameEs = "Canto Gregoriano"
                         });
                 });
 

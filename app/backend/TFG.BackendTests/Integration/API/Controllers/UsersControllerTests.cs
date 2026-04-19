@@ -30,10 +30,10 @@ namespace TFG.BackendTests.Integration.API.Controllers
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.MusicalGenreName == "Rock");
+            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock");
+                rockGenre = new MusicalGenre(0, "Rock", "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }
@@ -146,10 +146,10 @@ namespace TFG.BackendTests.Integration.API.Controllers
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.MusicalGenreName == "Rock");
+            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock");
+                rockGenre = new MusicalGenre(0, "Rock", "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }

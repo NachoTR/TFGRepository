@@ -38,6 +38,10 @@ export default function CreateProfile() {
         },
     });
 
+    function getLocalizedName(musicalGenre: any) {
+        return preferredLanguage === "es" ? musicalGenre.nameEs : musicalGenre.nameEn;
+    }
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -80,25 +84,25 @@ export default function CreateProfile() {
 
 
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center" }}>
-                            {genres.map((genre) => (
+                            {genres.map((genre,index) => (
                                 <label
-                                    key={genre}
+                                    key={index}
                                     style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}
                                 >
                                     <input
                                         type="checkbox"
-                                        value={genre}
-                                        checked={selectedGenres.includes(genre)}
+                                        value={getLocalizedName(genre)}
+                                        checked={selectedGenres.includes(getLocalizedName(genre))}
                                         onChange={(e) => {
                                             if (e.target.checked)
-                                                setSelectedGenres([...selectedGenres, genre]);
+                                                setSelectedGenres([...selectedGenres, getLocalizedName(genre)]);
                                             else
                                                 setSelectedGenres(
-                                                    selectedGenres.filter((g) => g !== genre)
+                                                    selectedGenres.filter((g) => g !== getLocalizedName(genre))
                                                 );
                                         }}
                                     />
-                                    <span>{genre}</span>
+                                    <span>{getLocalizedName(genre)}</span>
                                 </label>
                             ))}
                         </div>

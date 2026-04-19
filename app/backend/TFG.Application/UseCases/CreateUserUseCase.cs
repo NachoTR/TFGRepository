@@ -37,7 +37,7 @@ namespace TFG.Application.UseCases
 
             // Validation: ensure all requested genres exist
             var requested = request.MusicalGenres.Select(x => x.Trim()).ToHashSet();
-            var found = genres.Select(g => g.MusicalGenreName).ToHashSet();
+            var found = genres.Select(g => g.NameEs).ToHashSet();
 
             if (found.Count != requested.Count)
             {

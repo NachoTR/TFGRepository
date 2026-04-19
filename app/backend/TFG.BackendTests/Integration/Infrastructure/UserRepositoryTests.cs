@@ -63,8 +63,8 @@ namespace TFG.BackendTests.Integration.Infrastructure
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            var rock = await _db.MusicalGenres.FirstAsync(g => g.MusicalGenreName == "Rock");
-            var jazz = await _db.MusicalGenres.FirstAsync(g => g.MusicalGenreName == "Jazz");
+            var rock = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Rock");
+            var jazz = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Jazz");
 
             user.AddGenre(rock);
             await _db.SaveChangesAsync();
@@ -74,7 +74,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
                 .Include(u => u.MusicalGenres)
                 .FirstAsync(u => u.Id == user.Id);
             Assert.Single(updated.MusicalGenres);
-            Assert.Equal("Rock", updated.MusicalGenres.Single().MusicalGenreName);
+            Assert.Equal("Rock", updated.MusicalGenres.Single().NameEs);
 
             updated.ReplaceGenres(new[] { jazz });
             await _db.SaveChangesAsync();
@@ -84,7 +84,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
                 .Include(u => u.MusicalGenres)
                 .FirstAsync(u => u.Id == user.Id);
             Assert.Single(final.MusicalGenres);
-            Assert.Equal("Jazz", final.MusicalGenres.Single().MusicalGenreName);
+            Assert.Equal("Jazz", final.MusicalGenres.Single().NameEs);
         }
 
         [Fact]
@@ -131,8 +131,8 @@ namespace TFG.BackendTests.Integration.Infrastructure
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            var rock = await _db.MusicalGenres.FirstAsync(g => g.MusicalGenreName == "Rock");
-            var pop = await _db.MusicalGenres.FirstAsync(g => g.MusicalGenreName == "Pop");
+            var rock = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Rock");
+            var pop = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Pop");
 
             user.AddGenre(rock);
             user.AddGenre(pop);
@@ -145,8 +145,8 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             Assert.NotNull(found);
             Assert.Equal(2, found!.MusicalGenres.Count);
-            Assert.Contains(found.MusicalGenres, g => g.MusicalGenreName == "Rock");
-            Assert.Contains(found.MusicalGenres, g => g.MusicalGenreName == "Pop");
+            Assert.Contains(found.MusicalGenres, g => g.NameEs == "Rock");
+            Assert.Contains(found.MusicalGenres, g => g.NameEs == "Pop");
         }
     }
 }
