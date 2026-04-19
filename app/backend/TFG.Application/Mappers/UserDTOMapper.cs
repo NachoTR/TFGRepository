@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Application.DTOs.APIs;
 using TFG.Application.DTOs.APIs.Requests;
 using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
@@ -50,7 +51,11 @@ namespace TFG.Application.Mappers
                 _ => "es"
             };
 
-            var musicalGenres = user.MusicalGenres.Select(mg => mg.MusicalGenreName).ToList();
+            var musicalGenres = user.MusicalGenres.Select(g => new MusicalGenreDTO
+            {
+                NameEs = g.NameEs,
+                NameEn = g.NameEn
+            }).ToList();
 
             return new FindUserByIdResponse
             {

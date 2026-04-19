@@ -44,7 +44,7 @@ namespace TFG.Application.Services
             if (!string.IsNullOrEmpty(genreName))
             {
                 allSurveys = allSurveys
-                    .Where(s => s.MusicalGenre.MusicalGenreName
+                    .Where(s => s.MusicalGenre.NameEs
                         .Equals(genreName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
@@ -103,7 +103,7 @@ namespace TFG.Application.Services
 
             var rooms = BuildRoomRows(rankings, audioToRoom);
 
-            string label = $"{survey.TitleEs} ({survey.MusicalGenre.MusicalGenreName})";
+            string label = $"{survey.TitleEs} ({survey.MusicalGenre.NameEs})";
 
             return new BestRoom
             {

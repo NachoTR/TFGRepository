@@ -115,12 +115,17 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("id")
                       .ValueGeneratedOnAdd();
 
-                entity.Property(e => e.MusicalGenreName)
-                      .HasColumnName("musical_genre_name")
+                entity.Property(e => e.NameEs)
+                      .HasColumnName("name_es")
                       .HasMaxLength(50)
                       .IsRequired();
 
-                entity.HasIndex(e => e.MusicalGenreName)
+                entity.Property(e => e.NameEn)
+                      .HasColumnName("name_en")
+                      .HasMaxLength(50)
+                      .IsRequired();
+
+                entity.HasIndex(e => e.NameEs)
                       .IsUnique()
                       .HasDatabaseName("uq_musical_genre_name");
             });
@@ -483,11 +488,11 @@ namespace TFG.Infrastructure.Persistence
             // Musical genres
             modelBuilder.Entity<MusicalGenre>().HasData(
 
-                new MusicalGenre(1, "Flamenco"),
-                new MusicalGenre(2, "Piano"),
-                new MusicalGenre(3, "Opera"),
-                new MusicalGenre(4, "Blues"),
-                new MusicalGenre(5, "Canto Gregoriano/Gregorian chant")
+                new MusicalGenre(1, "Flamenco", "Flamenco"),
+                new MusicalGenre(2, "Piano", "Piano"),
+                new MusicalGenre(3, "Ópera", "Opera"),
+                new MusicalGenre(4, "Blues", "Blues"),
+                new MusicalGenre(5, "Canto Gregoriano", "Gregorian chant")
             );
 
             // Rooms

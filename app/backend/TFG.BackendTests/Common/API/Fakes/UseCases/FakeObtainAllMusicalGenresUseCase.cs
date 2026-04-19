@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Application.DTOs.APIs;
 using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Interfaces.UseCases;
 
@@ -14,7 +15,7 @@ namespace TFG.BackendTests.Common.API.Fakes.UseCases
         {
             return Task.FromResult(new ObtainAllMusicalGenresResponse
             {
-                MusicalGenres = new List<string> { "rock", "pop" }
+                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO { NameEn = "rock", NameEs = "rock" }, new MusicalGenreDTO { NameEn = "pop", NameEs = "pop" } }
             });
         }
     }

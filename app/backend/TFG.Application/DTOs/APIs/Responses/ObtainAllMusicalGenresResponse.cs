@@ -8,6 +8,6 @@ namespace TFG.Application.DTOs.APIs.Responses
 {
     public class ObtainAllMusicalGenresResponse
     {
-        public List<string> MusicalGenres { get; set; } = new List<string>();
+        public List<MusicalGenreDTO> MusicalGenres { get; set; } = new List<MusicalGenreDTO>();
     }
 }

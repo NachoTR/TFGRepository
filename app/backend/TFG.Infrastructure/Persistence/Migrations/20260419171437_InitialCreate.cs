@@ -23,7 +23,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    musical_genre_name = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                    name_es = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    name_en = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -272,14 +274,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "musical_genre",
-                columns: new[] { "id", "musical_genre_name" },
+                columns: new[] { "id", "name_en", "name_es" },
                 values: new object[,]
                 {
-                    { 1, "Flamenco" },
-                    { 2, "Piano" },
-                    { 3, "Opera" },
-                    { 4, "Blues" },
-                    { 5, "Canto Gregoriano/Gregorian chant" }
+                    { 1, "Flamenco", "Flamenco" },
+                    { 2, "Piano", "Piano" },
+                    { 3, "Opera", "Ópera" },
+                    { 4, "Blues", "Blues" },
+                    { 5, "Gregorian chant", "Canto Gregoriano" }
                 });
 
             migrationBuilder.InsertData(
@@ -370,7 +372,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "uq_musical_genre_name",
                 table: "musical_genre",
-                column: "musical_genre_name",
+                column: "name_es",
                 unique: true);
 
             migrationBuilder.CreateIndex(
