@@ -29,7 +29,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.GetNextComparison(1, Guid.NewGuid().ToString());
+            var result = await controller.GetNextComparison("1", Guid.NewGuid().ToString());
 
             Assert.IsType<OkObjectResult>(result);
         }
@@ -40,7 +40,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.GetNextComparison(1, "invalid")
+               controller.GetNextComparison("1", "invalid")
             );
         }
 
@@ -49,7 +49,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
+            var result = await controller.RecordChoice("1", new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = Guid.NewGuid().ToString(), PreferRight = true });
 
             Assert.IsType<OkObjectResult>(result);
         }
@@ -60,7 +60,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.RecordChoice(1, new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
+               controller.RecordChoice("1", new TFG.Application.DTOs.APIs.Requests.RecordChoiceRequest { UserId = "invalid", PreferRight = true })
             );
         }
 
@@ -69,7 +69,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.GoBack(1, Guid.NewGuid().ToString());
+            var result = await controller.GoBack("1", Guid.NewGuid().ToString());
 
             Assert.IsType<NoContentResult>(result);
         }
@@ -80,7 +80,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.GoBack(1, "invalid")
+               controller.GoBack("1", "invalid")
             );
         }
 
@@ -89,7 +89,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.CancelProgress(1, Guid.NewGuid().ToString());
+            var result = await controller.CancelProgress("1", Guid.NewGuid().ToString());
 
             Assert.IsType<NoContentResult>(result);
         }
@@ -100,7 +100,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
             var controller = CreateController();
 
             await Assert.ThrowsAsync<HttpException>(() =>
-               controller.CancelProgress(1, "invalid")
+               controller.CancelProgress("1", "invalid")
             );
         }
 

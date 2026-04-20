@@ -75,7 +75,7 @@ namespace TFG.Application.Services
                     .OrderBy(g => g.Key)
                     .Select(g => new SurveySnapshot(
                         g.Key,
-                        surveys.TryGetValue(g.Key, out var s) ? s.Title : "?",
+                        surveys.TryGetValue(g.Key, out var s) ? s.TitleEs : "?",
                         g.Count(),
                         g.Average(l => l.Mae),
                         g.Average(l => l.Spearman),

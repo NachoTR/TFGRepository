@@ -20,7 +20,7 @@ namespace TFG.BackendTests.Common.API.Fakes.UseCases.Surveys
                 new UserSurveyStatusDTO
                 {
                     SurveyId = 1,
-                    Title = "Test",
+                    TitleEs = "Test",
                     Status = "Completed"
                 }
             }

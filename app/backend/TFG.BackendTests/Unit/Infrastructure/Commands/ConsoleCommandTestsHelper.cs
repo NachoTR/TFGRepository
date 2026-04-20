@@ -50,8 +50,8 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
                      return logs;
                  });
 
-            Survey survey = new Survey(1, "Flamenco 1", 4);
-            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco");
+            Survey survey = new Survey(1, "Flamenco 1", "Flamenco 1", 4);
+            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco", "Flamenco");
             survey.SetMusicalGenre(musicalGenre);
 
             // ── ISurveyRepository mock ────────────────────────────────────────

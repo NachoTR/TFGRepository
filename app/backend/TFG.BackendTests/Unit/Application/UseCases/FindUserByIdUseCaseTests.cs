@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TFG.Application.DTOs.APIs;
 using TFG.Application.Exceptions;
 using TFG.Application.UseCases;
 using TFG.BackendTests.Common;
@@ -44,15 +45,15 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         {
             var userId = Guid.NewGuid();
             var user = TestFactories.MakeUser(userId);
-            user.AddMultipleGenres(new[] { new MusicalGenre(1, "Rock"), new MusicalGenre(2, "Pop") });
+            user.AddMultipleGenres(new[] { new MusicalGenre(1, "Rock", "Rock"), new MusicalGenre(2, "Pop", "Pop") });
 
             var userRepo = new Mock<IUserRepository>();
             userRepo.Setup(r => r.GetByIdAsync(userId)).ReturnsAsync(user);
 
             var result = await new FindUserByIdUseCase(userRepo.Object).ExecuteAsync(userId);
 
-            Assert.Contains("Rock", result.MusicalGenres);
-            Assert.Contains("Pop", result.MusicalGenres);
+            Assert.Contains("Rock", result.MusicalGenres.Select(g => g.NameEs));
+            Assert.Contains("Pop", result.MusicalGenres.Select(g => g.NameEs));
         }
     }
 }

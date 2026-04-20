@@ -51,11 +51,11 @@ namespace TFG.BackendTests.Integration
             if (!await _db.MusicalGenres.AnyAsync())
             {
                 await _db.MusicalGenres.AddRangeAsync(
-                    new MusicalGenre(0, "Rock"),
-                    new MusicalGenre(0, "Pop"),
-                    new MusicalGenre(0, "Jazz"),
-                    new MusicalGenre(0, "Classical"),
-                    new MusicalGenre(0, "Electronic")
+                    new MusicalGenre(0, "Rock", "Rock"),
+                    new MusicalGenre(0, "Pop", "Pop"),
+                    new MusicalGenre(0, "Jazz", "Jazz"),
+                    new MusicalGenre(0, "Classical", "Classical"),
+                    new MusicalGenre(0, "Electronic", "Electronic")
                 );
                 await _db.SaveChangesAsync();
             }

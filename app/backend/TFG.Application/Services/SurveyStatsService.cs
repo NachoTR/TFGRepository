@@ -59,7 +59,7 @@ namespace TFG.Application.Services
             return new SurveyStats
             {
                 SurveyId = surveyId,
-                SurveyTitle = survey?.Title ?? "?",
+                SurveyTitle = survey?.TitleEs ?? "?",
                 Algorithm = algorithm,
                 GeneratedAt = DateTime.UtcNow,
                 TimesAnswered = surveyLogs.Count,
