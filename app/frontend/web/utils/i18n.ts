@@ -75,7 +75,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
-        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -138,7 +138,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
-        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
+        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
