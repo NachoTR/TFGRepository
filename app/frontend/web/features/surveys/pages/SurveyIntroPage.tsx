@@ -62,7 +62,7 @@ export function SurveyIntroPage() {
                 </h2>
 
 
-                <p style={{ whiteSpace: "pre-line", marginBottom: 20 }}>
+                <p style={{ whiteSpace: "pre-line", marginBottom: 20, textAlign: "justify", hyphens: "auto" }}>
                     {t.surveyInstructions}
                 </p>
 

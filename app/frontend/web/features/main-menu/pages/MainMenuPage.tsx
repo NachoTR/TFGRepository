@@ -11,6 +11,7 @@ const textStyle: React.CSSProperties = {
     width: "100%",
     whiteSpace: "pre-line",
     hyphens: "auto",
+    textAlign: "justify",
 };
 
 export default function MainMenuPage() {
