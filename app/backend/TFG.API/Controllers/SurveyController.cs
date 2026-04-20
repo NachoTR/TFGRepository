@@ -81,7 +81,7 @@ namespace TFG.API.Controllers
             return NoContent();
         }
 
-        [HttpGet("get-user-survey-statuses/{userId}")]
+        [HttpGet("user-survey-statuses/{userId}")]
         public async Task<IActionResult> GetUserSurveyStatuses(string userId)
         {
             Guid guid = GuidParser.ParseOrThrow(userId);
