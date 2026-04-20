@@ -41,6 +41,7 @@ type TranslationKeys = {
 
     //Survey iteration text
     surveyComparisonTitle: string;
+    selectionInstruction: string;
     preferThis: string;
     iteration: string;
     cancelSurveyConfirm: string;
@@ -103,7 +104,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Acceder a encuesta",
 
         //Survey iteration text
-        surveyComparisonTitle: "Seleccione qué audio prefiere",
+        surveyComparisonTitle: "Seleccione qué versión prefiere",
+        selectionInstruction: "Seleccione uno de los círculos para escuchar una de las versiones de la canción. Una vez tenga claro cuál prefiere, pulse el botón de comparación siguiente (o seleccione comparación anterior si se equivocó)",
         preferThis: "Prefiero este",
         iteration: "Iteración",
         cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
@@ -164,7 +166,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Access to survey",
 
         //Survey iteration text
-        surveyComparisonTitle: "Select which audio you prefer",
+        surveyComparisonTitle: "Select which version you prefer",
+        selectionInstruction: "Select one of the circles to listen to one of the versions of the song. Once you know which one you prefer, press the next comparison button (or select previous comparison if you made a mistake)",
         preferThis: "I prefer this one",
         iteration: "Iteration",
         cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
