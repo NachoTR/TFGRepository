@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import { getNextComparison, recordChoice, goBack, cancelSurveyProgress } from "../../../api/surveys";
+import { getNextComparison, recordChoice, goBack, cancelSurveyProgress, getSurveyAudioUrls } from "../../../api/surveys";
 import { ROUTES } from "../../../routes/routes";
 import "../styles/surveyStyles.css";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -75,6 +75,67 @@ export default function SurveyIterationPage() {
     // Flag to detect seamless forward transitions (NEXT only)
     const seamlessRef = useRef(false);
 
+    // Map from server URL → blob object URL.  Built once per page mount.
+    // Using a ref so reads inside callbacks always see the latest value without
+    // triggering re-renders.
+    const audioCacheRef = useRef<Map<string, string>>(new Map());
+
+    // Resolve a server URL to its cached blob URL.
+    // Falls back to the original URL if the cache is not yet populated
+    // (e.g. on the very first comparison while blobs are still downloading).
+    const resolveUrl = (url: string): string =>
+        audioCacheRef.current.get(url) ?? url;
+
+    // Pre-fetch all 4 audio files as blobs on mount.
+    // This runs every time surveyId changes (page refresh / navigating between
+    // surveys) so the cache is always consistent with the current survey.
+    useEffect(() => {
+        if (!surveyId) return;
+
+        let cancelled = false;
+        const localBlobUrls: string[] = [];
+
+        const prefetchAudios = async () => {
+            try {
+                const { audioUrls } = await getSurveyAudioUrls(surveyId);
+
+                await Promise.all(
+                    audioUrls.map(async (serverUrl) => {
+                        if (cancelled) return;
+                        try {
+                            const res = await fetch(serverUrl);
+                            if (!res.ok || cancelled) return;
+                            const blob = await res.blob();
+                            if (cancelled) return;
+                            const blobUrl = URL.createObjectURL(blob);
+                            localBlobUrls.push(blobUrl);
+                            audioCacheRef.current.set(serverUrl, blobUrl);
+                        } catch {
+                            // Network failure for one audio: silently ignore,
+                            // the server URL fallback in resolveUrl() handles it.
+                        }
+                    })
+                );
+            } catch {
+                // If the new endpoint is unavailable we degrade gracefully to
+                // direct server URLs (original behaviour).
+            }
+        };
+
+        // Clear any previous survey's cache before starting
+        audioCacheRef.current.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+        audioCacheRef.current = new Map();
+
+        prefetchAudios();
+
+        return () => {
+            cancelled = true;
+            // Revoke blob URLs created during this mount's prefetch
+            localBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+            audioCacheRef.current = new Map();
+        };
+    }, [surveyId]);
+
     if (!surveyId) {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
@@ -104,6 +165,10 @@ export default function SurveyIterationPage() {
         // Store current playback time so the previous comparison resumes seamlessly
         captureCurrentTime();
 
+        // Resolve server URLs → cached blob URLs (or original if not cached yet)
+        const resolvedLeft = resolveUrl(dataFromQuery.leftAudioUrl ?? "");
+        const resolvedRight = resolveUrl(dataFromQuery.rightAudioUrl ?? "");
+
         // SEAMLESS TRANSITION LOGIC (eliminates jarring pause on NEXT)
         // The preload elements were already fully buffered in the previous step.
         // When the new pair matches exactly what was preloaded, we swap the DOM
@@ -113,8 +178,8 @@ export default function SurveyIterationPage() {
             preloadLeftRef.current &&
             preloadRightRef.current &&
             preloadLeftRef.current.src &&
-            preloadLeftRef.current.src === (dataFromQuery.leftAudioUrl || "") &&
-            preloadRightRef.current.src === (dataFromQuery.rightAudioUrl || "");
+            preloadLeftRef.current.src === resolvedLeft &&
+            preloadRightRef.current.src === resolvedRight;
 
         if (isSeamlessSwitch) {
             const leftAudio = audioLeftRef.current;
@@ -132,16 +197,16 @@ export default function SurveyIterationPage() {
         // Preload the pair AFTER the current one (using the swapped preload slot)
         if (dataFromQuery.hasNext && preloadLeftRef.current && preloadRightRef.current) {
             if (dataFromQuery.nextLeftUrl) {
-                preloadLeftRef.current.src = dataFromQuery.nextLeftUrl;
+                preloadLeftRef.current.src = resolveUrl(dataFromQuery.nextLeftUrl);
                 preloadLeftRef.current.load();
             }
             if (dataFromQuery.nextRightUrl) {
-                preloadRightRef.current.src = dataFromQuery.nextRightUrl;
+                preloadRightRef.current.src = resolveUrl(dataFromQuery.nextRightUrl);
                 preloadRightRef.current.load();
             }
         }
-        setLeft(dataFromQuery.leftAudioUrl);
-        setRight(dataFromQuery.rightAudioUrl);
+        setLeft(resolvedLeft);
+        setRight(resolvedRight);
         setCurrentIteration(dataFromQuery.currentIteration);
 
 
