@@ -56,6 +56,7 @@ builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
 builder.Services.AddScoped<IPredictionLogRepository, PredictionLogRepository>();
+builder.Services.AddScoped<IGetSurveyAudioUrlsUseCase, GetSurveyAudioUrlsUseCase>();
 
 // Prediction models 
 

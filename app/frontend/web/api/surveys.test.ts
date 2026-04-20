@@ -141,7 +141,7 @@ describe("surveys API", () => {
             await getUserSurveyStatuses(USER_ID);
 
             const [url] = vi.mocked(fetch).mock.calls[0];
-            expect(url).toContain(`/surveys/get-user-survey-statuses/${USER_ID}`);
+            expect(url).toContain(`/surveys/user-survey-statuses/${USER_ID}`);
         });
 
         it("returns survey statuses array", async () => {

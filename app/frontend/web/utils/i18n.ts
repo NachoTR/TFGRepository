@@ -41,6 +41,7 @@ type TranslationKeys = {
 
     //Survey iteration text
     surveyComparisonTitle: string;
+    selectionInstruction: string;
     preferThis: string;
     iteration: string;
     cancelSurveyConfirm: string;
@@ -65,7 +66,7 @@ export const translations: Record<Language, TranslationKeys> = {
         title: "Crear cuenta",
         attendanceLabel: "Frecuencia anual de asistencia a conciertos",
         genresLabel: "¿Qué géneros musicales/instrumentos prefiere escuchar?",
-        consentText: `Los datos introducidos (preferencias de género musical y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página.`,
+        consentText: `Los datos introducidos (preferencias de género musical/instrumento y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros/instrumentos que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página.`,
         submit: "Guardar",
         acceptConsent: "Aceptar consentimiento",
         consentNotAcceptedWarning: "Debes aceptar el consentimiento para crear una cuenta.",
@@ -74,7 +75,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
-        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -95,7 +96,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
 
         //Survey intro text
-        surveyInstructions: `A continuación, se le mostrará un máximo de 5 comparaciones (mínimo 4) donde en cada una ha de elegir qué audio de entre 2 prefiere. Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto. Si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
+        surveyInstructions: `A continuación, se le mostrará un máximo de 5 pares de comparaciones (mínimo 4) donde en cada una deberá elegir cuál de las dos versiones de un mismo audio, reproducido en diferentes entornos acústicos, prefiere. Todas las grabaciones se repiten al menos una vez para poder obtener el orden de preferencia. Para resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo y si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
         listeningMethodLabel: "Método de escucha",
         headphones: "Auriculares",
         speakers: "Altavoces",
@@ -103,7 +104,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Acceder a encuesta",
 
         //Survey iteration text
-        surveyComparisonTitle: "Seleccione qué audio prefiere",
+        surveyComparisonTitle: "Seleccione qué versión prefiere",
+        selectionInstruction: "Seleccione uno de los círculos para escuchar una de las versiones de la canción. Una vez tenga claro cuál prefiere, pulse el botón de comparación siguiente (o seleccione comparación anterior si se equivocó)",
         preferThis: "Prefiero este",
         iteration: "Iteración",
         cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
@@ -127,7 +129,7 @@ export const translations: Record<Language, TranslationKeys> = {
         title: "Create account",
         attendanceLabel: "Annual concert attendance frequency",
         genresLabel: "Which musical genres/instruments do you prefer to listen?",
-        consentText: `The data provided (musical genre preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as it does not clear the browser's local storage associated with this page.`,
+        consentText: `The data provided (musical genre/instrument preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres/instruments. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as it does not clear the browser's local storage associated with this page.`,
         submit: "Save",
         acceptConsent: "Accept consent",
         consentNotAcceptedWarning: "You must accept the consent to create an account.",
@@ -136,7 +138,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
-        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
+        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
@@ -156,7 +158,7 @@ export const translations: Record<Language, TranslationKeys> = {
         updateButton: "Update data",
 
         // Survey intro text
-        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
@@ -164,7 +166,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Access to survey",
 
         //Survey iteration text
-        surveyComparisonTitle: "Select which audio you prefer",
+        surveyComparisonTitle: "Select which version you prefer",
+        selectionInstruction: "Select one of the circles to listen to one of the versions of the song. Once you know which one you prefer, press the next comparison button (or select previous comparison if you made a mistake)",
         preferThis: "I prefer this one",
         iteration: "Iteration",
         cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
