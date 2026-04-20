@@ -11,7 +11,7 @@ import { ROUTES } from "../../../routes/routes";
 const textStyle: React.CSSProperties = {
     width: "100%",
     whiteSpace: "pre-line",
-    hyphens: "auto",
+    hyphens: "auto"
 };
 
 export default function CreateProfile() {
@@ -111,7 +111,7 @@ export default function CreateProfile() {
 
 
 
-                    <div style={{ ...textStyle, marginBottom: "16px" }}>
+                    <div style={{ ...textStyle, marginBottom: "16px", textAlign: "justify" }}>
                         {t.consentText}
                     </div>
 

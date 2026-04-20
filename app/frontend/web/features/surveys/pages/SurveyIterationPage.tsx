@@ -568,7 +568,7 @@ export default function SurveyIterationPage() {
                     <h2 className="title">
                         {t.surveyComparisonTitle}
                     </h2>
-                    <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555" }}>
+                    <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
                         {t.selectionInstruction}
                     </p>
                     <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
