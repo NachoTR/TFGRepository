@@ -1,4 +1,4 @@
-import { useState } from "react"; 
+import { useEffect,useRef,useState } from "react"; 
 import { useUser } from "../../../context/user/useUser";
 import { useNavigate } from "react-router-dom";
 import { translations } from "../../../utils/i18n";
@@ -11,6 +11,7 @@ const textStyle: React.CSSProperties = {
     width: "100%",
     whiteSpace: "pre-line",
     hyphens: "auto",
+    textAlign: "justify",
 };
 
 export default function MainMenuPage() {
@@ -18,6 +19,8 @@ export default function MainMenuPage() {
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
     const { getLocalizedName } = useSurveyLocalization();
+    const cardRefs = useRef<HTMLDivElement[]>([]);
+    const [maxHeight, setMaxHeight] = useState(0);
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["userSurveyStatuses", userId],
@@ -37,6 +40,16 @@ export default function MainMenuPage() {
             default: return "gray";
         }
     }
+
+    useEffect(() => {
+        const updateMaxHeight = () => {
+            const heights = cardRefs.current.map(el => el?.offsetHeight || 0);
+            setMaxHeight(Math.max(...heights));
+        };
+
+       
+        requestAnimationFrame(updateMaxHeight);
+    }, [surveys, preferredLanguage]);
 
     function handleClick(survey: any) {
         if (survey.status === "completed") {
@@ -65,18 +78,18 @@ export default function MainMenuPage() {
         <div className="container">
             <div className="card">
                 <h2 className="title">{t.mainMenuTitle}</h2>
-                <h3 style={{ ...textStyle, marginBottom: "16px" }}>{allCompleted
-                    ? t.mainMenuAllSurveysCompleted
-                    : t.mainMenuSuggestion}</h3>
-                <div></div>
+                <h3 style={{ ...textStyle, marginBottom: "16px" }}>
+                    {allCompleted ? t.mainMenuAllSurveysCompleted : t.mainMenuSuggestion}
+                </h3>
+
                 <div
                     style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(2, 1fr)",
-                        gap: "16px",
+                        gridTemplateColumns: window.innerWidth < 400 ? "1fr" : "repeat(2, 1fr)",
+                        gap: "12px",
                     }}
                 >
-                    {surveys.map((survey: any) => {
+                    {surveys.map((survey, index) => {
                         const isHovered = hoveredSurveyId === survey.surveyId;
                         return (
                             <div
@@ -84,33 +97,62 @@ export default function MainMenuPage() {
                                 onClick={() => handleClick(survey)}
                                 onMouseEnter={() => setHoveredSurveyId(survey.surveyId)}
                                 onMouseLeave={() => setHoveredSurveyId(null)}
+                                ref={(el) => (cardRefs.current[index] = el!)}
                                 style={{
                                     border: "1px solid #ccc",
                                     borderRadius: "8px",
-                                    padding: "16px",
+                                    padding: "12px",
                                     cursor: "pointer",
                                     backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
                                     boxShadow: isHovered
                                         ? "0 4px 6px rgba(0, 0, 0, 0.1)"
                                         : "none",
                                     transition: "background-color 0.2s, box-shadow 0.2s",
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    minHeight: 120,
+                                    maxHeight: 180,
                                 }}
                             >
-                                <h3 style={{ marginBottom: "8px", fontWeight: "600" }}>{getLocalizedName(survey)}</h3>
+                                <div style={{ flex: 1 }}>
+                                    <h3
+                                        style={{
+                                            marginBottom: "8px",
+                                            fontWeight: "600",
+                                            wordBreak: "break-word",
+                                            overflowWrap: "break-word",
+                                        }}
+                                    >
+                                        {getLocalizedName(survey)}
+                                    </h3>
+                                </div>
+
                                 <div
                                     style={{
                                         display: "flex",
                                         justifyContent: "space-between",
                                         alignItems: "center",
+                                        marginTop: "8px",
+                                        flexWrap: "wrap",
+                                        gap: "6px",
                                     }}
                                 >
-                                    <span>{t.statusLabels[survey.status]}</span>
+                                    <span
+                                        style={{
+                                            wordBreak: "break-word",
+                                            overflowWrap: "break-word",
+                                            maxWidth: "calc(100% - 20px)",
+                                        }}
+                                    >
+                                        {t.statusLabels[survey.status]}
+                                    </span>
                                     <div
                                         style={{
                                             width: "12px",
                                             height: "12px",
                                             borderRadius: "50%",
                                             backgroundColor: getStatusColor(survey.status),
+                                            flexShrink: 0,
                                         }}
                                     />
                                 </div>

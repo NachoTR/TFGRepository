@@ -41,6 +41,7 @@ type TranslationKeys = {
 
     //Survey iteration text
     surveyComparisonTitle: string;
+    selectionInstruction: string;
     preferThis: string;
     iteration: string;
     cancelSurveyConfirm: string;
@@ -74,6 +75,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -91,11 +93,10 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Editar cuenta",
         deleteButton: "Eliminar cuenta",
         updateButton: "Actualizar datos",
-        deleteWarning: "Esta acción es irreversible. ¿Deseas continuar?",
 
 
         //Survey intro text
-        surveyInstructions: `A continuación, se le mostrará un máximo de 5 comparaciones (mínimo 4) donde en cada una ha de elegir qué audio de entre 2 prefiere. Para obtener resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo, similar al que utilizarías al escuchar música en un concierto. Si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
+        surveyInstructions: `A continuación, se le mostrará un máximo de 5 pares de comparaciones (mínimo 4) donde en cada una deberá elegir cuál de las dos versiones de un mismo audio, reproducido en diferentes entornos acústicos, prefiere. Todas las grabaciones se repiten al menos una vez para poder obtener el orden de preferencia. Para resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo y si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
         listeningMethodLabel: "Método de escucha",
         headphones: "Auriculares",
         speakers: "Altavoces",
@@ -103,7 +104,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Acceder a encuesta",
 
         //Survey iteration text
-        surveyComparisonTitle: "Seleccione qué audio prefiere",
+        surveyComparisonTitle: "Seleccione qué versión prefiere",
+        selectionInstruction: "Seleccione uno de los círculos para escuchar una de las versiones de la canción. Una vez tenga claro cuál prefiere, pulse el botón de comparación siguiente (o seleccione comparación anterior si se equivocó)",
         preferThis: "Prefiero este",
         iteration: "Iteración",
         cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
@@ -136,6 +138,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
+        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
@@ -153,10 +156,9 @@ export const translations: Record<Language, TranslationKeys> = {
         editTitle: "Edit account",
         deleteButton: "Delete account",
         updateButton: "Update data",
-        deleteWarning: "This action is irreversible. Do you want to continue?",
 
         // Survey intro text
-        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two audio clips you prefer. To obtain more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
@@ -164,7 +166,8 @@ export const translations: Record<Language, TranslationKeys> = {
         startSurvey: "Access to survey",
 
         //Survey iteration text
-        surveyComparisonTitle: "Select which audio you prefer",
+        surveyComparisonTitle: "Select which version you prefer",
+        selectionInstruction: "Select one of the circles to listen to one of the versions of the song. Once you know which one you prefer, press the next comparison button (or select previous comparison if you made a mistake)",
         preferThis: "I prefer this one",
         iteration: "Iteration",
         cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
