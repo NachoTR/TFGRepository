@@ -86,6 +86,9 @@ export default function SurveyIterationPage() {
     const resolveUrl = (url: string): string =>
         audioCacheRef.current.get(url) ?? url;
 
+    const [audiosReady, setAudiosReady] = useState(false);
+    const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
     // Pre-fetch all 4 audio files as blobs on mount.
     // This runs every time surveyId changes (page refresh / navigating between
     // surveys) so the cache is always consistent with the current survey.
@@ -145,8 +148,85 @@ export default function SurveyIterationPage() {
     // Lock buttons until next pair are ready
     const lockButtons = () => {
         setButtonsLocked(true);
-        setTimeout(() => setButtonsLocked(false), 1250);
+        setAudiosReady(false);
+
+        // Clear previous timeout if exists
+        if (loadingTimeoutRef.current) {
+            clearTimeout(loadingTimeoutRef.current);
+        }
+
+        // Set minimum 1250ms timeout
+        loadingTimeoutRef.current = setTimeout(() => {
+            // Only re-enable if audios are ready
+            if (audiosReady) {
+                setButtonsLocked(false);
+            }
+            loadingTimeoutRef.current = null;
+        }, 1250);
     };
+
+    // Monitor when both audios are ready to play
+    useEffect(() => {
+        const leftEl = audioLeftRef.current;
+        const rightEl = audioRightRef.current;
+
+        if (!leftEl || !rightEl || !left || !right) {
+            setAudiosReady(false);
+            return;
+        }
+
+        let leftReady = false;
+        let rightReady = false;
+
+        const checkBothReady = () => {
+            if (leftReady && rightReady) {
+                setAudiosReady(true);
+                // If minimum timeout has already passed, unlock buttons immediately
+                if (!loadingTimeoutRef.current && buttonsLocked) {
+                    setButtonsLocked(false);
+                }
+            }
+        };
+
+        const onLeftCanPlay = () => {
+            leftReady = true;
+            checkBothReady();
+        };
+
+        const onRightCanPlay = () => {
+            rightReady = true;
+            checkBothReady();
+        };
+
+        // Check current ready state
+        if (leftEl.readyState >= 2) {
+            leftReady = true;
+        } else {
+            leftEl.addEventListener('canplay', onLeftCanPlay, { once: true });
+        }
+
+        if (rightEl.readyState >= 2) {
+            rightReady = true;
+        } else {
+            rightEl.addEventListener('canplay', onRightCanPlay, { once: true });
+        }
+
+        checkBothReady();
+
+        return () => {
+            leftEl.removeEventListener('canplay', onLeftCanPlay);
+            rightEl.removeEventListener('canplay', onRightCanPlay);
+        };
+    }, [left, right, buttonsLocked]);
+
+    // Clean up timeout on unmount 
+    useEffect(() => {
+        return () => {
+            if (loadingTimeoutRef.current) {
+                clearTimeout(loadingTimeoutRef.current);
+            }
+        };
+    }, []);
 
     // Save current playback time for continuity
     const captureCurrentTime = () => {
@@ -499,7 +579,7 @@ export default function SurveyIterationPage() {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
 
-    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
+    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
 
     const actionButtonStyle = (
