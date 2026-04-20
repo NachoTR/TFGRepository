@@ -461,6 +461,40 @@ export default function SurveyIterationPage() {
         setSelected(null);
     };
 
+    //  Dynamic button order based on single vs multi column layout 
+    const buttonContainerRef = useRef<HTMLDivElement>(null);
+    const [isSingleColumn, setIsSingleColumn] = useState(false);
+
+    useEffect(() => {
+        const container = buttonContainerRef.current;
+        if (!container) return;
+
+        const checkColumnLayout = () => {
+            // Get all direct button children (the buttons inside the container)
+            const buttons = Array.from(container.children) as HTMLElement[];
+            if (buttons.length < 2) return;
+
+            const firstTop = buttons[0].getBoundingClientRect().top;
+            const secondTop = buttons[1].getBoundingClientRect().top;
+            // If the second button is not on the same row (top differs significantly), it's single column.
+            const single = Math.abs(secondTop - firstTop) > 5; // tolerance for subpixel differences
+            setIsSingleColumn(single);
+        };
+
+        // Initial check after layout
+        const rafId = requestAnimationFrame(checkColumnLayout);
+        // Observe resize of the container
+        const resizeObserver = new ResizeObserver(() => {
+            requestAnimationFrame(checkColumnLayout);
+        });
+        resizeObserver.observe(container);
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            resizeObserver.disconnect();
+        };
+    }, [left, right]); // re-run when content changes (e.g., after next/back)
+
     if (!left || !right) {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
@@ -477,6 +511,54 @@ export default function SurveyIterationPage() {
         cursor: disabled ? "not-allowed" : "pointer",
         ...extra,
     });
+
+    // Define button metadata
+    const prevButton = {
+        key: "prev",
+        label: t.previousComparison,
+        onClick: handleGoBack,
+        disabled: currentIteration <= 1 || isInputDisabled,
+        className: "btn px-2.5 py-1",
+        style: actionButtonStyle(currentIteration <= 1 || isInputDisabled),
+    };
+
+    const nextButton = {
+        key: "next",
+        label: t.nextComparison,
+        onClick: handleNext,
+        disabled: !selected || isInputDisabled,
+        className: "btn px-2.5 py-1",
+        style: actionButtonStyle(!selected || isInputDisabled),
+    };
+
+    const stopButton = {
+        key: "stop",
+        label: t.stopAndMute,
+        onClick: handleStopAndMute,
+        disabled: !selected || isInputDisabled,
+        className: "yellowbtn px-2.5 py-1",
+        style: actionButtonStyle(!selected || isInputDisabled),
+    };
+
+    const cancelButton = {
+        key: "cancel",
+        label: t.cancelSurvey,
+        onClick: handleCancel,
+        disabled: isInputDisabled,
+        className: "redbtn px-2.5 py-1",
+        style: actionButtonStyle(isInputDisabled),
+    };
+
+    // Order depends on layout: single column -> [next, prev, stop, cancel]; multi column -> [prev, next, stop, cancel]
+    const getOrderedButtons = () => {
+        if (isSingleColumn) {
+            return [nextButton, prevButton, stopButton, cancelButton];
+        } else {
+            return [prevButton, nextButton, stopButton, cancelButton];
+        }
+    };
+
+   
 
     return (
         <div className="container">
@@ -538,6 +620,7 @@ export default function SurveyIterationPage() {
                     </div>
 
                     <div
+                        ref={buttonContainerRef}
                         style={{
                             display: "flex",
                             flexWrap: "wrap",
@@ -549,38 +632,17 @@ export default function SurveyIterationPage() {
                             marginRight: "auto",
                         }}
                     >
-                        <button
-                            onClick={handleGoBack}
-                            disabled={currentIteration <= 1 || isInputDisabled}
-                            className="btn px-2.5 py-1"
-                            style={actionButtonStyle(currentIteration <= 1 || isInputDisabled)}
-                        >
-                            {t.previousComparison}
-                        </button>
-                        <button
-                            onClick={handleNext}
-                            disabled={!selected || isInputDisabled}
-                            className="btn px-2.5 py-1"
-                            style={actionButtonStyle(!selected || isInputDisabled)}
-                        >
-                            {t.nextComparison}
-                        </button>
-                        <button
-                            onClick={handleStopAndMute}
-                            disabled={!selected || isInputDisabled}
-                            className="yellowbtn px-2.5 py-1"
-                            style={actionButtonStyle(!selected || isInputDisabled)}
-                        >
-                            {t.stopAndMute}
-                        </button>
-                        <button
-                            onClick={handleCancel}
-                            disabled={isInputDisabled}
-                            className="redbtn px-2.5 py-1"
-                            style={actionButtonStyle(isInputDisabled)}
-                        >
-                            {t.cancelSurvey}
-                        </button>
+                        {getOrderedButtons().map((btn) => (
+                            <button
+                                key={btn.key}
+                                onClick={btn.onClick}
+                                disabled={btn.disabled}
+                                className={btn.className}
+                                style={btn.style}
+                            >
+                                {btn.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
             </div>
