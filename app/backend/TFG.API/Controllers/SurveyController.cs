@@ -17,13 +17,16 @@ namespace TFG.API.Controllers
         private readonly IGoBackUseCase _goBack;
         private readonly ICancelProgressUseCase _cancelProgress;
         private readonly IGetUserSurveyStatusesUseCase _getUserSurveyStatusesUseCase;
+        private readonly IGetSurveyAudioUrlsUseCase _getSurveyAudioUrlsUseCase;
 
         public SurveysController(
             IGetNextComparisonUseCase getNextComparison,
             IRecordChoiceUseCase recordChoice,
             IGoBackUseCase goBack,
             ICancelProgressUseCase cancelProgress,
-            IGetUserSurveyStatusesUseCase getUserSurveyStatusesUseCase
+            IGetUserSurveyStatusesUseCase getUserSurveyStatusesUseCase,
+            IGetSurveyAudioUrlsUseCase getSurveyAudioUrlsUseCase
+
         )
         {
             _getNextComparison = getNextComparison;
@@ -31,6 +34,7 @@ namespace TFG.API.Controllers
             _goBack = goBack;
             _cancelProgress = cancelProgress;
             _getUserSurveyStatusesUseCase = getUserSurveyStatusesUseCase;
+            _getSurveyAudioUrlsUseCase = getSurveyAudioUrlsUseCase;
         }
 
         [HttpPost("{surveyId}/next-comparison")]
@@ -80,10 +84,18 @@ namespace TFG.API.Controllers
         [HttpGet("get-user-survey-statuses/{userId}")]
         public async Task<IActionResult> GetUserSurveyStatuses(string userId)
         {
-
             Guid guid = GuidParser.ParseOrThrow(userId);
 
             var response = await _getUserSurveyStatusesUseCase.ExecuteAsync(guid);
+            return Ok(response);
+        }
+
+        [HttpGet("{surveyId}/audio-urls")]
+        public async Task<IActionResult> GetSurveyAudioUrls(string surveyId)
+        {
+            int parsedSurveyId = ParseintOrThrow(surveyId);
+
+            var response = await _getSurveyAudioUrlsUseCase.ExecuteAsync(parsedSurveyId);
             return Ok(response);
         }
 
@@ -102,5 +114,6 @@ namespace TFG.API.Controllers
             return intId;
 
         }
+
     }
 }
