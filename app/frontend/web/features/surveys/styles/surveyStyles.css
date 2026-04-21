@@ -4,3 +4,13 @@
 .yellowbtn {
     @apply bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition;
 }
+
+
+audio::-webkit-media-controls-volume-slider,
+audio::-webkit-media-controls-mute-button {
+    display: none !important;
+}
+
+audio::-webkit-media-controls-volume-slider-container {
+    display: none !important;
+}

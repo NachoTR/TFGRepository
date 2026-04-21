@@ -36,8 +36,7 @@ type TranslationKeys = {
     speakers: string
     other: string
     startSurvey: string
-    pageNotFound: string
-    anotherTabOpen: string
+    volumeTestInfo: string 
 
     //Survey iteration text
     surveyComparisonTitle: string;
@@ -55,6 +54,9 @@ type TranslationKeys = {
     invalidSurveyId: string;
     userNotFound: string;
     serverError: string;
+
+    pageNotFound: string
+    anotherTabOpen: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -102,6 +104,7 @@ export const translations: Record<Language, TranslationKeys> = {
         speakers: "Altavoces",
         other: "Otro",
         startSurvey: "Acceder a encuesta",
+        volumeTestInfo: "(Este audio es solo una referencia para ajustar el volumen. No está relacionado con la encuesta.)",
 
         //Survey iteration text
         surveyComparisonTitle: "Seleccione qué versión prefiere",
@@ -158,12 +161,13 @@ export const translations: Record<Language, TranslationKeys> = {
         updateButton: "Update data",
 
         // Survey intro text
-        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level and if it is possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
         other: "Other",
         startSurvey: "Access to survey",
+        volumeTestInfo: "(This audio is only a reference to adjust the volume. It is not related to the survey.)",
 
         //Survey iteration text
         surveyComparisonTitle: "Select which version you prefer",
