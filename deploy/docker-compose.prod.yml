@@ -28,7 +28,7 @@ services:
       context: ..
       dockerfile: deploy/app/frontend/Dockerfile
       args:
-        - VITE_API_BASE=http://158.42.17.59:5000/api/v1
+        - VITE_API_BASE=/api/v1
     container_name: frontend_web
     depends_on:
       - backend
