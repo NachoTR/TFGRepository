@@ -11,8 +11,6 @@ services:
       MYSQL_DATABASE: tfg_prod
     volumes:
       - db_data:/var/lib/mysql
-    ports:
-      - "3306:3306"
 
   backend:
     build:
@@ -24,8 +22,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__DefaultConnection=server=db;port=3306;database=tfg_prod;user=root;password=AcusV1rtAcoustir7
-    ports:
-      - "5000:8080"
 
   frontend:
     build:
