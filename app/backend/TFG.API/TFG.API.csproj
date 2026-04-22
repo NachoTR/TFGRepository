@@ -6,13 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Remove="appsettings.Development(Server).json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="appsettings.Development%28Server%29.json" />
-  </ItemGroup>
+  
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
