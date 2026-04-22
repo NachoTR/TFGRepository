@@ -10,6 +10,6 @@ namespace TFG.Application.DTOs.APIs.Requests
     {
 
         public string PreferredLanguage { get; set; }
-        public List<string> MusicalGenres { get; set; } = new List<string>();
+        public List<int> MusicalGenreIds { get; set; } = new List<int>();
     }
 }

@@ -10,6 +10,6 @@ namespace TFG.Domain.Interfaces
     public interface IMusicalGenreRepository
     {
         Task<IEnumerable<MusicalGenre>> GetAllAsync();
-        Task<IEnumerable<MusicalGenre>> GetByNamesAsync(IEnumerable<string> names);
+        Task<IEnumerable<MusicalGenre>> GetByIdsAsync(IEnumerable<int> ids);
     }
 }

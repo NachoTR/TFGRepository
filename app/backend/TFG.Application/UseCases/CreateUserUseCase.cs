@@ -33,13 +33,9 @@ namespace TFG.Application.UseCases
             var user = UserDTOMapper.FromCreateRequestToDomain(userId, request);
 
             // Resolve genres from DB
-            var genres = await _musicalGenreRepository.GetByNamesAsync(request.MusicalGenres);
-
-            // Validation: ensure all requested genres exist
-            var requested = request.MusicalGenres.Select(x => x.Trim()).ToHashSet();
-            var found = genres.Select(g => g.NameEs).ToHashSet();
-
-            if (found.Count != requested.Count)
+            var genres = await _musicalGenreRepository.GetByIdsAsync(request.MusicalGenreIds);
+         
+            if (genres.Count() != request.MusicalGenreIds.Count())
             {
                 throw MusicalGenreHttpExceptionMessages.InvalidGenres();
             }

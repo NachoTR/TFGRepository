@@ -19,10 +19,9 @@ namespace TFG.Application.UseCases.Surveys
     // models while keeping engagement high (genre preference respected).
     //
     // Ordering pipeline:
-    //  1. Group surveys into [preferred-genre | other-genre].
-    //  2. Within each group, split further into [in-progress | not-completed].
-    //  3. Sort each sub-group by the scoring formula (highest score first).
-    //  4. Append completed surveys at the very bottom.
+    //  1. Group surveys into [preferred-genres | other-genres].
+    //  2. Sort each sub-group by the scoring formula (highest score first).
+    //  3. Append completed surveys at the very bottom.
     //
     // Scoring formula within each sub-group:
     //
@@ -106,9 +105,10 @@ namespace TFG.Application.UseCases.Surveys
                         Score: scores.GetValueOrDefault(s.Id, 1.0)
                     );
                 })
-                .OrderBy(e => e.IsCompleted ? 1 : 0)           // completed → bottom
-                .ThenByDescending(e => e.IsPreferred ? 1 : 0)  // preferred genres first
-                .ThenByDescending(e => e.Score)                 // then by formula score
+                .OrderBy(e => e.IsCompleted ? 1 : 0)   // completed → bottom
+                .ThenByDescending(e => e.IsPreferred)  // preferred genres first
+                .ThenByDescending(e => e.Score)        // then by formula score
+                .ThenBy(e => e.SurveyId)
                 .Select(e => new UserSurveyStatusDTO
                 {
                     SurveyId = e.SurveyId,
