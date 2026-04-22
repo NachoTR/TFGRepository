@@ -34,6 +34,12 @@ namespace TFG.Application.Mappers
                preferredLanguage
             );
 
+            // Preserve existing musical genres
+            if (existingUser.MusicalGenres != null && existingUser.MusicalGenres.Any())
+            {
+                updatedUser.AddMultipleGenres(existingUser.MusicalGenres);
+            }
+
             return updatedUser;
         }
 
