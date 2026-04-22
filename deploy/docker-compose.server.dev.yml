@@ -20,7 +20,7 @@ services:
     depends_on:
       - db
     environment:
-      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_ENVIRONMENT=Development(Server)
       - ConnectionStrings__DefaultConnection=server=db;port=3306;database=tfg_prod;user=root;password=AcusV1rtAcoustir7
 
   frontend:
