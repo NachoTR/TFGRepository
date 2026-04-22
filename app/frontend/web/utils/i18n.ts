@@ -36,8 +36,7 @@ type TranslationKeys = {
     speakers: string
     other: string
     startSurvey: string
-    pageNotFound: string
-    anotherTabOpen: string
+    volumeTestInfo: string 
 
     //Survey iteration text
     surveyComparisonTitle: string;
@@ -55,6 +54,9 @@ type TranslationKeys = {
     invalidSurveyId: string;
     userNotFound: string;
     serverError: string;
+
+    pageNotFound: string
+    anotherTabOpen: string
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -75,11 +77,11 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
-        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
-        mainMenuSuggestion: "Para maximizar la obtención de información relevante para el TFG, le sugerimos realizar las encuestas no completadas en el siguiente orden (dicho orden puede cambiar variar al entrar de nuevo en la página)",
+        mainMenuSuggestion: "Para maximizar la obtención de información relevante para el TFG, le sugerimos realizar las encuestas no completadas en el siguiente orden (dicho orden puede variar al entrar de nuevo en la página). Puede realizar tantas encuestas como desee. Cada una que complete aporta más información valiosa para la investigación.",
         mainMenuAllSurveysCompleted: "Ha completado todas las encuestas. ¡Muchas gracias por su participación!",
         surveyAlreadyCompletedWarning:
             "Ya realizó esta encuesta. ¿Está seguro de que quiere volver a hacerla? Los resultados anteriores se mantendrán a menos que finalice por completo el nuevo intento.",
@@ -102,6 +104,7 @@ export const translations: Record<Language, TranslationKeys> = {
         speakers: "Altavoces",
         other: "Otro",
         startSurvey: "Acceder a encuesta",
+        volumeTestInfo: "(Este audio es solo una referencia para ajustar el volumen. No está relacionado con la encuesta.)",
 
         //Survey iteration text
         surveyComparisonTitle: "Seleccione qué versión prefiere",
@@ -138,11 +141,11 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
-        deleteWarning: "Deleting your account will erase all collected information and your musical preferences.This information is valuable for the research. Are you sure you want to continue?",
+        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
 
         // Main menu
         mainMenuTitle: "Main menu",
-        mainMenuSuggestion: "To maximize the retrieval of relevant information for the Bachelor's Thesis, we suggest completing the uncompleted surveys in the following order (this order may change each time you enter the page)",
+        mainMenuSuggestion: "To maximize the retrieval of relevant information for the Bachelor's Thesis, we suggest completing the uncompleted surveys in the following order (this order may change each time you enter the page). You may complete as many surveys as you wish. Each one you complete provides more valuable information for the research.",
         mainMenuAllSurveysCompleted: "You have completed all surveys. Thank you very much for your participation!",
         surveyAlreadyCompletedWarning:
             "You have already completed this survey. Are you sure you want to take it again? Previous results will be kept unless you fully complete the new attempt.",
@@ -158,12 +161,13 @@ export const translations: Record<Language, TranslationKeys> = {
         updateButton: "Update data",
 
         // Survey intro text
-        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level similar to what you would use when listening to music at a concert. If possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level and if it is possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
         other: "Other",
         startSurvey: "Access to survey",
+        volumeTestInfo: "(This audio is only a reference to adjust the volume. It is not related to the survey.)",
 
         //Survey iteration text
         surveyComparisonTitle: "Select which version you prefer",

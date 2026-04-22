@@ -32,6 +32,6 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 
 # Copy audios folder
-COPY ../../app/audios /audios/
+COPY app/audios /audios/
 
 ENTRYPOINT ["dotnet", "TFG.API.dll"]

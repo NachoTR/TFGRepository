@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
 import { getUserSurveyStatuses } from "../../../api/surveys";
@@ -8,6 +8,7 @@ import { ROUTES } from "../../../routes/routes";
 import { useErrorHandler } from "../../../hooks/useErrorHandler";
 import { HttpError } from "../../../api/apiClient";
 import { useSurveyLocalization } from "../../../hooks/useSurveyLocalization";
+import "../styles/surveyStyles.css";
 
 
 export function SurveyIntroPage() {
@@ -24,6 +25,10 @@ export function SurveyIntroPage() {
         queryFn: () => getUserSurveyStatuses(userId!),
         enabled: !!userId,
     });
+
+    const volumeTestAudio = new URL("../components/audio/volume-test.mp3", import.meta.url).href;
+
+    const audioRef = useRef(null);
 
     const surveys = data?.userSurveyStatuses ?? [];
 
@@ -61,6 +66,19 @@ export function SurveyIntroPage() {
                     {getLocalizedName(survey)}
                 </h2>
 
+                <div style={{ marginBottom: 20 }}>
+                    <audio
+                        controls
+                        preload="auto"
+                        style={{ width: "100%" }}
+                    >
+                        <source src={volumeTestAudio} type="audio/mpeg" />
+                    </audio>
+
+                    <p style={{ marginTop: 8, fontSize: "1rem", color: "#666", textAlign: "justify", hyphens: "auto", justifyContent: "center", display: "flex", alignItems: "center" }}>
+                        {t.volumeTestInfo}
+                    </p>
+                </div>
 
                 <p style={{ whiteSpace: "pre-line", marginBottom: 20, textAlign: "justify", hyphens: "auto" }}>
                     {t.surveyInstructions}
