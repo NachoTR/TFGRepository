@@ -53,6 +53,7 @@ namespace TFG.Application.Mappers
 
             var musicalGenres = user.MusicalGenres.Select(g => new MusicalGenreDTO
             {
+                MusicalGenreId = g.Id,
                 NameEs = g.NameEs,
                 NameEn = g.NameEn
             }).ToList();

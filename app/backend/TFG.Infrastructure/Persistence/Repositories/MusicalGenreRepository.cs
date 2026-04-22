@@ -24,11 +24,11 @@ namespace TFG.Infrastructure.Persistence.Repositories
             return await _context.MusicalGenres.ToListAsync();
         }
 
-        public async Task<IEnumerable<MusicalGenre>> GetByNamesAsync(IEnumerable<string> names)
+        public async Task<IEnumerable<MusicalGenre>> GetByIdsAsync(IEnumerable<int> ids)
         {
             return await _context.MusicalGenres
-              .Where(g => names.Contains(g.NameEs) || names.Contains(g.NameEn))
-              .ToListAsync();
+                .Where(g => ids.Contains(g.Id))
+                .ToListAsync();
         }
 
 

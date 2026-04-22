@@ -41,7 +41,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
             var request = new CreateUserRequest
             {
                 PreferredLanguage = "es",
-                MusicalGenres = new List<string> { "Rock" }
+                MusicalGenreIds = rockGenre.Id != 0 ? new List<int> { rockGenre.Id } : new List<int>()
             };
 
             var response = await _client.PostAsJsonAsync("/api/v1/users", request);
