@@ -112,8 +112,8 @@ export const translations: Record<Language, TranslationKeys> = {
         preferThis: "Prefiero este",
         iteration: "Iteración",
         cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
-        previousComparison: "⭠ Comparación anterior",
-        nextComparison: "Siguiente comparación ⭢",
+        previousComparison: "← Comparación anterior",
+        nextComparison: "Siguiente comparación →",
         cancelSurvey: "Cancelar encuesta",
         stopAndMute: "Detener y silenciar",
 
@@ -175,8 +175,8 @@ export const translations: Record<Language, TranslationKeys> = {
         preferThis: "I prefer this one",
         iteration: "Iteration",
         cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
-        previousComparison: "⭠ Previous comparison",
-        nextComparison: "Next comparison ⭢",
+        previousComparison: "← Previous comparison",
+        nextComparison: "Next comparison →",
         cancelSurvey: "Cancel survey",
         stopAndMute: "Stop and mute",
 
