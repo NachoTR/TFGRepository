@@ -15,7 +15,7 @@ namespace TFG.BackendTests.Common.API.Fakes.UseCases
         {
             return Task.FromResult(new ObtainAllMusicalGenresResponse
             {
-                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO { NameEn = "rock", NameEs = "rock" }, new MusicalGenreDTO { NameEn = "pop", NameEs = "pop" } }
+                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO {MusicalGenreId = 1, NameEn = "rock", NameEs = "rock" }, new MusicalGenreDTO { MusicalGenreId = 2, NameEn = "pop", NameEs = "pop" } }
             });
         }
     }

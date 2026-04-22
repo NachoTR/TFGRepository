@@ -20,6 +20,7 @@ namespace TFG.Application.Mappers
             {
                 response.MusicalGenres.Add(new MusicalGenreDTO
                 {
+                    MusicalGenreId = genre.Id,
                     NameEs = genre.NameEs,
                     NameEn = genre.NameEn
                 });

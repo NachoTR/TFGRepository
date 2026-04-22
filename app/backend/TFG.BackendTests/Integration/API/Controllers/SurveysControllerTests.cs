@@ -110,7 +110,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
         {
             var (userId,surveyId) = await Seed();
 
-            var response = await _client.GetAsync($"/api/v1/surveys/get-user-survey-statuses/{userId}");
+            var response = await _client.GetAsync($"/api/v1/surveys/user-survey-statuses/{userId}");
 
             var content = await response.Content.ReadAsStringAsync();
 
@@ -123,7 +123,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
         public async Task GetUserSurveyStatuses_InvalidUserId_ShouldThrow()
         {
 
-            var response = await _client.GetAsync($"/api/v1/surveys/get-user-survey-statuses/invalid");
+            var response = await _client.GetAsync($"/api/v1/surveys/user-survey-statuses/invalid");
 
             var content = await response.Content.ReadAsStringAsync();
 
