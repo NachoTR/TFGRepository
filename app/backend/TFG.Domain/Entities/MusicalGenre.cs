@@ -9,12 +9,14 @@ namespace TFG.Domain.Entities
     public class MusicalGenre
     {
         public int Id { get; private set; }
-        public string MusicalGenreName { get; private set; }
+        public string NameEs { get; private set; }
+        public string NameEn { get; private set; }
 
-        public MusicalGenre(int id, string name)
+        public MusicalGenre(int id, string nameEs, string nameEn)
         {
             Id = id;
-            MusicalGenreName = name;
+            NameEs = nameEs;
+            NameEn = nameEn;
         }
 
         private MusicalGenre() { } // EF Core

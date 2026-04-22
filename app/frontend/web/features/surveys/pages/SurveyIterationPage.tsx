@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "../../../context/user/useUser";
 import { translations } from "../../../utils/i18n";
-import { getNextComparison, recordChoice, goBack, cancelSurveyProgress } from "../../../api/surveys";
+import { getNextComparison, recordChoice, goBack, cancelSurveyProgress, getSurveyAudioUrls } from "../../../api/surveys";
 import { ROUTES } from "../../../routes/routes";
 import "../styles/surveyStyles.css";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -75,6 +75,70 @@ export default function SurveyIterationPage() {
     // Flag to detect seamless forward transitions (NEXT only)
     const seamlessRef = useRef(false);
 
+    // Map from server URL → blob object URL.  Built once per page mount.
+    // Using a ref so reads inside callbacks always see the latest value without
+    // triggering re-renders.
+    const audioCacheRef = useRef<Map<string, string>>(new Map());
+
+    // Resolve a server URL to its cached blob URL.
+    // Falls back to the original URL if the cache is not yet populated
+    // (e.g. on the very first comparison while blobs are still downloading).
+    const resolveUrl = (url: string): string =>
+        audioCacheRef.current.get(url) ?? url;
+
+    const [audiosReady, setAudiosReady] = useState(false);
+    const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Pre-fetch all 4 audio files as blobs on mount.
+    // This runs every time surveyId changes (page refresh / navigating between
+    // surveys) so the cache is always consistent with the current survey.
+    useEffect(() => {
+        if (!surveyId) return;
+
+        let cancelled = false;
+        const localBlobUrls: string[] = [];
+
+        const prefetchAudios = async () => {
+            try {
+                const { audioUrls } = await getSurveyAudioUrls(surveyId);
+
+                await Promise.all(
+                    audioUrls.map(async (serverUrl) => {
+                        if (cancelled) return;
+                        try {
+                            const res = await fetch(serverUrl);
+                            if (!res.ok || cancelled) return;
+                            const blob = await res.blob();
+                            if (cancelled) return;
+                            const blobUrl = URL.createObjectURL(blob);
+                            localBlobUrls.push(blobUrl);
+                            audioCacheRef.current.set(serverUrl, blobUrl);
+                        } catch {
+                            // Network failure for one audio: silently ignore,
+                            // the server URL fallback in resolveUrl() handles it.
+                        }
+                    })
+                );
+            } catch {
+                // If the new endpoint is unavailable we degrade gracefully to
+                // direct server URLs (original behaviour).
+            }
+        };
+
+        // Clear any previous survey's cache before starting
+        audioCacheRef.current.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+        audioCacheRef.current = new Map();
+
+        prefetchAudios();
+
+        return () => {
+            cancelled = true;
+            // Revoke blob URLs created during this mount's prefetch
+            localBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+            audioCacheRef.current = new Map();
+        };
+    }, [surveyId]);
+
     if (!surveyId) {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
@@ -84,8 +148,85 @@ export default function SurveyIterationPage() {
     // Lock buttons until next pair are ready
     const lockButtons = () => {
         setButtonsLocked(true);
-        setTimeout(() => setButtonsLocked(false), 1250);
+        setAudiosReady(false);
+
+        // Clear previous timeout if exists
+        if (loadingTimeoutRef.current) {
+            clearTimeout(loadingTimeoutRef.current);
+        }
+
+        // Set minimum 1250ms timeout
+        loadingTimeoutRef.current = setTimeout(() => {
+            // Only re-enable if audios are ready
+            if (audiosReady) {
+                setButtonsLocked(false);
+            }
+            loadingTimeoutRef.current = null;
+        }, 1250);
     };
+
+    // Monitor when both audios are ready to play
+    useEffect(() => {
+        const leftEl = audioLeftRef.current;
+        const rightEl = audioRightRef.current;
+
+        if (!leftEl || !rightEl || !left || !right) {
+            setAudiosReady(false);
+            return;
+        }
+
+        let leftReady = false;
+        let rightReady = false;
+
+        const checkBothReady = () => {
+            if (leftReady && rightReady) {
+                setAudiosReady(true);
+                // If minimum timeout has already passed, unlock buttons immediately
+                if (!loadingTimeoutRef.current && buttonsLocked) {
+                    setButtonsLocked(false);
+                }
+            }
+        };
+
+        const onLeftCanPlay = () => {
+            leftReady = true;
+            checkBothReady();
+        };
+
+        const onRightCanPlay = () => {
+            rightReady = true;
+            checkBothReady();
+        };
+
+        // Check current ready state
+        if (leftEl.readyState >= 2) {
+            leftReady = true;
+        } else {
+            leftEl.addEventListener('canplay', onLeftCanPlay, { once: true });
+        }
+
+        if (rightEl.readyState >= 2) {
+            rightReady = true;
+        } else {
+            rightEl.addEventListener('canplay', onRightCanPlay, { once: true });
+        }
+
+        checkBothReady();
+
+        return () => {
+            leftEl.removeEventListener('canplay', onLeftCanPlay);
+            rightEl.removeEventListener('canplay', onRightCanPlay);
+        };
+    }, [left, right, buttonsLocked]);
+
+    // Clean up timeout on unmount 
+    useEffect(() => {
+        return () => {
+            if (loadingTimeoutRef.current) {
+                clearTimeout(loadingTimeoutRef.current);
+            }
+        };
+    }, []);
 
     // Save current playback time for continuity
     const captureCurrentTime = () => {
@@ -104,6 +245,10 @@ export default function SurveyIterationPage() {
         // Store current playback time so the previous comparison resumes seamlessly
         captureCurrentTime();
 
+        // Resolve server URLs → cached blob URLs (or original if not cached yet)
+        const resolvedLeft = resolveUrl(dataFromQuery.leftAudioUrl ?? "");
+        const resolvedRight = resolveUrl(dataFromQuery.rightAudioUrl ?? "");
+
         // SEAMLESS TRANSITION LOGIC (eliminates jarring pause on NEXT)
         // The preload elements were already fully buffered in the previous step.
         // When the new pair matches exactly what was preloaded, we swap the DOM
@@ -113,8 +258,8 @@ export default function SurveyIterationPage() {
             preloadLeftRef.current &&
             preloadRightRef.current &&
             preloadLeftRef.current.src &&
-            preloadLeftRef.current.src === (dataFromQuery.leftAudioUrl || "") &&
-            preloadRightRef.current.src === (dataFromQuery.rightAudioUrl || "");
+            preloadLeftRef.current.src === resolvedLeft &&
+            preloadRightRef.current.src === resolvedRight;
 
         if (isSeamlessSwitch) {
             const leftAudio = audioLeftRef.current;
@@ -132,16 +277,16 @@ export default function SurveyIterationPage() {
         // Preload the pair AFTER the current one (using the swapped preload slot)
         if (dataFromQuery.hasNext && preloadLeftRef.current && preloadRightRef.current) {
             if (dataFromQuery.nextLeftUrl) {
-                preloadLeftRef.current.src = dataFromQuery.nextLeftUrl;
+                preloadLeftRef.current.src = resolveUrl(dataFromQuery.nextLeftUrl);
                 preloadLeftRef.current.load();
             }
             if (dataFromQuery.nextRightUrl) {
-                preloadRightRef.current.src = dataFromQuery.nextRightUrl;
+                preloadRightRef.current.src = resolveUrl(dataFromQuery.nextRightUrl);
                 preloadRightRef.current.load();
             }
         }
-        setLeft(dataFromQuery.leftAudioUrl);
-        setRight(dataFromQuery.rightAudioUrl);
+        setLeft(resolvedLeft);
+        setRight(resolvedRight);
         setCurrentIteration(dataFromQuery.currentIteration);
 
 
@@ -396,11 +541,45 @@ export default function SurveyIterationPage() {
         setSelected(null);
     };
 
+    //  Dynamic button order based on single vs multi column layout 
+    const buttonContainerRef = useRef<HTMLDivElement>(null);
+    const [isSingleColumn, setIsSingleColumn] = useState(false);
+
+    useEffect(() => {
+        const container = buttonContainerRef.current;
+        if (!container) return;
+
+        const checkColumnLayout = () => {
+            // Get all direct button children (the buttons inside the container)
+            const buttons = Array.from(container.children) as HTMLElement[];
+            if (buttons.length < 2) return;
+
+            const firstTop = buttons[0].getBoundingClientRect().top;
+            const secondTop = buttons[1].getBoundingClientRect().top;
+            // If the second button is not on the same row (top differs significantly), it's single column.
+            const single = Math.abs(secondTop - firstTop) > 5; // tolerance for subpixel differences
+            setIsSingleColumn(single);
+        };
+
+        // Initial check after layout
+        const rafId = requestAnimationFrame(checkColumnLayout);
+        // Observe resize of the container
+        const resizeObserver = new ResizeObserver(() => {
+            requestAnimationFrame(checkColumnLayout);
+        });
+        resizeObserver.observe(container);
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            resizeObserver.disconnect();
+        };
+    }, [left, right]); // re-run when content changes (e.g., after next/back)
+
     if (!left || !right) {
         return <div className="container"><div className="card">{t.loading}</div></div>;
     }
 
-    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
+    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
 
     const actionButtonStyle = (
@@ -413,6 +592,54 @@ export default function SurveyIterationPage() {
         ...extra,
     });
 
+    // Define button metadata
+    const prevButton = {
+        key: "prev",
+        label: t.previousComparison,
+        onClick: handleGoBack,
+        disabled: currentIteration <= 1 || isInputDisabled,
+        className: "btn px-2.5 py-1",
+        style: actionButtonStyle(currentIteration <= 1 || isInputDisabled),
+    };
+
+    const nextButton = {
+        key: "next",
+        label: t.nextComparison,
+        onClick: handleNext,
+        disabled: !selected || isInputDisabled,
+        className: "btn px-2.5 py-1",
+        style: actionButtonStyle(!selected || isInputDisabled),
+    };
+
+    const stopButton = {
+        key: "stop",
+        label: t.stopAndMute,
+        onClick: handleStopAndMute,
+        disabled: !selected || isInputDisabled,
+        className: "yellowbtn px-2.5 py-1",
+        style: actionButtonStyle(!selected || isInputDisabled),
+    };
+
+    const cancelButton = {
+        key: "cancel",
+        label: t.cancelSurvey,
+        onClick: handleCancel,
+        disabled: isInputDisabled,
+        className: "redbtn px-2.5 py-1",
+        style: actionButtonStyle(isInputDisabled),
+    };
+
+    // Order depends on layout: single column -> [next, prev, stop, cancel]; multi column -> [prev, next, stop, cancel]
+    const getOrderedButtons = () => {
+        if (isSingleColumn) {
+            return [nextButton, prevButton, stopButton, cancelButton];
+        } else {
+            return [prevButton, nextButton, stopButton, cancelButton];
+        }
+    };
+
+   
+
     return (
         <div className="container">
             <div className="card relative">
@@ -421,7 +648,10 @@ export default function SurveyIterationPage() {
                     <h2 className="title">
                         {t.surveyComparisonTitle}
                     </h2>
-                    <p style={{ fontSize: "20px", marginBottom: "24px" }}>
+                    <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
+                        {t.selectionInstruction}
+                    </p>
+                    <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
                         {`${t.iteration} ${currentIteration}`}
                     </p>
                     <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
@@ -473,6 +703,7 @@ export default function SurveyIterationPage() {
                     </div>
 
                     <div
+                        ref={buttonContainerRef}
                         style={{
                             display: "flex",
                             flexWrap: "wrap",
@@ -484,38 +715,17 @@ export default function SurveyIterationPage() {
                             marginRight: "auto",
                         }}
                     >
-                        <button
-                            onClick={handleGoBack}
-                            disabled={currentIteration <= 1 || isInputDisabled}
-                            className="btn px-2.5 py-1"
-                            style={actionButtonStyle(currentIteration <= 1 || isInputDisabled)}
-                        >
-                            {t.previousComparison}
-                        </button>
-                        <button
-                            onClick={handleNext}
-                            disabled={!selected || isInputDisabled}
-                            className="btn px-2.5 py-1"
-                            style={actionButtonStyle(!selected || isInputDisabled)}
-                        >
-                            {t.nextComparison}
-                        </button>
-                        <button
-                            onClick={handleStopAndMute}
-                            disabled={!selected || isInputDisabled}
-                            className="yellowbtn px-2.5 py-1"
-                            style={actionButtonStyle(!selected || isInputDisabled)}
-                        >
-                            {t.stopAndMute}
-                        </button>
-                        <button
-                            onClick={handleCancel}
-                            disabled={isInputDisabled}
-                            className="redbtn px-2.5 py-1"
-                            style={actionButtonStyle(isInputDisabled)}
-                        >
-                            {t.cancelSurvey}
-                        </button>
+                        {getOrderedButtons().map((btn) => (
+                            <button
+                                key={btn.key}
+                                onClick={btn.onClick}
+                                disabled={btn.disabled}
+                                className={btn.className}
+                                style={btn.style}
+                            >
+                                {btn.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
             </div>

@@ -27,7 +27,7 @@ namespace TFG.Infrastructure.Persistence.Repositories
         public async Task<IEnumerable<MusicalGenre>> GetByNamesAsync(IEnumerable<string> names)
         {
             return await _context.MusicalGenres
-              .Where(g => names.Contains(g.MusicalGenreName))
+              .Where(g => names.Contains(g.NameEs) || names.Contains(g.NameEn))
               .ToListAsync();
         }
 

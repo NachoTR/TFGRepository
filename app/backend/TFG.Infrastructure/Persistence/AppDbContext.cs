@@ -115,12 +115,17 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("id")
                       .ValueGeneratedOnAdd();
 
-                entity.Property(e => e.MusicalGenreName)
-                      .HasColumnName("musical_genre_name")
+                entity.Property(e => e.NameEs)
+                      .HasColumnName("name_es")
                       .HasMaxLength(50)
                       .IsRequired();
 
-                entity.HasIndex(e => e.MusicalGenreName)
+                entity.Property(e => e.NameEn)
+                      .HasColumnName("name_en")
+                      .HasMaxLength(50)
+                      .IsRequired();
+
+                entity.HasIndex(e => e.NameEs)
                       .IsUnique()
                       .HasDatabaseName("uq_musical_genre_name");
             });
@@ -207,10 +212,15 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("id")
                       .ValueGeneratedOnAdd();
 
-                entity.Property(e => e.Title)
-                      .HasColumnName("title")
+                entity.Property(e => e.TitleEs)
+                      .HasColumnName("title_es")
                       .HasMaxLength(150)
                       .IsRequired();
+
+                entity.Property(e => e.TitleEn)
+                     .HasColumnName("title_en")
+                     .HasMaxLength(150)
+                     .IsRequired();
 
                 entity.Property(e => e.MusicalGenreId)
                       .HasColumnName("musical_genre_id")
@@ -477,31 +487,103 @@ namespace TFG.Infrastructure.Persistence
         {
             // Musical genres
             modelBuilder.Entity<MusicalGenre>().HasData(
-                new MusicalGenre(1, "Rock"),
-                new MusicalGenre(2, "Pop"),
-                new MusicalGenre(3, "Jazz"),
-                new MusicalGenre(4, "Flamenco")
+
+                new MusicalGenre(1, "Flamenco", "Flamenco"),
+                new MusicalGenre(2, "Piano", "Piano"),
+                new MusicalGenre(3, "Ópera", "Opera"),
+                new MusicalGenre(4, "Blues", "Blues"),
+                new MusicalGenre(5, "Canto Gregoriano", "Gregorian chant")
             );
 
             // Rooms
             modelBuilder.Entity<Room>().HasData(
+
                 new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
                 new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
                 new Room(3, "Torrent", 1.87m, 6m, 0.18m),
-                new Room(4, "Teatro", 0.35m, -2m, 0.01m)
+                new Room(4, "Principal", 0.35m, -2m, 0.01m)
             );
 
             // Survey
             modelBuilder.Entity<Survey>().HasData(
-                new Survey(1, "Flamenco 1", 4)
+
+                new Survey(1, "Flamenco (Calmado)", "Flamenco (Relaxed)", 1),
+                new Survey(2, "Flamenco (Energético)", "Flamenco (Intense)", 1),
+
+                new Survey(3, "Piano (Animado)", "Piano (Lively)", 2),
+                new Survey(4, "Piano (Triste)", "Piano (Sad)", 2),
+
+                new Survey(5, "Ópera (Sólo soprano)", "Opera (Soprano solo)", 3),
+                new Survey(6, "Ópera (Soprano acompañado)","Opera (Accompanied soprano)", 3),
+
+                new Survey(7, "Blues (Sólo armónica)","Blues (Harmonica solo)", 4),
+                new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", 4),
+
+                new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", 5),
+                new Survey(10, "Canto gregoriano (Mujer)", "Gregorian chant (Female)", 5)
+
             );
 
             // Audios
             modelBuilder.Entity<Audio>().HasData(
-                new Audio(2, 1, "flamenco-1/lonja.mp3", 2),
-                new Audio(3, 1, "flamenco-1/parainfo.mp3", 1),
-                new Audio(4, 1, "flamenco-1/teatro.mp3", 4),
-                new Audio(5, 1, "flamenco-1/torrent.mp3", 3)
+
+                new Audio(1, 1, "flamenco-relaxed/1.mp3", 1),
+                new Audio(2, 1, "flamenco-relaxed/2.mp3", 2),
+                new Audio(3, 1, "flamenco-relaxed/3.mp3", 3),
+                new Audio(4, 1, "flamenco-relaxed/4.mp3", 4),
+
+                new Audio(5, 2, "flamenco-intense/2.mp3", 1),
+                new Audio(6, 2, "flamenco-intense/3.mp3", 2),
+                new Audio(7, 2, "flamenco-intense/4.mp3", 3),
+                new Audio(8, 2, "flamenco-intense/1.mp3", 4),
+
+
+
+                new Audio(9, 3, "piano-happy/1.mp3", 1),
+                new Audio(10, 3, "piano-happy/4.mp3", 2),
+                new Audio(11, 3, "piano-happy/2.mp3", 3),
+                new Audio(12, 3, "piano-happy/3.mp3", 4),
+
+                new Audio(13, 4, "piano-sad/4.mp3", 1),
+                new Audio(14, 4, "piano-sad/3.mp3", 2),
+                new Audio(15, 4, "piano-sad/1.mp3", 3),
+                new Audio(16, 4, "piano-sad/2.mp3", 4),
+
+
+
+                new Audio(17, 5, "opera-solo/4.mp3", 1),
+                new Audio(18, 5, "opera-solo/2.mp3", 2),
+                new Audio(19, 5, "opera-solo/3.mp3", 3),
+                new Audio(20, 5, "opera-solo/1.mp3", 4),
+
+                new Audio(21, 6, "opera-accompagnato/3.mp3", 1),
+                new Audio(22, 6, "opera-accompagnato/1.mp3", 2),
+                new Audio(23, 6, "opera-accompagnato/4.mp3", 3),
+                new Audio(24, 6, "opera-accompagnato/2.mp3", 4),
+
+
+
+                new Audio(25, 7, "blues-harmonica/2.mp3", 1),
+                new Audio(26, 7, "blues-harmonica/1.mp3", 2),
+                new Audio(27, 7, "blues-harmonica/3.mp3", 3),
+                new Audio(28, 7, "blues-harmonica/4.mp3", 4),
+
+                new Audio(29, 8, "blues-voice-guitar/4.mp3", 1),
+                new Audio(30, 8, "blues-voice-guitar/3.mp3", 2),
+                new Audio(31, 8, "blues-voice-guitar/2.mp3", 3),
+                new Audio(32, 8, "blues-voice-guitar/1.mp3", 4),
+
+
+
+                new Audio(33, 9, "gregorian-male/1.mp3", 1),
+                new Audio(34, 9, "gregorian-male/3.mp3", 2),
+                new Audio(35, 9, "gregorian-male/2.mp3", 3),
+                new Audio(36, 9, "gregorian-male/4.mp3", 4),
+
+                new Audio(37, 10, "gregorian-female/2.mp3", 1),
+                new Audio(38, 10, "gregorian-female/3.mp3", 2),
+                new Audio(39, 10, "gregorian-female/4.mp3", 3),
+                new Audio(40, 10, "gregorian-female/1.mp3", 4)
             );
         }
     }

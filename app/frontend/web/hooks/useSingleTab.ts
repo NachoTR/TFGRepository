@@ -5,7 +5,7 @@ export const useSingleTab = () => {
 
     useEffect(() => {
         const TAB_KEY = "activeTab";
-        const tabId = crypto.randomUUID();
+        const tabId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
         const tryBecomeActive = () => {
             const current = localStorage.getItem(TAB_KEY);

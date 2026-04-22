@@ -97,7 +97,8 @@ namespace TFG.Application.UseCases.Surveys
 
                     return new SurveyOrderingEntry(
                         SurveyId: s.Id,
-                        Title: s.Title,
+                        TitleEs: s.TitleEs,
+                        TitleEn: s.TitleEn,
                         StatusString: MapStatus(status),
                         IsCompleted: isCompleted,
                         IsInProgress: isInProgress,
@@ -111,7 +112,8 @@ namespace TFG.Application.UseCases.Surveys
                 .Select(e => new UserSurveyStatusDTO
                 {
                     SurveyId = e.SurveyId,
-                    Title = e.Title,
+                    TitleEs = e.TitleEs,
+                    TitleEn = e.TitleEn,
                     Status = e.StatusString
                 })
                 .ToList();
@@ -360,7 +362,7 @@ namespace TFG.Application.UseCases.Surveys
         // ── Private types ────────────────────────────────────────────────────
 
         private record SurveyOrderingEntry(
-            int SurveyId, string Title, string StatusString,
+            int SurveyId, string TitleEs, string TitleEn ,string StatusString,
             bool IsCompleted, bool IsInProgress, bool IsPreferred, double Score);
 
         private record SurveyLogSummary(
