@@ -75,7 +75,7 @@ export function SurveyIntroPage() {
                         <source src={volumeTestAudio} type="audio/mpeg" />
                     </audio>
 
-                    <p style={{ marginTop: 8, fontSize: "1rem", color: "#666", textAlign: "justify", hyphens: "auto" }}>
+                    <p style={{ marginTop: 8, fontSize: "1rem", color: "#666", textAlign: "justify", hyphens: "auto", justifyContent: "center", display: "flex", alignItems: "center" }}>
                         {t.volumeTestInfo}
                     </p>
                 </div>
