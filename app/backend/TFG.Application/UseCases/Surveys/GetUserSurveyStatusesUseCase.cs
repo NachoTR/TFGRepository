@@ -24,7 +24,7 @@ namespace TFG.Application.UseCases.Surveys
     // Ordering pipeline:
     //  1. Group surveys into [preferred-genres | other-genres].
     //  2. Sort each sub-group by the scoring formula (highest score first).
-    //  3. Append completed surveys at the very bottom.
+    //  3. Append completed surveys or those in progress that were completed before at the very bottom.
     //
     // Scoring formula within each sub-group:
     //
@@ -89,6 +89,11 @@ namespace TFG.Application.UseCases.Surveys
             // Compute survey scores 
             var scores = await ComputeSurveyScores(userId, allSurveys);
 
+            var surveysWithExistingRankings = userSurveys
+              .Where(us => us.Rankings.Any())
+              .Select(us => us.SurveyId)
+              .ToHashSet();
+
             // Build DTOs with ordering
             var dtos = allSurveys
                 .Select(s =>
@@ -99,18 +104,26 @@ namespace TFG.Application.UseCases.Surveys
                     bool isInProgress = status == SurveyStatus.InProgress;
                     bool isPreferred = preferredGenreIds.Contains(s.MusicalGenreId);
 
+                    // A survey is "previously completed" if:
+                    //   (a) its status is Completed, or
+                    //   (b) it is InProgress but already has rankings
+                    bool previouslyCompleted =
+                        status == SurveyStatus.Completed ||
+                        surveysWithExistingRankings.Contains(s.Id);
+
                     return new SurveyOrderingEntry(
                         SurveyId: s.Id,
                         TitleEs: s.TitleEs,
                         TitleEn: s.TitleEn,
                         StatusString: MapStatus(status),
+                        PreviouslyCompleted: previouslyCompleted,
                         IsCompleted: isCompleted,
                         IsInProgress: isInProgress,
                         IsPreferred: isPreferred,
                         Score: scores.GetValueOrDefault(s.Id, 1.0)
                     );
                 })
-                .OrderBy(e => e.IsCompleted ? 1 : 0)   // completed → bottom
+                .OrderBy(e => e.PreviouslyCompleted ? 1 : 0)   // completed → bottom
                 .ThenByDescending(e => e.IsPreferred)  // preferred genres first
                 .ThenByDescending(e => e.Score)        // then by formula score
                 .ThenBy(e => e.SurveyId)
@@ -411,7 +424,7 @@ namespace TFG.Application.UseCases.Surveys
         // ── Private types ────────────────────────────────────────────────────
 
         private record SurveyOrderingEntry(
-            int SurveyId, string TitleEs, string TitleEn ,string StatusString,
+            int SurveyId, string TitleEs, string TitleEn ,string StatusString, bool PreviouslyCompleted,
             bool IsCompleted, bool IsInProgress, bool IsPreferred, double Score);
 
         private record SurveyLogSummary(
