@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using TFG.API.Controllers;
 using TFG.Application.DTOs.APIs.Responses;
 using TFG.Application.Exceptions;
+using TFG.BackendTests.Common.API.Fakes.UseCases;
 using TFG.BackendTests.Common.API.Fakes.UseCases.Surveys;
 
 namespace TFG.BackendTests.Unit.API.Controllers
@@ -20,7 +21,8 @@ namespace TFG.BackendTests.Unit.API.Controllers
                 new FakeRecordChoiceUseCase(),
                 new FakeGoBackUseCase(),
                 new FakeCancelProgressUseCase(),
-                new FakeGetUserSurveyStatusesUseCase()
+                new FakeGetUserSurveyStatusesUseCase(),
+                new FakeGetSurveyAudioUrlsUseCase()
             );
         }
 

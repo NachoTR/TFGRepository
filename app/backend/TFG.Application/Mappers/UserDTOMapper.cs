@@ -34,6 +34,12 @@ namespace TFG.Application.Mappers
                preferredLanguage
             );
 
+            // Preserve existing musical genres
+            if (existingUser.MusicalGenres != null && existingUser.MusicalGenres.Any())
+            {
+                updatedUser.AddMultipleGenres(existingUser.MusicalGenres);
+            }
+
             return updatedUser;
         }
 
@@ -53,6 +59,7 @@ namespace TFG.Application.Mappers
 
             var musicalGenres = user.MusicalGenres.Select(g => new MusicalGenreDTO
             {
+                MusicalGenreId = g.Id,
                 NameEs = g.NameEs,
                 NameEn = g.NameEn
             }).ToList();

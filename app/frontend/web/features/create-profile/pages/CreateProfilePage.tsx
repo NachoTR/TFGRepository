@@ -19,8 +19,10 @@ export default function CreateProfile() {
     const t = translations[preferredLanguage];
     const navigate = useNavigate();
 
-    const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+    const [selectedGenres] = useState<string[]>([]);
     const [consentAccepted, setConsentAccepted] = useState(false);
+
+    const [selectedGenreIds, setSelectedGenreIds] = useState<number[]>([]);
 
 
     const { data, isLoading, isFetching, isError } = useQuery({
@@ -52,7 +54,7 @@ export default function CreateProfile() {
 
         mutation.mutate({
             preferredLanguage,
-            musicalGenres: selectedGenres,
+            musicalGenreIds: selectedGenreIds, 
         });
     };
 
@@ -84,22 +86,20 @@ export default function CreateProfile() {
 
 
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center" }}>
-                            {genres.map((genre,index) => (
+                            {genres.map((genre) => (
                                 <label
-                                    key={index}
+                                    key={genre.musicalGenreId}
                                     style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}
                                 >
                                     <input
                                         type="checkbox"
-                                        value={getLocalizedName(genre)}
-                                        checked={selectedGenres.includes(getLocalizedName(genre))}
+                                        checked={selectedGenreIds.includes(genre.musicalGenreId)}
                                         onChange={(e) => {
+                                            const id = genre.musicalGenreId;
                                             if (e.target.checked)
-                                                setSelectedGenres([...selectedGenres, getLocalizedName(genre)]);
+                                                setSelectedGenreIds([...selectedGenreIds, id]);
                                             else
-                                                setSelectedGenres(
-                                                    selectedGenres.filter((g) => g !== getLocalizedName(genre))
-                                                );
+                                                setSelectedGenreIds(selectedGenreIds.filter((g) => g !== id));
                                         }}
                                     />
                                     <span>{getLocalizedName(genre)}</span>

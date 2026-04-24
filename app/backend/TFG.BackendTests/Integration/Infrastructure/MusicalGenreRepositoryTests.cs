@@ -38,7 +38,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
         public async Task GetByNamesAsync_KnownNames_ReturnsOnlyMatches()
         {
             var repo = new MusicalGenreRepository(_db);
-            var result = await repo.GetByNamesAsync(new[] { "Rock", "Jazz" });
+            var result = await repo.GetByIdsAsync(new[] { 1, 3 });
 
             Assert.Equal(2, result.Count());
             Assert.All(result, g =>
@@ -49,7 +49,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
         public async Task GetByNamesAsync_NoMatch_ReturnsEmpty()
         {
             var repo = new MusicalGenreRepository(_db);
-            var result = await repo.GetByNamesAsync(new[] { "Metal", "Reggaeton" });
+            var result = await repo.GetByIdsAsync(new[] { 98, 99 });
             Assert.Empty(result);
         }
 
@@ -57,7 +57,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
         public async Task GetByNamesAsync_PartialMatch_ReturnsOnlyFound()
         {
             var repo = new MusicalGenreRepository(_db);
-            var result = await repo.GetByNamesAsync(new[] { "Rock", "DoesNotExist" });
+            var result = await repo.GetByIdsAsync(new[] { 1, 102 });
 
             Assert.Single(result);
             Assert.Equal("Rock", result.Single().NameEs);

@@ -21,7 +21,7 @@ namespace TFG.BackendTests.Common.API.Fakes.UseCases
             {
                 Id = id,
                 PreferredLanguage = "en",
-                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO {NameEn = "rock" , NameEs = "rock"} }
+                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO {MusicalGenreId = 1,NameEn = "rock" , NameEs = "rock"} }
             });
         }
     }

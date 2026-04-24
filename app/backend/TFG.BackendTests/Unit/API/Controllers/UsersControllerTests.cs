@@ -30,7 +30,7 @@ namespace TFG.BackendTests.Unit.API.Controllers
         {
             var controller = CreateController();
 
-            var result = await controller.Create(new CreateUserRequest { PreferredLanguage = "es", MusicalGenres = { "Rock", "Pop"} });
+            var result = await controller.Create(new CreateUserRequest { PreferredLanguage = "es", MusicalGenreIds = { 0,1 } });
 
             var created = Assert.IsType<CreatedAtActionResult>(result);
             Assert.Equal(201, created.StatusCode);
