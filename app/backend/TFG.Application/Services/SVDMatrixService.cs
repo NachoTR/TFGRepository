@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using TFG.Application.DTOs.Logs;
 using TFG.Domain.Entities.Enums;
 using TFG.Domain.Interfaces;
+using TFG.Domain.Services;
 
 namespace TFG.Application.Services
 {
@@ -67,7 +68,8 @@ namespace TFG.Application.Services
                 .ToDictionary(
                     g => g.Key,
                     g => string.Join("-",
-                        g.OrderBy(r => r.AudioId).Select(r => r.Position)));
+                         g.OrderBy(r => r.AudioId)
+                          .Select(r => PredictionMetricsService.ConvertDomainRankToModelRank(r.Position))));
 
             // Predicted rankings indexed by (userId, surveyId)
             var predIndex = predLogs
