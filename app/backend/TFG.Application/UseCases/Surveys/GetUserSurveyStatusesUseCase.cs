@@ -27,7 +27,7 @@ namespace TFG.Application.UseCases.Surveys
     //
     //   score(u, e) =
     //       0.45 * model_disagreement(u, e)   ← main driver 
-    //     + 0.35 * coverage_deficit(e)             ← avoid over-sampling
+    //     + 0.35 * coverage_deficit(e)             ← avoid over-sampling (NOT normalized since values are already in the [0,1] range)
     //     + 0.10 * information_gain_potential(e)   ← cross-user ranking variance
     //     + 0.10 * validation_bonus(u, e)          ← occasionally re-validate
     //
@@ -167,9 +167,8 @@ namespace TFG.Application.UseCases.Surveys
                 s => s.Id,
                 s => ComputeInformationGain(logsBySurvey[s.Id]));
 
-            // Normalise all components to [0,1]
+            // Normalise all components to [0,1] except coverageDeficit
             NormaliseDict(disagreement);
-            NormaliseDict(coverageDeficit);
             NormaliseDict(infoGain);
 
             // ── Component 4: Validation bonus ─────────────────────────────
