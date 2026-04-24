@@ -366,16 +366,11 @@ namespace TFG.Application.UseCases.Surveys
         private static double ComputeValidationBonus(
             Guid userId, int surveyId, List<SurveyLogSummary> logs)
         {
-            if (!logs.Any()) return 0.0;
-
-            double avgMae = logs.Average(l => l.Mae);
-            double confidence = Math.Exp(-avgMae); // high confidence = low MAE
-
             // Deterministic 15% sampling using (userId, surveyId) hash
             int hash = HashCode.Combine(userId, surveyId);
             bool selected = Math.Abs(hash) % 100 < 15;
 
-            return selected ? confidence : 0.0;
+            return selected ? 1.0 : 0.0;
         }
 
         private static void NormaliseDict(Dictionary<int, double> d)
