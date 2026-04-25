@@ -437,22 +437,13 @@ export default function SurveyIterationPage() {
         if (!leftAudio || !rightAudio) return;
 
         if (!selected) {
-            // Nothing selected -> pause both
-            leftAudio.pause();
-            rightAudio.pause();
             leftAudio.volume = 0;
             rightAudio.volume = 0;
             return;
         }
-        // When selecting a side, restore the saved playback time
-        if (selected === "left" && leftAudio.paused) {
-            leftAudio.currentTime = sharedTimeRef.current;
-            leftAudio.play().catch(() => { });
-        }
-        if (selected === "right" && rightAudio.paused) {
-            rightAudio.currentTime = sharedTimeRef.current;
-            rightAudio.play().catch(() => { });
-        }
+
+        if (leftAudio.paused) leftAudio.play().catch(() => { });
+        if (rightAudio.paused) rightAudio.play().catch(() => { });
 
         // Adjust volume depending on user selection (fade out the unselected one)
         leftAudio.volume = selected === "left" ? 1.0 : 0.0;
@@ -465,24 +456,22 @@ export default function SurveyIterationPage() {
         const rightAudio = audioRightRef.current;
         if (!leftAudio || !rightAudio) return;
 
-        // Save current time for seamless continuity when switching selections
-        sharedTimeRef.current = Math.max(leftAudio.currentTime, rightAudio.currentTime);
-        setSelected(side);
-
-        // Apply volume change and inmediate play
-        if (side === "left") {
-            rightAudio.pause();
-            leftAudio.currentTime = sharedTimeRef.current;
-            leftAudio.volume = 1;
-            rightAudio.volume = 0;
+        if (leftAudio.paused) {
             leftAudio.play().catch(() => { });
-        } else {
-            leftAudio.pause();
-            rightAudio.currentTime = sharedTimeRef.current;
-            rightAudio.volume = 1;
-            leftAudio.volume = 0;
+        }
+        if (rightAudio.paused) {
             rightAudio.play().catch(() => { });
         }
+
+        if (side === "left") {
+            leftAudio.volume = 1;
+            rightAudio.volume = 0;
+        } else {
+            rightAudio.volume = 1;
+            leftAudio.volume = 0;
+        }
+
+        setSelected(side);
     };
 
     const recordChoiceMutation = useMutation({
@@ -638,7 +627,7 @@ export default function SurveyIterationPage() {
         }
     };
 
-   
+
 
     return (
         <div className="container">
