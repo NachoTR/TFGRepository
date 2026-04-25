@@ -450,11 +450,42 @@ export default function SurveyIterationPage() {
         rightAudio.volume = selected === "right" ? 1.0 : 0.0;
     }, [selected]);
 
+    // useEffect to constantly keep sharedTimeRef updated
+    useEffect(() => {
+        const leftAudio = audioLeftRef.current;
+        const rightAudio = audioRightRef.current;
+
+        if (!leftAudio || !rightAudio) return;
+
+        const updateSharedTime = () => {
+            // Update with the time of the audio that is currently playing (volume > 0)
+            if (leftAudio.volume > 0 && !leftAudio.paused) {
+                sharedTimeRef.current = leftAudio.currentTime;
+            } else if (rightAudio.volume > 0 && !rightAudio.paused) {
+                sharedTimeRef.current = rightAudio.currentTime;
+            } else if (selected === "left") {
+                sharedTimeRef.current = leftAudio.currentTime;
+            } else if (selected === "right") {
+                sharedTimeRef.current = rightAudio.currentTime;
+            }
+        };
+
+        const interval = setInterval(updateSharedTime, 100);
+
+        return () => clearInterval(interval);
+    }, [selected]);
+
     const handleSelect = (side: "left" | "right") => {
 
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
-        if (!leftAudio || !rightAudio) return;
+
+        const currentTime = sharedTimeRef.current;
+        if (side === "left" && Math.abs(leftAudio.currentTime - currentTime) > 0.1) {
+            leftAudio.currentTime = currentTime;
+        } else if (side === "right" && Math.abs(rightAudio.currentTime - currentTime) > 0.1) {
+            rightAudio.currentTime = currentTime;
+        }
 
         if (leftAudio.paused) {
             leftAudio.play().catch(() => { });
@@ -626,8 +657,6 @@ export default function SurveyIterationPage() {
             return [prevButton, nextButton, stopButton, cancelButton];
         }
     };
-
-
 
     return (
         <div className="container">
