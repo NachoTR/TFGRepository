@@ -121,7 +121,7 @@ export const translations: Record<Language, TranslationKeys> = {
         surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
         invalidSurveyId: "ID de encuesta no válido. Se le reenviará al menú principal.",
         userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
-        serverError: "Hubo un error en el servidor. Por favor, vuelva al menú principal e inténtelo de nuevo.",
+        serverError: "Hubo un error en el servidor. Por favor, cierre la ventana y abra la página web de nuevo.",
 
     },
     en: {
@@ -184,6 +184,6 @@ export const translations: Record<Language, TranslationKeys> = {
         surveyNotFound: "Survey not found. You will be redirected to the main menu",
         invalidSurveyId: "Invalid survey ID. You will be redirected to the main menu.",
         userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
-        serverError: "There was an error in the server. Please return to the main menu and try again.",
+        serverError: "There was an error in the server. Please, close this tab and open the web page again.",
     },
 };
