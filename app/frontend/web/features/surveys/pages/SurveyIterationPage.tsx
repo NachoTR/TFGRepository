@@ -437,52 +437,72 @@ export default function SurveyIterationPage() {
         if (!leftAudio || !rightAudio) return;
 
         if (!selected) {
-            // Nothing selected -> pause both
-            leftAudio.pause();
-            rightAudio.pause();
             leftAudio.volume = 0;
             rightAudio.volume = 0;
             return;
         }
-        // When selecting a side, restore the saved playback time
-        if (selected === "left" && leftAudio.paused) {
-            leftAudio.currentTime = sharedTimeRef.current;
-            leftAudio.play().catch(() => { });
-        }
-        if (selected === "right" && rightAudio.paused) {
-            rightAudio.currentTime = sharedTimeRef.current;
-            rightAudio.play().catch(() => { });
-        }
+
+        if (leftAudio.paused) leftAudio.play().catch(() => { });
+        if (rightAudio.paused) rightAudio.play().catch(() => { });
 
         // Adjust volume depending on user selection (fade out the unselected one)
         leftAudio.volume = selected === "left" ? 1.0 : 0.0;
         rightAudio.volume = selected === "right" ? 1.0 : 0.0;
     }, [selected]);
 
+    // useEffect to constantly keep sharedTimeRef updated
+    useEffect(() => {
+        const leftAudio = audioLeftRef.current;
+        const rightAudio = audioRightRef.current;
+
+        if (!leftAudio || !rightAudio) return;
+
+        const updateSharedTime = () => {
+            // Update with the time of the audio that is currently playing (volume > 0)
+            if (leftAudio.volume > 0 && !leftAudio.paused) {
+                sharedTimeRef.current = leftAudio.currentTime;
+            } else if (rightAudio.volume > 0 && !rightAudio.paused) {
+                sharedTimeRef.current = rightAudio.currentTime;
+            } else if (selected === "left") {
+                sharedTimeRef.current = leftAudio.currentTime;
+            } else if (selected === "right") {
+                sharedTimeRef.current = rightAudio.currentTime;
+            }
+        };
+
+        const interval = setInterval(updateSharedTime, 100);
+
+        return () => clearInterval(interval);
+    }, [selected]);
+
     const handleSelect = (side: "left" | "right") => {
 
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
-        if (!leftAudio || !rightAudio) return;
 
-        // Save current time for seamless continuity when switching selections
-        sharedTimeRef.current = Math.max(leftAudio.currentTime, rightAudio.currentTime);
-        setSelected(side);
+        const currentTime = sharedTimeRef.current;
+        if (side === "left" && Math.abs(leftAudio.currentTime - currentTime) > 0.1) {
+            leftAudio.currentTime = currentTime;
+        } else if (side === "right" && Math.abs(rightAudio.currentTime - currentTime) > 0.1) {
+            rightAudio.currentTime = currentTime;
+        }
 
-        // Apply volume change and inmediate play
-        if (side === "left") {
-            rightAudio.pause();
-            leftAudio.currentTime = sharedTimeRef.current;
-            leftAudio.volume = 1;
-            rightAudio.volume = 0;
+        if (leftAudio.paused) {
             leftAudio.play().catch(() => { });
-        } else {
-            leftAudio.pause();
-            rightAudio.currentTime = sharedTimeRef.current;
-            rightAudio.volume = 1;
-            leftAudio.volume = 0;
+        }
+        if (rightAudio.paused) {
             rightAudio.play().catch(() => { });
         }
+
+        if (side === "left") {
+            leftAudio.volume = 1;
+            rightAudio.volume = 0;
+        } else {
+            rightAudio.volume = 1;
+            leftAudio.volume = 0;
+        }
+
+        setSelected(side);
     };
 
     const recordChoiceMutation = useMutation({
@@ -637,8 +657,6 @@ export default function SurveyIterationPage() {
             return [prevButton, nextButton, stopButton, cancelButton];
         }
     };
-
-   
 
     return (
         <div className="container">
