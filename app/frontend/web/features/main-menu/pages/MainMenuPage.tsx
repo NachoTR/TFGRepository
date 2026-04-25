@@ -6,6 +6,7 @@ import { getUserSurveyStatuses } from "../../../api/surveys";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "../../../routes/routes";
 import { useSurveyLocalization } from "../../../hooks/useSurveyLocalization";
+import "../styles/mainMenuStyles.css"; 
 
 const textStyle: React.CSSProperties = {
     width: "100%",
@@ -21,6 +22,7 @@ export default function MainMenuPage() {
     const { getLocalizedName } = useSurveyLocalization();
     const cardRefs = useRef<HTMLDivElement[]>([]);
     const [maxHeight, setMaxHeight] = useState(0);
+    const [gridKey, setGridKey] = useState(0);
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["userSurveyStatuses", userId],
@@ -41,15 +43,61 @@ export default function MainMenuPage() {
         }
     }
 
+    const updateMaxHeight = () => {
+        const validRefs = cardRefs.current.filter(el => el !== null);
+        const heights = validRefs.map(el => el?.offsetHeight || 0);
+        const max = Math.max(...heights);
+        if (max > 0) {
+            setMaxHeight(max);
+        }
+    };
+
+    // Force recalculation when language changes
     useEffect(() => {
-        const updateMaxHeight = () => {
-            const heights = cardRefs.current.map(el => el?.offsetHeight || 0);
-            setMaxHeight(Math.max(...heights));
+        // 1. Change the key to force a complete re-render of the grid
+        setGridKey(prev => prev + 1);
+
+        // 2. Clean maxHeight temporarily
+        setMaxHeight(0);
+
+        // 3. Multiple attempts to recalculate after DOM updates
+        const tryUpdate = (attempt: number) => {
+            setTimeout(() => {
+                const validRefs = cardRefs.current.filter(el => el !== null);
+                const heights = validRefs.map(el => el?.offsetHeight || 0);
+                const max = Math.max(...heights);
+                if (max > 0) {
+                    setMaxHeight(max);
+                } else if (attempt < 10) {
+                    // Retry 10 times
+                    tryUpdate(attempt + 1);
+                }
+            }, 50 * attempt);
         };
 
-       
-        requestAnimationFrame(updateMaxHeight);
-    }, [surveys, preferredLanguage]);
+        tryUpdate(1);
+
+    }, [preferredLanguage]);
+
+    // ResizeObserver for future changes in card content
+    useEffect(() => {
+        if (!cardRefs.current.length) return;
+
+        const resizeObserver = new ResizeObserver(() => {
+            updateMaxHeight();
+        });
+
+        cardRefs.current.forEach((card) => {
+            if (card) resizeObserver.observe(card);
+        });
+
+        // Calculate inmediately
+        updateMaxHeight();
+
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [gridKey, surveys]); 
 
     function handleClick(survey: any) {
         if (survey.status === "completed") {
@@ -82,13 +130,7 @@ export default function MainMenuPage() {
                     {allCompleted ? t.mainMenuAllSurveysCompleted : t.mainMenuSuggestion}
                 </h3>
 
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: window.innerWidth < 400 ? "1fr" : "repeat(2, 1fr)",
-                        gap: "12px",
-                    }}
-                >
+                <div key={gridKey} className="surveys-grid">
                     {surveys.map((survey, index) => {
                         const isHovered = hoveredSurveyId === survey.surveyId;
                         return (
@@ -98,45 +140,22 @@ export default function MainMenuPage() {
                                 onMouseEnter={() => setHoveredSurveyId(survey.surveyId)}
                                 onMouseLeave={() => setHoveredSurveyId(null)}
                                 ref={(el) => (cardRefs.current[index] = el!)}
+                                className="survey-card"
                                 style={{
-                                    border: "1px solid #ccc",
-                                    borderRadius: "8px",
-                                    padding: "12px",
-                                    cursor: "pointer",
                                     backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
                                     boxShadow: isHovered
                                         ? "0 4px 6px rgba(0, 0, 0, 0.1)"
                                         : "none",
-                                    transition: "background-color 0.2s, box-shadow 0.2s",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    minHeight: 120,
-                                    maxHeight: 180,
+                                    height: maxHeight > 0 ? maxHeight : "auto",
                                 }}
                             >
-                                <div style={{ flex: 1 }}>
-                                    <h3
-                                        style={{
-                                            marginBottom: "8px",
-                                            fontWeight: "600",
-                                            wordBreak: "break-word",
-                                            overflowWrap: "break-word",
-                                        }}
-                                    >
+                                <div className="survey-card-content">
+                                    <h3>
                                         {getLocalizedName(survey)}
                                     </h3>
                                 </div>
 
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        marginTop: "8px",
-                                        flexWrap: "wrap",
-                                        gap: "6px",
-                                    }}
-                                >
+                                <div className="survey-card-status">
                                     <span
                                         style={{
                                             wordBreak: "break-word",
