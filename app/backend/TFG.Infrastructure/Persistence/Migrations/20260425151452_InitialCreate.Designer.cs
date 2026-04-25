@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260419171437_InitialCreate")]
+    [Migration("20260425151452_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -847,7 +847,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_user_survey_user");
+                        .HasConstraintName("fk_user_user_survey");
 
                     b.Navigation("Survey");
 
@@ -861,7 +861,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TFG.Domain.Entities.Surveys.UserSurveyProgress", "UserId", "SurveyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_progress_user_survey");
+                        .HasConstraintName("fk_user_survey_progress_user_survey");
 
                     b.Navigation("UserSurvey");
                 });
@@ -880,7 +880,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId", "SurveyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_ranking_user_survey");
+                        .HasConstraintName("fk_user_survey_user_survey_ranking");
 
                     b.Navigation("Audio");
 
