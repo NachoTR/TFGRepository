@@ -1,0 +1,58 @@
+.surveys-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 150px) {
+    .surveys-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.survey-card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.survey-card-content {
+    flex: 1;
+}
+
+
+.survey-card-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+
+.survey-card h3 {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+@media (max-width: 400px) {
+    .survey-card {
+        padding: 8px;
+    }
+
+    .survey-card h3 {
+        font-size: 14px;
+    }
+}
