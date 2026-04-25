@@ -12,11 +12,15 @@ using TFG.Domain.Entities.Enums;
 using TFG.Domain.Entities.Surveys;
 using TFG.Domain.Entities;
 using TFG.Domain.Interfaces;
+using TFG.Application.Interfaces.Predictions;
+using TFG.Infrastructure.PredictionModels;
 
 namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
 {
     public class GetUserSurveyStatusesUseCaseTests
     {
+        private static readonly IEnumerable<IPredictionModel> _models = new List<IPredictionModel> { new RankNetPredictionModel() };
+
         private static GetUserSurveyStatusesUseCase Build(
             Guid userId,
             User user,
@@ -41,7 +45,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
                            : Array.Empty<PredictionLog>() as IEnumerable<PredictionLog>));
 
             return (new GetUserSurveyStatusesUseCase(
-                usRepo.Object, surveyRepo.Object, userRepo.Object, logRepo.Object));
+                usRepo.Object, surveyRepo.Object, userRepo.Object, logRepo.Object,_models));
         }
 
         // ── Error paths ───────────────────────────────────────────────────────
@@ -60,7 +64,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
             userRepo.Setup(r => r.GetByIdAsync(userId)).ReturnsAsync((User?)null);
 
             var uc = new GetUserSurveyStatusesUseCase(
-                usRepo.Object, surveyRepo.Object, userRepo.Object, logRepo.Object);
+                usRepo.Object, surveyRepo.Object, userRepo.Object, logRepo.Object, _models);
 
             var ex = await Assert.ThrowsAsync<HttpException>(() => uc.ExecuteAsync(userId));
             Assert.Equal(404, ex.StatusCode);
