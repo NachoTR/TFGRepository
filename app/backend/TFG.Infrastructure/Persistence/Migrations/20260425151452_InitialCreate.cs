@@ -202,7 +202,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_user_survey_user",
+                        name: "fk_user_user_survey",
                         column: x => x.user_id,
                         principalTable: "user",
                         principalColumn: "id",
@@ -237,7 +237,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_user_survey_progress", x => new { x.user_id, x.survey_id });
                     table.ForeignKey(
-                        name: "fk_progress_user_survey",
+                        name: "fk_user_survey_progress_user_survey",
                         columns: x => new { x.user_id, x.survey_id },
                         principalTable: "user_survey",
                         principalColumns: new[] { "user_id", "survey_id" },
@@ -264,7 +264,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_ranking_user_survey",
+                        name: "fk_user_survey_user_survey_ranking",
                         columns: x => new { x.user_id, x.survey_id },
                         principalTable: "user_survey",
                         principalColumns: new[] { "user_id", "survey_id" },

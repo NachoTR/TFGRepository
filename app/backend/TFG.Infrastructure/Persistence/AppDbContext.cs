@@ -267,15 +267,20 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasOne(e => e.Progress)
                       .WithOne(s => s.UserSurvey) 
                       .HasForeignKey<UserSurveyProgress>(s => new { s.UserId, s.SurveyId })
-                      .HasConstraintName("fk_progress_user_survey")
+                      .HasConstraintName("fk_user_survey_progress_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
 
                entity.HasMany(e => e.Rankings)
                      .WithOne(s => s.UserSurvey)
                      .HasForeignKey(e => new { e.UserId, e.SurveyId })
-                     .HasConstraintName("fk_ranking_user_survey")
+                     .HasConstraintName("fk_user_survey_ranking_user_survey")
                      .OnDelete(DeleteBehavior.Cascade);
-               
+
+                entity.HasOne(us => us.User)
+                      .WithMany(u => u.UserSurveys)
+                      .HasForeignKey(us => us.UserId)
+                      .HasConstraintName("fk_user_user_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             // ────────────────────────────────────────────
@@ -306,6 +311,12 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey(e => e.AudioId)
                       .HasConstraintName("fk_audio_user_survey_ranking")
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(ur => ur.UserSurvey)
+                      .WithMany(us => us.Rankings)
+                      .HasForeignKey(ur => new { ur.UserId, ur.SurveyId })
+                      .HasConstraintName("fk_user_survey_user_survey_ranking")
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             var options = new JsonSerializerOptions();
@@ -460,7 +471,7 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("timestamp")
                       .IsRequired();
 
-                // Indices for the most frequent queries
+                // Indexes for the most frequent queries
                 entity.HasIndex(e => new { e.UserId, e.SurveyId, e.Algorithm })
                       .HasDatabaseName("ix_prediction_log_user_survey_algo");
 
