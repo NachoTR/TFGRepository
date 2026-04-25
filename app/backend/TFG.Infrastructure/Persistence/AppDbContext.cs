@@ -478,19 +478,19 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasIndex(e => new { e.SurveyId, e.Algorithm, e.Timestamp })
                       .HasDatabaseName("ix_prediction_log_survey_algo_ts");
 
-                // FK → user (no cascade – keep logs even if user is deleted for research purposes)
+                // FK → user
                 entity.HasOne<User>()
                       .WithMany()
                       .HasForeignKey(e => e.UserId)
                       .HasConstraintName("fk_prediction_log_user")
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .OnDelete(DeleteBehavior.Cascade);  // Delete user's prediction logs along with them
 
                 // FK → survey
                 entity.HasOne<Survey>()
                       .WithMany()
                       .HasForeignKey(e => e.SurveyId)
                       .HasConstraintName("fk_prediction_log_survey")
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .OnDelete(DeleteBehavior.Restrict); // Keep Restrict for survey (don't delete surveys)
             });
         }
 
