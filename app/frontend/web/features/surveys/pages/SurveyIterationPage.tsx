@@ -84,6 +84,8 @@ export default function SurveyIterationPage() {
     // triggering re-renders.
     const audioCacheRef = useRef<Map<string, string>>(new Map());
 
+    const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+
     // Resolve a server URL to its cached blob URL.
     // Falls back to the original URL if the cache is not yet populated
     // (e.g. on the very first comparison while blobs are still downloading).
@@ -487,6 +489,14 @@ export default function SurveyIterationPage() {
         return () => clearInterval(interval);
     }, [selected]);
 
+    // Mark initial load as complete only once both audios are ready
+    useEffect(() => {
+        if (left && right && audiosReady && !initialLoadComplete) {
+            setInitialLoadComplete(true);
+        }
+    }, [left, right, audiosReady, initialLoadComplete]);
+
+
     const handleSelect = (side: "left" | "right") => {
 
         const leftAudio = audioLeftRef.current;
@@ -613,8 +623,22 @@ export default function SurveyIterationPage() {
         };
     }, [left, right]); // re-run when content changes (e.g., after next/back)
 
-    if (!left || !right) {
-        return <div className="container"><div className="card">{t.loading}</div></div>;
+    // Show loading until first comparison's audio elements are fully ready
+    if (!initialLoadComplete) {
+        return (
+            <div className="container">
+                <div className="card relative">
+                    {/* Audio elements are always rendered so they can load in background */}
+                    <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
+                    <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+                    <audio ref={audioLeftRef} loop style={{ display: "none" }} />
+                    <audio ref={audioRightRef} loop style={{ display: "none" }} />
+                    <div className="transition-opacity duration-200">
+                        <div>{t.loading}</div>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
