@@ -814,7 +814,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasOne("TFG.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_prediction_log_user");
                 });
