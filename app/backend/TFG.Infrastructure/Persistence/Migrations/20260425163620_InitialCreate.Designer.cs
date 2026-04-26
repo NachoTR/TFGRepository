@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260425151452_InitialCreate")]
+    [Migration("20260425163620_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -817,7 +817,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasOne("TFG.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_prediction_log_user");
                 });
