@@ -145,7 +145,7 @@ export default function SurveyIterationPage() {
     }, [surveyId]);
 
     if (!surveyId) {
-        return <div className="container"><div className="card">{t.loading}</div></div>;
+        return <div className="container">{t.loading}</div>;
     }
 
     const numSurveyId = Number(surveyId);
