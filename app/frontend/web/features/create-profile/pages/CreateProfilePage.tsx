@@ -41,7 +41,12 @@ export default function CreateProfile() {
     });
 
     function getLocalizedName(musicalGenre: any) {
-        return preferredLanguage === "es" ? musicalGenre.nameEs : musicalGenre.nameEn;
+        switch (preferredLanguage) {
+            case "es": return musicalGenre.nameEs;
+            case "en": return musicalGenre.nameEn;
+            case "va": return musicalGenre.nameVa;
+            default: return musicalGenre.nameEs;
+        }
     }
 
     const handleSubmit = (e: React.FormEvent) => {

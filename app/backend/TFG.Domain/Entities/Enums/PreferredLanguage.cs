@@ -9,6 +9,7 @@ namespace TFG.Infrastructure.Persistence.Entities.Enums
     public enum PreferredLanguage
     {
         En,
-        Es
+        Es,
+        Va
     }
 }

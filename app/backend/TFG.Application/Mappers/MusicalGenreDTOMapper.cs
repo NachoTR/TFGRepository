@@ -22,7 +22,8 @@ namespace TFG.Application.Mappers
                 {
                     MusicalGenreId = genre.Id,
                     NameEs = genre.NameEs,
-                    NameEn = genre.NameEn
+                    NameEn = genre.NameEn,
+                    NameVa = genre.NameVa,
                 });
             }
 

@@ -77,20 +77,20 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             if (flamenco == null)
             {
-                flamenco = new MusicalGenre(0, "Flamenco", "Flamenco");
+                flamenco = new MusicalGenre(0, "Flamenco", "Flamenco", "Flamenco");
                 await _db.MusicalGenres.AddAsync(flamenco);
             }
 
             await _db.SaveChangesAsync();
 
             // Create survey 1
-            var survey1 = new Survey(1,"Flamenco 1","Flamenco 1", flamenco.Id);
+            var survey1 = new Survey(1,"Flamenco 1","Flamenco 1","Flamenco 1", flamenco.Id);
             survey1.SetMusicalGenre(flamenco);
             AddAudiosToSurvey(survey1, rooms);
             await _db.Surveys.AddAsync(survey1);
 
             // Create survey 2 (for tests that need multiple surveys)
-            var survey2 = new Survey(2, "Flamenco 2", "Flamenco 2", flamenco.Id);
+            var survey2 = new Survey(2, "Flamenco 2", "Flamenco 2", "Flamenco 2", flamenco.Id);
             survey2.SetMusicalGenre(flamenco);
             AddAudiosToSurvey(survey2, rooms);
             await _db.Surveys.AddAsync(survey2);
@@ -119,11 +119,11 @@ namespace TFG.BackendTests.Integration.Infrastructure
             if (!await _db.MusicalGenres.AnyAsync())
             {
                 await _db.MusicalGenres.AddRangeAsync(
-                    new MusicalGenre(1, "Rock", "Rock"),
-                    new MusicalGenre(2, "Pop", "Pop"),
-                    new MusicalGenre(3, "Jazz","Jazz"),
-                    new MusicalGenre(4,"Classical" ,"Classical"),
-                    new MusicalGenre(5,"Electronic" ,"Electronic")
+                    new MusicalGenre(1, "Rock", "Rock", "Rock"),
+                    new MusicalGenre(2, "Pop", "Pop", "Pop"),
+                    new MusicalGenre(3, "Jazz","Jazz", "Jazz"),
+                    new MusicalGenre(4,"Classical" ,"Classical", "Classical"),
+                    new MusicalGenre(5,"Electronic" ,"Electronic", "Electronic")
                 );
                 await _db.SaveChangesAsync();
             }
@@ -133,7 +133,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
 public async Task VerifyDbContextConfiguration()
 {
     // Verificar que podemos guardar y recuperar datos
-    var genre = new MusicalGenre(100, "TestGenre", "TestGenre");
+    var genre = new MusicalGenre(100, "TestGenre", "TestGenre", "TestGenre");
     await _db.MusicalGenres.AddAsync(genre);
     await _db.SaveChangesAsync();
     

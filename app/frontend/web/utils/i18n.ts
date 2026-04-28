@@ -1,4 +1,4 @@
-export type Language = "es" | "en";
+export type Language = "es" | "en" | "va";
 
 type TranslationKeys = {
     title: string;
@@ -111,7 +111,7 @@ export const translations: Record<Language, TranslationKeys> = {
         selectionInstruction: "Seleccione uno de los círculos para escuchar una de las versiones de la canción. Una vez tenga claro cuál prefiere, pulse el botón de comparación siguiente (o seleccione comparación anterior si se equivocó)",
         preferThis: "Prefiero este",
         iteration: "Iteración",
-        cancelSurveyConfirm: "¿Estás seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
+        cancelSurveyConfirm: "¿Está seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
         previousComparison: "← Comparación anterior",
         nextComparison: "Siguiente comparación →",
         cancelSurvey: "Cancelar encuesta",
@@ -185,5 +185,66 @@ export const translations: Record<Language, TranslationKeys> = {
         invalidSurveyId: "Invalid survey ID. You will be redirected to the main menu.",
         userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
         serverError: "There was an error in the server. Please, close this tab and open the web page again.",
+    },
+    va: {
+        pageNotFound: "Pàgina no trobada",
+        anotherTabOpen: "Només pot haver una pestanya oberta d'aquesta aplicació",
+
+        title: "Crear compte",
+        attendanceLabel: "Freqüència anual d'assistència a concerts",
+        genresLabel: "Quins gèneres musicals/instruments prefereix escoltar?",
+        consentText: `Les dades introduïdes (preferències de gènere musical/instrument i respostes a les enquestes, en les quals únicament s'indica l'ordre de preferència d'una sèrie d'àudios) s'emmagatzemen associades a un identificador tècnic aleatori (UUID). Aquest identificador permet recordar les seues respostes i evitar duplicats sense necessitat de crear un compte amb correu electrònic. Aquestes dades s'utilitzen exclusivament amb finalitats d'investigació acadèmica en el marc d'un Treball de Fi de Grau (TFG), així com per a millorar l'experiència d'usuari mostrant primer en el menú principal les enquestes dels gèneres/instruments preferits. No s'utilitzen amb finalitats publicitàries ni es cedeixen a tercers. L'usuari pot eliminar les seues dades en qualsevol moment des de l'aplicació, sempre que no esborre l'emmagatzematge local del navegador associat a aquesta pàgina. Si crea el compte en mode incògnit/privat, en tancar la sessió perdrà l'accés i no podrà recuperar les seues respostes.`,
+
+        submit: "Guardar",
+        acceptConsent: "Acceptar consentiment",
+        consentNotAcceptedWarning: "Has d'acceptar el consentiment per a crear un compte.",
+
+        accountCreatedTitle: "Compte creat correctament",
+        accountCreatedDescription: "Les teues preferències han sigut guardades. El teu identificador és:",
+
+        loading: "Carregant...",
+
+        deleteWarning: "Eliminar el compte esborrarà tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals. Aquesta informació és important per a la investigació. Està segur que vol continuar?",
+
+        mainMenuTitle: "Menú principal",
+        mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge.",
+        mainMenuAllSurveysCompleted: "Ha completat totes les enquestes. Moltes gràcies per la seua participació!",
+
+        surveyAlreadyCompletedWarning: "Ja ha realitzat aquesta enquesta. Està segur que vol tornar a fer-la? Els resultats anteriors es mantindran llevat que finalitze completament el nou intent.",
+
+        statusLabels: {
+            "not-completed": "No iniciada",
+            "in-progress": "En progrés",
+            "completed": "Completada",
+        },
+
+        editTitle: "Editar compte",
+        deleteButton: "Eliminar compte",
+        updateButton: "Actualitzar dades",
+
+        surveyInstructions: `A continuació, se li mostraran un màxim de 5 parelles de comparacions (mínim 4) en què en cada una haurà d'escollir quina de les dues versions d'un mateix àudio, reproduït en diferents entorns acústics, prefereix. Totes les gravacions es repeteixen almenys una vegada per a poder obtindre l'ordre de preferència. Per a resultats més fiables, intente realitzar l'enquesta en un entorn tranquil i sense soroll de fons. Ajuste el volum a un nivell còmode i, si és possible, utilitze auriculars o altaveus externs de bona qualitat per a escoltar les pistes d'àudio.`,
+
+        listeningMethodLabel: "Mètode d'escolta",
+        headphones: "Auriculars",
+        speakers: "Altaveus",
+        other: "Altres",
+        startSurvey: "Accedir a l'enquesta",
+        volumeTestInfo: "(Aquest àudio és només una referència per a ajustar el volum. No està relacionat amb l'enquesta.)",
+
+        surveyComparisonTitle: "Seleccione quina versió prefereix",
+        selectionInstruction: "Seleccione un dels cercles per a escoltar una de les versions de la cançó. Una vegada tinga clar quina prefereix, polse el botó de comparació següent (o seleccione comparació anterior si s'ha equivocat)",
+        preferThis: "Preferisc aquesta",
+        iteration: "Iteració",
+
+        cancelSurveyConfirm: "Està segur que vols cancel·lar l'enquesta? Es perdrà tot el progrés.",
+        previousComparison: "← Comparació anterior",
+        nextComparison: "Següent comparació →",
+        cancelSurvey: "Cancel·lar enquesta",
+        stopAndMute: "Detindre i silenciar",
+
+        surveyNotFound: "Enquesta no trobada. Se li redirigirà al menú principal.",
+        invalidSurveyId: "ID d'enquesta no vàlid. Se li redirigirà al menú principal.",
+        userNotFound: "No s'ha pogut trobar l'usuari autenticat. Se li redirigirà a la pàgina de creació de compte.",
+        serverError: "Hi ha hagut un error en el servidor. Per favor, tanque la pestanya i torne a obrir la pàgina web.",
     },
 };

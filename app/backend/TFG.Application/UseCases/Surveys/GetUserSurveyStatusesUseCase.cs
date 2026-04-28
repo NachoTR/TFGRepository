@@ -115,6 +115,7 @@ namespace TFG.Application.UseCases.Surveys
                         SurveyId: s.Id,
                         TitleEs: s.TitleEs,
                         TitleEn: s.TitleEn,
+                        TitleVa: s.TitleVa,
                         StatusString: MapStatus(status),
                         PreviouslyCompleted: previouslyCompleted,
                         IsCompleted: isCompleted,
@@ -132,6 +133,7 @@ namespace TFG.Application.UseCases.Surveys
                     SurveyId = e.SurveyId,
                     TitleEs = e.TitleEs,
                     TitleEn = e.TitleEn,
+                    TitleVa = e.TitleVa,
                     Status = e.StatusString
                 })
                 .ToList();
@@ -419,7 +421,7 @@ namespace TFG.Application.UseCases.Surveys
         // ── Private types ────────────────────────────────────────────────────
 
         private record SurveyOrderingEntry(
-            int SurveyId, string TitleEs, string TitleEn ,string StatusString, bool PreviouslyCompleted,
+            int SurveyId, string TitleEs, string TitleEn,string TitleVa,string StatusString, bool PreviouslyCompleted,
             bool IsCompleted, bool IsInProgress, bool IsPreferred, double Score);
 
         private record SurveyLogSummary(
