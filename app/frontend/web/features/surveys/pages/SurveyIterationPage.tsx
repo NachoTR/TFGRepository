@@ -75,10 +75,16 @@ export default function SurveyIterationPage() {
     // Flag to detect seamless forward transitions (NEXT only)
     const seamlessRef = useRef(false);
 
+    // ADDED: Timeout and cooldown refs
+    const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const minTimeElapsedRef = useRef(true);
+
     // Map from server URL → blob object URL.  Built once per page mount.
     // Using a ref so reads inside callbacks always see the latest value without
     // triggering re-renders.
     const audioCacheRef = useRef<Map<string, string>>(new Map());
+
+    const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
     // Resolve a server URL to its cached blob URL.
     // Falls back to the original URL if the cache is not yet populated
@@ -87,7 +93,6 @@ export default function SurveyIterationPage() {
         audioCacheRef.current.get(url) ?? url;
 
     const [audiosReady, setAudiosReady] = useState(false);
-    const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Pre-fetch all 4 audio files as blobs on mount.
     // This runs every time surveyId changes (page refresh / navigating between
@@ -140,28 +145,29 @@ export default function SurveyIterationPage() {
     }, [surveyId]);
 
     if (!surveyId) {
-        return <div className="container"><div className="card">{t.loading}</div></div>;
+        return <div className="container">{t.loading}</div>;
     }
 
     const numSurveyId = Number(surveyId);
 
-    // Lock buttons until next pair are ready
+    // Lock buttons until audios are ready - WITH 1250ms cooldown
     const lockButtons = () => {
         setButtonsLocked(true);
         setAudiosReady(false);
 
-        // Clear previous timeout if exists
+        minTimeElapsedRef.current = false;
+
         if (loadingTimeoutRef.current) {
             clearTimeout(loadingTimeoutRef.current);
         }
 
-        // Set minimum 1250ms timeout
         loadingTimeoutRef.current = setTimeout(() => {
-            // Only re-enable if audios are ready
+            minTimeElapsedRef.current = true;
+            loadingTimeoutRef.current = null;
+            // If audios are already ready, unlock
             if (audiosReady) {
                 setButtonsLocked(false);
             }
-            loadingTimeoutRef.current = null;
         }, 1250);
     };
 
@@ -181,8 +187,8 @@ export default function SurveyIterationPage() {
         const checkBothReady = () => {
             if (leftReady && rightReady) {
                 setAudiosReady(true);
-                // If minimum timeout has already passed, unlock buttons immediately
-                if (!loadingTimeoutRef.current && buttonsLocked) {
+                // Only unlock if cooldown has passed
+                if (minTimeElapsedRef.current) {
                     setButtonsLocked(false);
                 }
             }
@@ -217,9 +223,9 @@ export default function SurveyIterationPage() {
             leftEl.removeEventListener('canplay', onLeftCanPlay);
             rightEl.removeEventListener('canplay', onRightCanPlay);
         };
-    }, [left, right, buttonsLocked]);
+    }, [left, right]);
 
-    // Clean up timeout on unmount 
+    // Clean up timeout on unmount
     useEffect(() => {
         return () => {
             if (loadingTimeoutRef.current) {
@@ -272,6 +278,11 @@ export default function SurveyIterationPage() {
             [audioRightRef.current, preloadRightRef.current] = [preloadRightRef.current, audioRightRef.current];
 
             seamlessRef.current = true;
+            // For seamless transitions, audios are already ready
+            setAudiosReady(true);
+            setButtonsLocked(false);
+            // Mark cooldown as passed so it doesn't block
+            minTimeElapsedRef.current = true;
         }
 
         // Preload the pair AFTER the current one (using the swapped preload slot)
@@ -332,6 +343,9 @@ export default function SurveyIterationPage() {
         onSuccess: async () => {
             internalNavigationRef.current = true;
             await refetch();
+        },
+        onError: () => {
+            setButtonsLocked(false);
         },
     });
 
@@ -475,6 +489,14 @@ export default function SurveyIterationPage() {
         return () => clearInterval(interval);
     }, [selected]);
 
+    // Mark initial load as complete only once both audios are ready
+    useEffect(() => {
+        if (left && right && audiosReady && !initialLoadComplete) {
+            setInitialLoadComplete(true);
+        }
+    }, [left, right, audiosReady, initialLoadComplete]);
+
+
     const handleSelect = (side: "left" | "right") => {
 
         const leftAudio = audioLeftRef.current;
@@ -517,6 +539,9 @@ export default function SurveyIterationPage() {
                 await refetch();
             }
         },
+        onError: () => {
+            setButtonsLocked(false);
+        },
     });
 
     const handleNext = async () => {
@@ -533,6 +558,9 @@ export default function SurveyIterationPage() {
         retry: false,
         onSuccess: () => {
             navigate(ROUTES.MAIN_MENU);
+        },
+        onError: () => {
+            setButtonsLocked(false);
         },
     });
 
@@ -595,8 +623,22 @@ export default function SurveyIterationPage() {
         };
     }, [left, right]); // re-run when content changes (e.g., after next/back)
 
-    if (!left || !right) {
-        return <div className="container"><div className="card">{t.loading}</div></div>;
+    // Show loading until first comparison's audio elements are fully ready
+    if (!initialLoadComplete) {
+        return (
+            <div className="container">
+                <div className="card relative">
+                    {/* Audio elements are always rendered so they can load in background */}
+                    <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
+                    <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+                    <audio ref={audioLeftRef} loop style={{ display: "none" }} />
+                    <audio ref={audioRightRef} loop style={{ display: "none" }} />
+                    <div className="transition-opacity duration-200">
+                        <div>{t.loading}</div>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
