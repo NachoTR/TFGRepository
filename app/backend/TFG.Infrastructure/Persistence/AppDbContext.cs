@@ -531,7 +531,7 @@ namespace TFG.Infrastructure.Persistence
                 new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", "Blues (Veu i guitarra)", 4),
 
                 new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", "Cant gregorià (Cor masculí)", 5),
-                new Survey(10, "Canto gregoriano (Mujer)", "Gregorian chant (Female)", "Cant gregorià (Veu femenina)", 5)
+                new Survey(10, "Canto gregoriano (Niño)", "Gregorian chant (Child)", "Cant gregorià (Xiquet)", 5)
 
             );
 

@@ -313,7 +313,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     { 7, 4, "Blues (Harmonica solo)", "Blues (Sólo armónica)", "Blues (Només harmònica)" },
                     { 8, 4, "Blues (Voice + Guitar)", "Blues (Voz + Guitarra)", "Blues (Veu i guitarra)" },
                     { 9, 5, "Gregorian chant (Male chorus)", "Canto gregoriano (Coro masculino)", "Cant gregorià (Cor masculí)" },
-                    { 10, 5, "Gregorian chant (Female)", "Canto gregoriano (Mujer)", "Cant gregorià (Veu femenina)" }
+                    { 10, 5, "Gregorian chant (Child)", "Canto gregoriano (Niño)", "Cant gregorià (Xiquet)" }
                 });
 
             migrationBuilder.InsertData(

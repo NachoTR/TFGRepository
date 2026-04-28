@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260428191537_InitialCreate")]
+    [Migration("20260428194249_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -641,9 +641,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 10,
                             MusicalGenreId = 5,
-                            TitleEn = "Gregorian chant (Female)",
-                            TitleEs = "Canto gregoriano (Mujer)",
-                            TitleVa = "Cant gregorià (Veu femenina)"
+                            TitleEn = "Gregorian chant (Child)",
+                            TitleEs = "Canto gregoriano (Niño)",
+                            TitleVa = "Cant gregorià (Xiquet)"
                         });
                 });
 

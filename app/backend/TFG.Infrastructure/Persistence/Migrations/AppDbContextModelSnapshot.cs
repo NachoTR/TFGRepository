@@ -638,9 +638,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 10,
                             MusicalGenreId = 5,
-                            TitleEn = "Gregorian chant (Female)",
-                            TitleEs = "Canto gregoriano (Mujer)",
-                            TitleVa = "Cant gregorià (Veu femenina)"
+                            TitleEn = "Gregorian chant (Child)",
+                            TitleEs = "Canto gregoriano (Niño)",
+                            TitleVa = "Cant gregorià (Xiquet)"
                         });
                 });
 
