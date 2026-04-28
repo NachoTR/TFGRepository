@@ -512,10 +512,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 4,
-                            Gmid = -2m,
-                            LF = 0.01m,
+                            Gmid = 3.5m,
+                            LF = 0.02m,
                             Name = "Principal",
-                            TRmid = 0.35m
+                            TRmid = 0.49m
                         });
                 });
 

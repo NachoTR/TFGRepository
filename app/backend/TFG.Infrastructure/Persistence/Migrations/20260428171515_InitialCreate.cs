@@ -292,7 +292,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     { 1, 8.5m, 0.24m, "Parainfo", 1.19m },
                     { 2, 13.5m, 0.18m, "Lonja", 3.08m },
                     { 3, 6m, 0.18m, "Torrent", 1.87m },
-                    { 4, -2m, 0.01m, "Principal", 0.35m }
+                    { 4, 3.5m, 0.02m, "Principal", 0.49m }
                 });
 
             migrationBuilder.InsertData(

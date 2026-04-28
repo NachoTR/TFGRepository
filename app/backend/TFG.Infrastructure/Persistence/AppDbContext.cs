@@ -512,7 +512,7 @@ namespace TFG.Infrastructure.Persistence
                 new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
                 new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
                 new Room(3, "Torrent", 1.87m, 6m, 0.18m),
-                new Room(4, "Principal", 0.35m, -2m, 0.01m)
+                new Room(4, "Principal", 0.49m, 3.5m, 0.02m)
             );
 
             // Survey
