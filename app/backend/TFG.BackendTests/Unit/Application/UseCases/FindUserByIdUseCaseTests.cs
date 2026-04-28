@@ -45,7 +45,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         {
             var userId = Guid.NewGuid();
             var user = TestFactories.MakeUser(userId);
-            user.AddMultipleGenres(new[] { new MusicalGenre(1, "Rock", "Rock"), new MusicalGenre(2, "Pop", "Pop") });
+            user.AddMultipleGenres(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock"), new MusicalGenre(2, "Pop", "Pop", "Pop") });
 
             var userRepo = new Mock<IUserRepository>();
             userRepo.Setup(r => r.GetByIdAsync(userId)).ReturnsAsync(user);

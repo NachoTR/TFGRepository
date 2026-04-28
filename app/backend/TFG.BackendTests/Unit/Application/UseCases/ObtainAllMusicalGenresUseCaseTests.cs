@@ -19,9 +19,9 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             genreRepo.Setup(r => r.GetAllAsync())
                      .ReturnsAsync(new[]
                      {
-                         new MusicalGenre(3, "Rock", "Rock"),
-                         new MusicalGenre(1, "Flamenco", "Flamenco"),
-                         new MusicalGenre(2, "Jazz", "Jazz"),
+                         new MusicalGenre(3, "Rock", "Rock", "Rock"),
+                         new MusicalGenre(1, "Flamenco", "Flamenco", "Flamenco"),
+                         new MusicalGenre(2, "Jazz", "Jazz", "Jazz"),
                      });
 
             var result = await new ObtainAllMusicalGenresUseCase(genreRepo.Object).ExecuteAsync();
