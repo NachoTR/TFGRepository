@@ -206,34 +206,35 @@ export default function SurveyIterationPage() {
             }
         };
 
-        const onLeftCanPlay = () => {
+        const onLeftCanPlayThrough = () => {
             leftReady = true;
             checkBothReady();
         };
 
-        const onRightCanPlay = () => {
+        const onRightCanPlayThrough = () => {
             rightReady = true;
             checkBothReady();
         };
 
-        // Check current ready state
-        if (leftEl.readyState >= 2) {
+        // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+        // before unlocking, preventing seeks to advanced timestamps from stalling.
+        if (leftEl.readyState >= 4) {
             leftReady = true;
         } else {
-            leftEl.addEventListener('canplay', onLeftCanPlay, { once: true });
+            leftEl.addEventListener('canplaythrough', onLeftCanPlayThrough, { once: true });
         }
 
-        if (rightEl.readyState >= 2) {
+        if (rightEl.readyState >= 4) {
             rightReady = true;
         } else {
-            rightEl.addEventListener('canplay', onRightCanPlay, { once: true });
+            rightEl.addEventListener('canplaythrough', onRightCanPlayThrough, { once: true });
         }
 
         checkBothReady();
 
         return () => {
-            leftEl.removeEventListener('canplay', onLeftCanPlay);
-            rightEl.removeEventListener('canplay', onRightCanPlay);
+            leftEl.removeEventListener('canplaythrough', onLeftCanPlayThrough);
+            rightEl.removeEventListener('canplaythrough', onRightCanPlayThrough);
         };
     }, [left, right]);
 
@@ -252,6 +253,11 @@ export default function SurveyIterationPage() {
                 const rightPreload = preloadRightRef.current;
 
                 if (leftActive && rightActive && leftPreload && rightPreload) {
+                    // Capture time from the old active elements BEFORE swapping refs,
+                    // so we read the currently-playing position, not the new audio's 0.
+                    sharedTimeRef.current = Math.max(leftActive.currentTime, rightActive.currentTime);
+                    const time = sharedTimeRef.current;
+
                     // Pause old active audio (now becomes preload slot)
                     leftActive.pause();
                     rightActive.pause();
@@ -264,21 +270,22 @@ export default function SurveyIterationPage() {
                     preloadLeftRef.current = leftActive;
                     preloadRightRef.current = rightActive;
 
-                    // Sync time and start playback of new active audio
-                    const time = sharedTimeRef.current ?? 0;
                     audioLeftRef.current.currentTime = time;
-                    // Do NOT set right audio currentTime here (prevents timestamp mismatch)
-                    // audioRightRef.current.currentTime = time;   // removed
+                    audioRightRef.current.currentTime = time;
 
                     audioLeftRef.current.loop = true;
                     audioRightRef.current.loop = true;
-                    audioLeftRef.current.volume = selected === "left" ? 1.0 : 0.0;
-                    audioRightRef.current.volume = selected === "right" ? 1.0 : 0.0;
 
-                    if (selected !== null && !showOverlay) {
-                        if (audioLeftRef.current.paused) audioLeftRef.current.play().catch(() => { });
-                        if (audioRightRef.current.paused) audioRightRef.current.play().catch(() => { });
-                    }
+                    // Left is always pre-selected on a new iteration; set volumes accordingly
+                    audioLeftRef.current.volume = 1.0;
+                    audioRightRef.current.volume = 0.0;
+
+                    // Hide overlay first so showOverlayRef is false before play() calls
+                    showOverlayRef.current = false;
+                    setShowOverlay(false);
+
+                    audioLeftRef.current.play().catch(() => { });
+                    audioRightRef.current.play().catch(() => { });
 
                     // Load the next-next pair into the freed preload slots (old active)
                     if (pendingHasNextRef.current && pendingNextLeftUrlRef.current && preloadLeftRef.current) {
@@ -295,9 +302,8 @@ export default function SurveyIterationPage() {
                 setLeft(pendingLeftUrlRef.current);
                 setRight(pendingRightUrlRef.current);
                 setCurrentIteration(pendingIterationRef.current);
-                if (pendingInternalNavRef.current) {
-                    setSelected("left");
-                }
+                // Always pre-select left on a new iteration
+                setSelected("left");
 
                 // Clear pending data
                 pendingLeftUrlRef.current = null;
@@ -311,16 +317,12 @@ export default function SurveyIterationPage() {
                 pendingAudioReadyRef.current = false;
             }
 
-            // After commit, we can unlock buttons and mark audios as ready
+            // After commit, unlock buttons and mark audios as ready
             loadingNewAudioRef.current = false;
             setAudiosReady(true);
             setButtonsLocked(false);
-
-            // Hide overlay
-            showOverlayRef.current = false;
-            setShowOverlay(false);
         }
-    }, [showOverlay, overlayMinTimeElapsed, pendingAudioReady, selected]);
+    }, [showOverlay, overlayMinTimeElapsed, pendingAudioReady]);
 
     // Clean up timeouts on unmount
     useEffect(() => {
@@ -339,7 +341,7 @@ export default function SurveyIterationPage() {
         sharedTimeRef.current = Math.max(leftAudio.currentTime, rightAudio.currentTime);
     };
 
-    // Load audio into preload slots and mark pending audio as ready when both are buffered
+    // Load audio into preload slots and mark pending audio as ready when both are fully buffered
     const preparePendingAudio = (leftUrl: string, rightUrl: string) => {
         const preloadLeft = preloadLeftRef.current;
         const preloadRight = preloadRightRef.current;
@@ -353,31 +355,25 @@ export default function SurveyIterationPage() {
         preloadLeft.load();
         preloadRight.load();
 
-        let leftReady = preloadLeft.readyState >= 2;
-        let rightReady = preloadRight.readyState >= 2;
+        // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+        // before unlocking, preventing seeks to advanced timestamps from stalling.
+        let leftReady = preloadLeft.readyState >= 4;
+        let rightReady = preloadRight.readyState >= 4;
 
-        const onLeftCanPlay = () => {
-            leftReady = true;
-            if (leftReady && rightReady && !pendingAudioReadyRef.current) {
-                pendingAudioReadyRef.current = true;
-                setPendingAudioReady(true);
-            }
-        };
-        const onRightCanPlay = () => {
-            rightReady = true;
+        const markReady = () => {
             if (leftReady && rightReady && !pendingAudioReadyRef.current) {
                 pendingAudioReadyRef.current = true;
                 setPendingAudioReady(true);
             }
         };
 
-        if (!leftReady) preloadLeft.addEventListener("canplay", onLeftCanPlay, { once: true });
-        if (!rightReady) preloadRight.addEventListener("canplay", onRightCanPlay, { once: true });
+        const onLeftCanPlayThrough = () => { leftReady = true; markReady(); };
+        const onRightCanPlayThrough = () => { rightReady = true; markReady(); };
 
-        if (leftReady && rightReady && !pendingAudioReadyRef.current) {
-            pendingAudioReadyRef.current = true;
-            setPendingAudioReady(true);
-        }
+        if (!leftReady) preloadLeft.addEventListener("canplaythrough", onLeftCanPlayThrough, { once: true });
+        if (!rightReady) preloadRight.addEventListener("canplaythrough", onRightCanPlayThrough, { once: true });
+
+        markReady();
     };
 
     const loadPair = (dataFromQuery: any) => {
@@ -490,26 +486,19 @@ export default function SurveyIterationPage() {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, [left, right]);
 
-    // Update audio sources when left/right URLs change (for initial load or goBack)
+    // Update audio sources when left/right URLs change (for initial load or goBack).
+    // `selected` is intentionally NOT a dependency: selection changes are handled
+    // exclusively by the mute/play effect below. Including it here would cause this
+    // effect to re-run after setSelected("left") fires from the overlay commit,
+    // falling through to the NORMAL PATH and reloading the already-playing audio.
     useEffect(() => {
         const leftEl = audioLeftRef.current;
         const rightEl = audioRightRef.current;
         if (!leftEl || !rightEl || !left || !right) return;
 
-        // SEAMLESS PATH: skip all src/load operations (pre-buffered element already ready)
+        // SEAMLESS PATH: the overlay commit already swapped refs, set currentTime,
+        // set volumes, and called play(). Nothing left to do here.
         if (seamlessRef.current) {
-            const time = sharedTimeRef.current ?? 0;
-            leftEl.currentTime = time;
-            rightEl.currentTime = time;  // RESTORED - crucial for right audio sync
-
-            leftEl.volume = selected === "left" ? 1.0 : 0.0;
-            rightEl.volume = selected === "right" ? 1.0 : 0.0;
-
-            if (selected !== null) {
-                if (leftEl.paused) leftEl.play().catch(() => { });
-                if (rightEl.paused) rightEl.play().catch(() => { });
-            }
-
             seamlessRef.current = false;
             return;
         }
@@ -520,8 +509,8 @@ export default function SurveyIterationPage() {
             const preloadRight = preloadRightRef.current;
             if (!preloadLeft || !preloadRight) return;
 
-            leftEl.volume = selected === "left" ? 1.0 : 0.0;
-            rightEl.volume = selected === "right" ? 1.0 : 0.0;
+            leftEl.volume = 0;
+            rightEl.volume = 0;
 
             preloadLeft.pause();
             preloadRight.pause();
@@ -530,15 +519,17 @@ export default function SurveyIterationPage() {
             if (left) preloadLeft.load();
             if (right) preloadRight.load();
 
-            let preloadLeftReady = preloadLeft.readyState >= 2;
-            let preloadRightReady = preloadRight.readyState >= 2;
+            // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+            // before swapping, preventing seeks to advanced timestamps from stalling.
+            let preloadLeftReady = preloadLeft.readyState >= 4;
+            let preloadRightReady = preloadRight.readyState >= 4;
 
             const doSwap = () => {
                 const time = sharedTimeRef.current ?? 0;
                 preloadLeft.currentTime = time;
-                preloadRight.currentTime = time;  // RESTORED
-                preloadLeft.muted = selected !== "left";
-                preloadRight.muted = selected !== "right";
+                preloadRight.currentTime = time;
+                preloadLeft.muted = false;
+                preloadRight.muted = false;
 
                 audioLeftRef.current = preloadLeft;
                 audioRightRef.current = preloadRight;
@@ -559,17 +550,17 @@ export default function SurveyIterationPage() {
                 setAudiosReady(true);
                 setButtonsLocked(false);
 
-                if (selected !== null && !showOverlayRef.current) {
+                if (!showOverlayRef.current) {
                     audioLeftRef.current.play().catch(() => { });
                     audioRightRef.current.play().catch(() => { });
                 }
             };
 
-            const onLeftCanPlay = () => { preloadLeftReady = true; if (preloadRightReady) doSwap(); };
-            const onRightCanPlay = () => { preloadRightReady = true; if (preloadLeftReady) doSwap(); };
+            const onLeftCanPlayThrough = () => { preloadLeftReady = true; if (preloadRightReady) doSwap(); };
+            const onRightCanPlayThrough = () => { preloadRightReady = true; if (preloadLeftReady) doSwap(); };
 
-            if (!preloadLeftReady) preloadLeft.addEventListener("canplay", onLeftCanPlay, { once: true });
-            if (!preloadRightReady) preloadRight.addEventListener("canplay", onRightCanPlay, { once: true });
+            if (!preloadLeftReady) preloadLeft.addEventListener("canplaythrough", onLeftCanPlayThrough, { once: true });
+            if (!preloadRightReady) preloadRight.addEventListener("canplaythrough", onRightCanPlayThrough, { once: true });
 
             if (preloadLeftReady && preloadRightReady) doSwap();
             return;
@@ -583,31 +574,34 @@ export default function SurveyIterationPage() {
         if (left) leftEl.load();
         if (right) rightEl.load();
 
-        leftEl.volume = selected === "left" ? 1.0 : 0.0;
-        rightEl.volume = selected === "right" ? 1.0 : 0.0;
+        leftEl.volume = 0;
+        rightEl.volume = 0;
 
-        const onCanPlay = () => {
+        // Use a single shared flag so only one canplaythrough handler fires the setup,
+        // preventing double-execution when both elements fire the event close together.
+        let setupDone = false;
+        const onCanPlayThrough = () => {
+            if (setupDone) return;
+            // Wait until both are fully buffered before seeking
+            if (leftEl.readyState < 4 || rightEl.readyState < 4) return;
+            setupDone = true;
+
             const time = sharedTimeRef.current ?? 0;
             leftEl.currentTime = time;
-            rightEl.currentTime = time;  // RESTORED - crucial for right audio sync
-            leftEl.muted = selected !== "left";
-            rightEl.muted = selected !== "right";
+            rightEl.currentTime = time;
+            leftEl.muted = false;
+            rightEl.muted = false;
 
-            if (selected !== null && !showOverlayRef.current) {
-                leftEl.play().catch(() => { });
-                rightEl.play().catch(() => { });
-            }
-
-            leftEl.removeEventListener("canplay", onCanPlay);
-            rightEl.removeEventListener("canplay", onCanPlay);
+            leftEl.removeEventListener("canplaythrough", onCanPlayThrough);
+            rightEl.removeEventListener("canplaythrough", onCanPlayThrough);
         };
 
-        leftEl.addEventListener("canplay", onCanPlay, { once: true });
-        rightEl.addEventListener("canplay", onCanPlay, { once: true });
+        leftEl.addEventListener("canplaythrough", onCanPlayThrough, { once: true });
+        rightEl.addEventListener("canplaythrough", onCanPlayThrough, { once: true });
 
-        if (leftEl.readyState >= 2 && rightEl.readyState >= 2)
-            onCanPlay();
-    }, [left, right, selected]);
+        if (leftEl.readyState >= 4 && rightEl.readyState >= 4)
+            onCanPlayThrough();
+    }, [left, right]);
 
     // Handle mute / play logic when selection changes or overlay is dismissed
     useEffect(() => {
@@ -664,13 +658,14 @@ export default function SurveyIterationPage() {
         }
     }, [left, right, audiosReady, initialLoadComplete]);
 
-    // Change audio when radio button is changed 
+    // Change audio when radio button is changed
     const handleSelect = (side: "left" | "right") => {
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
 
-        const targetTime = Math.max(leftAudio.currentTime, sharedTimeRef.current);
-
+        // Only adjust volumes — do NOT touch currentTime.
+        // Both audios are already playing in sync; changing currentTime here
+        // would introduce a tiny offset and cause a note to repeat on selection change.
         if (side === "left") {
             leftAudio.volume = 1;
             rightAudio.volume = 0;
@@ -747,7 +742,7 @@ export default function SurveyIterationPage() {
         setSelected(null);
     };
 
-    // Dynamic button order based on single vs multi column layout 
+    // Dynamic button order based on single vs multi column layout
     const buttonContainerRef = useRef<HTMLDivElement>(null);
     const [isSingleColumn, setIsSingleColumn] = useState(false);
 
