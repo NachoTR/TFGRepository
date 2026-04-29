@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260428194249_InitialCreate")]
+    [Migration("20260429220840_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -602,7 +602,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 5,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Soprano solo)",
-                            TitleEs = "Ópera (Sólo soprano)",
+                            TitleEs = "Ópera (Solo soprano)",
                             TitleVa = "Òpera (Només soprano)"
                         },
                         new
@@ -610,7 +610,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 6,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Accompanied soprano)",
-                            TitleEs = "Ópera (Soprano acompañado)",
+                            TitleEs = "Ópera (Soprano acompañada)",
                             TitleVa = "Òpera (Soprano amb acompanyament)"
                         },
                         new
@@ -618,8 +618,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 7,
                             MusicalGenreId = 4,
                             TitleEn = "Blues (Harmonica solo)",
-                            TitleEs = "Blues (Sólo armónica)",
-                            TitleVa = "Blues (Només harmònica)"
+                            TitleEs = "Blues (Solo armónica)",
+                            TitleVa = "Blues (Solo harmònica)"
                         },
                         new
                         {

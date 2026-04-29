@@ -524,10 +524,10 @@ namespace TFG.Infrastructure.Persistence
                 new Survey(3, "Piano (Animado)", "Piano (Lively)", "Piano (Animat)", 2),
                 new Survey(4, "Piano (Triste)", "Piano (Sad)", "Piano (Trist)", 2),
 
-                new Survey(5, "Ópera (Sólo soprano)", "Opera (Soprano solo)", "Òpera (Només soprano)", 3),
-                new Survey(6, "Ópera (Soprano acompañado)","Opera (Accompanied soprano)", "Òpera (Soprano amb acompanyament)", 3),
+                new Survey(5, "Ópera (Solo soprano)", "Opera (Soprano solo)", "Òpera (Només soprano)", 3),
+                new Survey(6, "Ópera (Soprano acompañada)","Opera (Accompanied soprano)", "Òpera (Soprano amb acompanyament)", 3),
 
-                new Survey(7, "Blues (Sólo armónica)","Blues (Harmonica solo)", "Blues (Només harmònica)", 4),
+                new Survey(7, "Blues (Solo armónica)","Blues (Harmonica solo)", "Blues (Solo harmònica)", 4),
                 new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", "Blues (Veu i guitarra)", 4),
 
                 new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", "Cant gregorià (Cor masculí)", 5),
