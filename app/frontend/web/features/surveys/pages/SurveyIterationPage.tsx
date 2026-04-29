@@ -872,7 +872,7 @@ export default function SurveyIterationPage() {
                         zIndex: 10,
                         borderRadius: "inherit",
                     }}>
-                        <span style={{ fontSize: "20px" }}>{t.loadingIteration}</span>
+                        <span style={{ fontSize: "20px" }}>{t.loading}</span>
                     </div>
                 )}
                 <div className="transition-opacity duration-200" style={{ opacity: showOverlay ? 0.4 : 1 }}>
