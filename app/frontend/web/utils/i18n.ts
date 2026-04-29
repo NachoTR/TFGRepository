@@ -48,6 +48,7 @@ type TranslationKeys = {
     nextComparison: string;
     cancelSurvey: string;
     stopAndMute: string;
+    loadingIteration: string;
 
     // Error handling text
     surveyNotFound: string;
@@ -116,6 +117,7 @@ export const translations: Record<Language, TranslationKeys> = {
         nextComparison: "Siguiente comparación →",
         cancelSurvey: "Cancelar encuesta",
         stopAndMute: "Detener y silenciar",
+        loadingIteration: "Cargando comparación...",
 
         // Error handling text
         surveyNotFound: "Encuesta no encontrada. Se le reenviará al menú principal.",
@@ -179,6 +181,7 @@ export const translations: Record<Language, TranslationKeys> = {
         nextComparison: "Next comparison →",
         cancelSurvey: "Cancel survey",
         stopAndMute: "Stop and mute",
+        loadingIteration: "Loading comparison...",
 
         // Error handling text
         surveyNotFound: "Survey not found. You will be redirected to the main menu",
@@ -241,6 +244,7 @@ export const translations: Record<Language, TranslationKeys> = {
         nextComparison: "Següent comparació →",
         cancelSurvey: "Cancel·lar enquesta",
         stopAndMute: "Detindre i silenciar",
+        loadingIteration: "Carregant comparació...",
 
         surveyNotFound: "Enquesta no trobada. Se li redirigirà al menú principal.",
         invalidSurveyId: "ID d'enquesta no vàlid. Se li redirigirà al menú principal.",
