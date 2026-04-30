@@ -143,7 +143,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
             var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock", "Rock");
+                rockGenre = new MusicalGenre(0, "Rock", "Rock", "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }
@@ -161,7 +161,7 @@ namespace TFG.BackendTests.Integration.API.Controllers
             db.Audios.AddRange(audio1, audio2, audio3, audio4);
             await db.SaveChangesAsync();
 
-            var survey = new Survey(0, "Test Survey","TestSurvey", rockGenre.Id);
+            var survey = new Survey(0, "Test Survey","Test Survey","Test Survey", rockGenre.Id);
 
             survey.AddAudio(audio1);
             survey.AddAudio(audio2);

@@ -21,6 +21,7 @@ namespace TFG.Infrastructure.Persistence.Converters
         {
             return value == PreferredLanguage.En ? "en" :
                    value == PreferredLanguage.Es ? "es" :
+                   value == PreferredLanguage.Va ? "va" :
                    throw new ArgumentOutOfRangeException(nameof(value), value, null);
         }
 
@@ -28,6 +29,7 @@ namespace TFG.Infrastructure.Persistence.Converters
         {
             return value == "en" ? PreferredLanguage.En :
                    value == "es" ? PreferredLanguage.Es :
+                   value == "va" ? PreferredLanguage.Va :
                    throw new ArgumentOutOfRangeException(nameof(value), value, null);
         }
     }

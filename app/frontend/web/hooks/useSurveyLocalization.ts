@@ -5,7 +5,12 @@ export function useSurveyLocalization() {
     const { preferredLanguage } = useUser();
   
     function getLocalizedName(survey: any) {
-        return preferredLanguage === "es" ? survey.titleEs : survey.titleEn;
+        switch (preferredLanguage) {
+            case "es": return survey.titleEs;
+            case "en": return survey.titleEn;
+            case "va": return survey.titleVa;
+            default: return survey.titleEs;
+        }
     }
 
     return { getLocalizedName };

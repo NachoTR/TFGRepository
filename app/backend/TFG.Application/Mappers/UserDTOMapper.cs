@@ -54,6 +54,7 @@ namespace TFG.Application.Mappers
             {
                 PreferredLanguage.Es => "es",
                 PreferredLanguage.En => "en",
+                PreferredLanguage.Va => "va",
                 _ => "es"
             };
 
@@ -61,7 +62,8 @@ namespace TFG.Application.Mappers
             {
                 MusicalGenreId = g.Id,
                 NameEs = g.NameEs,
-                NameEn = g.NameEn
+                NameEn = g.NameEn,
+                NameVa = g.NameVa
             }).ToList();
 
             return new FindUserByIdResponse
@@ -76,7 +78,8 @@ namespace TFG.Application.Mappers
           new(StringComparer.OrdinalIgnoreCase)
           {
             { "es", PreferredLanguage.Es },
-            { "en", PreferredLanguage.En }
+            { "en", PreferredLanguage.En },
+            { "va", PreferredLanguage.Va }
           };
 
         private static PreferredLanguage MapPreferredLanguage(string? value)

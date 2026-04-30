@@ -38,6 +38,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(50)")
                         .HasColumnName("name_es");
 
+                    b.Property<string>("NameVa")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NameEs")
@@ -51,31 +55,36 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 1,
                             NameEn = "Flamenco",
-                            NameEs = "Flamenco"
+                            NameEs = "Flamenco",
+                            NameVa = "Flamenc"
                         },
                         new
                         {
                             Id = 2,
                             NameEn = "Piano",
-                            NameEs = "Piano"
+                            NameEs = "Piano",
+                            NameVa = "Piano"
                         },
                         new
                         {
                             Id = 3,
                             NameEn = "Opera",
-                            NameEs = "Ópera"
+                            NameEs = "Ópera",
+                            NameVa = "Òpera"
                         },
                         new
                         {
                             Id = 4,
                             NameEn = "Blues",
-                            NameEs = "Blues"
+                            NameEs = "Blues",
+                            NameVa = "Blues"
                         },
                         new
                         {
                             Id = 5,
                             NameEn = "Gregorian chant",
-                            NameEs = "Canto Gregoriano"
+                            NameEs = "Canto Gregoriano",
+                            NameVa = "Cant gregorià"
                         });
                 });
 
@@ -490,7 +499,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 1,
                             Gmid = 8.5m,
                             LF = 0.24m,
-                            Name = "Parainfo",
+                            Name = "Paraninfo",
                             TRmid = 1.19m
                         },
                         new
@@ -512,10 +521,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 4,
-                            Gmid = -2m,
-                            LF = 0.01m,
+                            Gmid = 3.5m,
+                            LF = 0.02m,
                             Name = "Principal",
-                            TRmid = 0.35m
+                            TRmid = 0.49m
                         });
                 });
 
@@ -542,6 +551,10 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(150)")
                         .HasColumnName("title_es");
 
+                    b.Property<string>("TitleVa")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MusicalGenreId");
@@ -554,70 +567,80 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 1,
                             MusicalGenreId = 1,
                             TitleEn = "Flamenco (Relaxed)",
-                            TitleEs = "Flamenco (Calmado)"
+                            TitleEs = "Flamenco (Calmado)",
+                            TitleVa = "Flamenc (Relaxat)"
                         },
                         new
                         {
                             Id = 2,
                             MusicalGenreId = 1,
                             TitleEn = "Flamenco (Intense)",
-                            TitleEs = "Flamenco (Energético)"
+                            TitleEs = "Flamenco (Energético)",
+                            TitleVa = "Flamenc (Energètic)"
                         },
                         new
                         {
                             Id = 3,
                             MusicalGenreId = 2,
                             TitleEn = "Piano (Lively)",
-                            TitleEs = "Piano (Animado)"
+                            TitleEs = "Piano (Animado)",
+                            TitleVa = "Piano (Animat)"
                         },
                         new
                         {
                             Id = 4,
                             MusicalGenreId = 2,
                             TitleEn = "Piano (Sad)",
-                            TitleEs = "Piano (Triste)"
+                            TitleEs = "Piano (Triste)",
+                            TitleVa = "Piano (Trist)"
                         },
                         new
                         {
                             Id = 5,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Soprano solo)",
-                            TitleEs = "Ópera (Sólo soprano)"
+                            TitleEs = "Ópera (Solo soprano)",
+                            TitleVa = "Òpera (Només soprano)"
                         },
                         new
                         {
                             Id = 6,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Accompanied soprano)",
-                            TitleEs = "Ópera (Soprano acompañado)"
+                            TitleEs = "Ópera (Soprano acompañada)",
+                            TitleVa = "Òpera (Soprano amb acompanyament)"
                         },
                         new
                         {
                             Id = 7,
                             MusicalGenreId = 4,
                             TitleEn = "Blues (Harmonica solo)",
-                            TitleEs = "Blues (Sólo armónica)"
+                            TitleEs = "Blues (Solo armónica)",
+                            TitleVa = "Blues (Solo harmònica)"
                         },
                         new
                         {
                             Id = 8,
                             MusicalGenreId = 4,
                             TitleEn = "Blues (Voice + Guitar)",
-                            TitleEs = "Blues (Voz + Guitarra)"
+                            TitleEs = "Blues (Voz + Guitarra)",
+                            TitleVa = "Blues (Veu i guitarra)"
                         },
                         new
                         {
                             Id = 9,
                             MusicalGenreId = 5,
                             TitleEn = "Gregorian chant (Male chorus)",
-                            TitleEs = "Canto gregoriano (Coro masculino)"
+                            TitleEs = "Canto gregoriano (Coro masculino)",
+                            TitleVa = "Cant gregorià (Cor masculí)"
                         },
                         new
                         {
                             Id = 10,
                             MusicalGenreId = 5,
-                            TitleEn = "Gregorian chant (Female)",
-                            TitleEs = "Canto gregoriano (Mujer)"
+                            TitleEn = "Gregorian chant (Child)",
+                            TitleEs = "Canto gregoriano (Niño)",
+                            TitleVa = "Cant gregorià (Xiquet)"
                         });
                 });
 
@@ -763,7 +786,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
                     b.ToTable("user", null, t =>
                         {
-                            t.HasCheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es')");
+                            t.HasCheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es','va')");
                         });
                 });
 

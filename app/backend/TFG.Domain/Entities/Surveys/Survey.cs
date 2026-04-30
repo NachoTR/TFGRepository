@@ -13,8 +13,8 @@ namespace TFG.Domain.Entities.Surveys
         public int Id { get; private set; }
 
         public string TitleEs { get; private set; } = null!;
-
         public string TitleEn { get; private set; }
+        public string TitleVa { get; private set; }
 
         // Musical genre associated with this survey.
         public int MusicalGenreId { get; private set; }
@@ -30,11 +30,12 @@ namespace TFG.Domain.Entities.Surveys
 
         private Survey() { } // EF Core
 
-        public Survey(int id,string titleEs, string titleEn, int musicalGenreId)
+        public Survey(int id,string titleEs, string titleEn, string titleVa ,int musicalGenreId)
         {
             Id = id;
             TitleEs = titleEs;
             TitleEn = titleEn;
+            TitleVa = titleVa;
             MusicalGenreId = musicalGenreId;
         }
 

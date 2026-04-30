@@ -12,6 +12,7 @@ namespace TFG.Application.DTOs
         public int SurveyId { get; set; }   
         public string TitleEs { get; set; }
         public string TitleEn { get; set; }
+        public string TitleVa { get; set; }
         public string Status { get; set; }
     }
 }

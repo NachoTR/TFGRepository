@@ -14,13 +14,13 @@ describe("TopBar", () => {
         expect(screen.getByRole("combobox")).toBeInTheDocument();
     });
 
-    it("renders DeleteUserButton when userId is present", () => {
+    it("renders OptionsButton when userId is present", () => {
         renderWithProviders(<TopBar />, { userContext: { userId: "user-1" } });
 
         expect(screen.getByRole("button")).toBeInTheDocument();
     });
 
-    it("does not render DeleteUserButton when userId is null", () => {
+    it("does not render OptionsButton when userId is null", () => {
         renderWithProviders(<TopBar />, { userContext: { userId: null } });
 
         expect(screen.queryByRole("button")).not.toBeInTheDocument();

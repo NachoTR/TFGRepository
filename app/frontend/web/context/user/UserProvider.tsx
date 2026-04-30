@@ -15,7 +15,9 @@ export function UserProvider({ children }: UserProviderProps) {
 
     const [preferredLanguage, setPreferredLanguage] = useState<Language>(() => { 
         const stored = localStorage.getItem("preferredLanguage");
-        return stored === "en" ? "en" : "es";
+        return stored === "en" || stored === "es" || stored === "va"
+            ? stored
+            : "es";
     });
 
     // User validation 
