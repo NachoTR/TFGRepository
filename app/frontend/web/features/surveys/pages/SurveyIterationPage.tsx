@@ -75,28 +75,49 @@ export default function SurveyIterationPage() {
     // Flag to detect seamless forward transitions (NEXT only)
     const seamlessRef = useRef(false);
 
-    // ADDED: Timeout and cooldown refs
-    const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const minTimeElapsedRef = useRef(true);
+    // Ref that mirrors `selected` so async canplaythrough callbacks can read the
+    // current selection without stale closure values.
+    const selectedRef = useRef<"left" | "right" | null>(null);
 
-    // Map from server URL → blob object URL.  Built once per page mount.
-    // Using a ref so reads inside callbacks always see the latest value without
-    // triggering re-renders.
+    // Overlay state and refs: showOverlay controls visibility, showOverlayRef mirrors it
+    // for use inside async callbacks; overlayMinTimeElapsed tracks the 650ms minimum delay
+    const [showOverlay, setShowOverlay] = useState(false);
+    const showOverlayRef = useRef(false);
+    const [overlayMinTimeElapsed, setOverlayMinTimeElapsed] = useState(true);
+    const overlayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Map from server URL → blob object URL. Built once per page mount.
     const audioCacheRef = useRef<Map<string, string>>(new Map());
 
     const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
     // Resolve a server URL to its cached blob URL.
-    // Falls back to the original URL if the cache is not yet populated
-    // (e.g. on the very first comparison while blobs are still downloading).
     const resolveUrl = (url: string): string =>
         audioCacheRef.current.get(url) ?? url;
 
     const [audiosReady, setAudiosReady] = useState(false);
 
+    // When true the readiness monitor defers to the source-loading effect,
+    // which manages audiosReady/buttonsLocked directly during user navigation.
+    const loadingNewAudioRef = useRef(false);
+
+    // Pending data for the next iteration (applied only after overlay closes)
+    const pendingLeftUrlRef = useRef<string | null>(null);
+    const pendingRightUrlRef = useRef<string | null>(null);
+    const pendingIterationRef = useRef<number | null>(null);
+    const pendingNextLeftUrlRef = useRef<string | null>(null);
+    const pendingNextRightUrlRef = useRef<string | null>(null);
+    const pendingHasNextRef = useRef<boolean>(false);
+    const pendingInternalNavRef = useRef<boolean>(false);
+    const [pendingAudioReady, setPendingAudioReady] = useState(false);
+    const pendingAudioReadyRef = useRef(false);
+
+    // Keep selectedRef in sync with the selected state
+    useEffect(() => {
+        selectedRef.current = selected;
+    }, [selected]);
+
     // Pre-fetch all 4 audio files as blobs on mount.
-    // This runs every time surveyId changes (page refresh / navigating between
-    // surveys) so the cache is always consistent with the current survey.
     useEffect(() => {
         if (!surveyId) return;
 
@@ -150,29 +171,31 @@ export default function SurveyIterationPage() {
 
     const numSurveyId = Number(surveyId);
 
-    // Lock buttons until audios are ready - WITH 1250ms cooldown
+    // Lock buttons and show overlay with 650ms minimum delay (navigation only)
     const lockButtons = () => {
         setButtonsLocked(true);
         setAudiosReady(false);
+        // Signal the readiness monitor to skip; the source-loading effect takes over
+        loadingNewAudioRef.current = true;
 
-        minTimeElapsedRef.current = false;
-
-        if (loadingTimeoutRef.current) {
-            clearTimeout(loadingTimeoutRef.current);
+        // Show transition overlay for at least 650ms
+        showOverlayRef.current = true;
+        setShowOverlay(true);
+        setOverlayMinTimeElapsed(false);
+        if (overlayTimeoutRef.current) {
+            clearTimeout(overlayTimeoutRef.current);
         }
-
-        loadingTimeoutRef.current = setTimeout(() => {
-            minTimeElapsedRef.current = true;
-            loadingTimeoutRef.current = null;
-            // If audios are already ready, unlock
-            if (audiosReady) {
-                setButtonsLocked(false);
-            }
-        }, 1250);
+        overlayTimeoutRef.current = setTimeout(() => {
+            overlayTimeoutRef.current = null;
+            setOverlayMinTimeElapsed(true);
+        }, 650);
     };
 
-    // Monitor when both audios are ready to play
+    // Monitor when both audios are ready to play (for regular cases, not during navigation)
     useEffect(() => {
+        // During navigation the source-loading effect manages readiness directly
+        if (loadingNewAudioRef.current) return;
+
         const leftEl = audioLeftRef.current;
         const rightEl = audioRightRef.current;
 
@@ -187,65 +210,182 @@ export default function SurveyIterationPage() {
         const checkBothReady = () => {
             if (leftReady && rightReady) {
                 setAudiosReady(true);
-                // Only unlock if cooldown has passed
-                if (minTimeElapsedRef.current) {
-                    setButtonsLocked(false);
-                }
+                // No cooldown – unlock as soon as audios are ready
+                setButtonsLocked(false);
             }
         };
 
-        const onLeftCanPlay = () => {
+        const onLeftCanPlayThrough = () => {
             leftReady = true;
             checkBothReady();
         };
 
-        const onRightCanPlay = () => {
+        const onRightCanPlayThrough = () => {
             rightReady = true;
             checkBothReady();
         };
 
-        // Check current ready state
-        if (leftEl.readyState >= 2) {
+        // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+        // before unlocking, preventing seeks to advanced timestamps from stalling.
+        if (leftEl.readyState >= 4) {
             leftReady = true;
         } else {
-            leftEl.addEventListener('canplay', onLeftCanPlay, { once: true });
+            leftEl.addEventListener('canplaythrough', onLeftCanPlayThrough, { once: true });
         }
 
-        if (rightEl.readyState >= 2) {
+        if (rightEl.readyState >= 4) {
             rightReady = true;
         } else {
-            rightEl.addEventListener('canplay', onRightCanPlay, { once: true });
+            rightEl.addEventListener('canplaythrough', onRightCanPlayThrough, { once: true });
         }
 
         checkBothReady();
 
         return () => {
-            leftEl.removeEventListener('canplay', onLeftCanPlay);
-            rightEl.removeEventListener('canplay', onRightCanPlay);
+            leftEl.removeEventListener('canplaythrough', onLeftCanPlayThrough);
+            rightEl.removeEventListener('canplaythrough', onRightCanPlayThrough);
         };
     }, [left, right]);
 
-    // Clean up timeout on unmount
+    // Hide overlay once both the 650ms minimum delay and pending audio readiness are met
+    // When hiding, we commit the pending data (swap audio, update iteration number)
+    useEffect(() => {
+        if (showOverlay && overlayMinTimeElapsed && pendingAudioReady) {
+            // Commit the pending iteration: swap audio elements and update UI
+            if (pendingLeftUrlRef.current && pendingRightUrlRef.current && pendingIterationRef.current !== null) {
+                // Prepare seamless flag to avoid reload in the audio source effect
+                seamlessRef.current = true;
+
+                const leftActive = audioLeftRef.current;
+                const rightActive = audioRightRef.current;
+                const leftPreload = preloadLeftRef.current;
+                const rightPreload = preloadRightRef.current;
+
+                if (leftActive && rightActive && leftPreload && rightPreload) {
+                    // Capture time from the old active elements BEFORE swapping refs,
+                    // so we read the currently-playing position, not the new audio's 0.
+                    sharedTimeRef.current = Math.max(leftActive.currentTime, rightActive.currentTime);
+                    const time = sharedTimeRef.current;
+
+                    // Pause old active audio (now becomes preload slot)
+                    leftActive.pause();
+                    rightActive.pause();
+                    // Set volume of old active to 0
+                    leftActive.volume = 0;
+                    rightActive.volume = 0;
+                    // Swap refs: preloaded (new) becomes active
+                    audioLeftRef.current = leftPreload;
+                    audioRightRef.current = rightPreload;
+                    preloadLeftRef.current = leftActive;
+                    preloadRightRef.current = rightActive;
+
+                    audioLeftRef.current.currentTime = time;
+                    audioRightRef.current.currentTime = time;
+
+                    audioLeftRef.current.loop = true;
+                    audioRightRef.current.loop = true;
+
+                    // Left is always pre-selected on a new iteration; set volumes accordingly
+                    audioLeftRef.current.volume = 1.0;
+                    audioRightRef.current.volume = 0.0;
+
+                    // Hide overlay first so showOverlayRef is false before play() calls
+                    showOverlayRef.current = false;
+                    setShowOverlay(false);
+
+                    audioLeftRef.current.play().catch(() => { });
+                    audioRightRef.current.play().catch(() => { });
+
+                    // Load the next-next pair into the freed preload slots (old active)
+                    if (pendingHasNextRef.current && pendingNextLeftUrlRef.current && preloadLeftRef.current) {
+                        preloadLeftRef.current.src = pendingNextLeftUrlRef.current;
+                        preloadLeftRef.current.load();
+                    }
+                    if (pendingHasNextRef.current && pendingNextRightUrlRef.current && preloadRightRef.current) {
+                        preloadRightRef.current.src = pendingNextRightUrlRef.current;
+                        preloadRightRef.current.load();
+                    }
+                }
+
+                // Update state variables to reflect new comparison
+                setLeft(pendingLeftUrlRef.current);
+                setRight(pendingRightUrlRef.current);
+                setCurrentIteration(pendingIterationRef.current);
+                // Always pre-select left on a new iteration
+                setSelected("left");
+
+                // Clear pending data
+                pendingLeftUrlRef.current = null;
+                pendingRightUrlRef.current = null;
+                pendingIterationRef.current = null;
+                pendingNextLeftUrlRef.current = null;
+                pendingNextRightUrlRef.current = null;
+                pendingHasNextRef.current = false;
+                pendingInternalNavRef.current = false;
+                setPendingAudioReady(false);
+                pendingAudioReadyRef.current = false;
+            }
+
+            // After commit, unlock buttons and mark audios as ready
+            loadingNewAudioRef.current = false;
+            setAudiosReady(true);
+            setButtonsLocked(false);
+        }
+    }, [showOverlay, overlayMinTimeElapsed, pendingAudioReady]);
+
+    // Clean up timeouts on unmount
     useEffect(() => {
         return () => {
-            if (loadingTimeoutRef.current) {
-                clearTimeout(loadingTimeoutRef.current);
+            if (overlayTimeoutRef.current) {
+                clearTimeout(overlayTimeoutRef.current);
             }
         };
     }, []);
 
     // Save current playback time for continuity
     const captureCurrentTime = () => {
-
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
         if (!leftAudio || !rightAudio) return;
         sharedTimeRef.current = Math.max(leftAudio.currentTime, rightAudio.currentTime);
+    };
 
+    // Load audio into preload slots and mark pending audio as ready when both are fully buffered
+    const preparePendingAudio = (leftUrl: string, rightUrl: string) => {
+        const preloadLeft = preloadLeftRef.current;
+        const preloadRight = preloadRightRef.current;
+        if (!preloadLeft || !preloadRight) return;
+
+        preloadLeft.pause();
+        preloadRight.pause();
+
+        preloadLeft.src = leftUrl;
+        preloadRight.src = rightUrl;
+        preloadLeft.load();
+        preloadRight.load();
+
+        // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+        // before unlocking, preventing seeks to advanced timestamps from stalling.
+        let leftReady = preloadLeft.readyState >= 4;
+        let rightReady = preloadRight.readyState >= 4;
+
+        const markReady = () => {
+            if (leftReady && rightReady && !pendingAudioReadyRef.current) {
+                pendingAudioReadyRef.current = true;
+                setPendingAudioReady(true);
+            }
+        };
+
+        const onLeftCanPlayThrough = () => { leftReady = true; markReady(); };
+        const onRightCanPlayThrough = () => { rightReady = true; markReady(); };
+
+        if (!leftReady) preloadLeft.addEventListener("canplaythrough", onLeftCanPlayThrough, { once: true });
+        if (!rightReady) preloadRight.addEventListener("canplaythrough", onRightCanPlayThrough, { once: true });
+
+        markReady();
     };
 
     const loadPair = (dataFromQuery: any) => {
-
         if (!dataFromQuery) return;
 
         // Store current playback time so the previous comparison resumes seamlessly
@@ -254,74 +394,51 @@ export default function SurveyIterationPage() {
         // Resolve server URLs → cached blob URLs (or original if not cached yet)
         const resolvedLeft = resolveUrl(dataFromQuery.leftAudioUrl ?? "");
         const resolvedRight = resolveUrl(dataFromQuery.rightAudioUrl ?? "");
+        const nextLeft = dataFromQuery.hasNext ? resolveUrl(dataFromQuery.nextLeftUrl ?? "") : null;
+        const nextRight = dataFromQuery.hasNext ? resolveUrl(dataFromQuery.nextRightUrl ?? "") : null;
 
-        // SEAMLESS TRANSITION LOGIC (eliminates jarring pause on NEXT)
-        // The preload elements were already fully buffered in the previous step.
-        // When the new pair matches exactly what was preloaded, we swap the DOM
-        // references so the pre-buffered audio becomes the active player.
-        const isSeamlessSwitch =
-            internalNavigationRef.current &&
-            preloadLeftRef.current &&
-            preloadRightRef.current &&
-            preloadLeftRef.current.src &&
-            preloadLeftRef.current.src === resolvedLeft &&
-            preloadRightRef.current.src === resolvedRight;
-
-        if (isSeamlessSwitch) {
-            const leftAudio = audioLeftRef.current;
-            const rightAudio = audioRightRef.current;
-            if (leftAudio) leftAudio.pause();
-            if (rightAudio) rightAudio.pause();
-
-            // Swap: preloaded (already ready) becomes the active player
-            [audioLeftRef.current, preloadLeftRef.current] = [preloadLeftRef.current, audioLeftRef.current];
-            [audioRightRef.current, preloadRightRef.current] = [preloadRightRef.current, audioRightRef.current];
-
-            seamlessRef.current = true;
-            // For seamless transitions, audios are already ready
-            setAudiosReady(true);
-            setButtonsLocked(false);
-            // Mark cooldown as passed so it doesn't block
-            minTimeElapsedRef.current = true;
-        }
-
-        // Preload the pair AFTER the current one (using the swapped preload slot)
-        if (dataFromQuery.hasNext && preloadLeftRef.current && preloadRightRef.current) {
-            if (dataFromQuery.nextLeftUrl) {
-                preloadLeftRef.current.src = resolveUrl(dataFromQuery.nextLeftUrl);
-                preloadLeftRef.current.load();
-            }
-            if (dataFromQuery.nextRightUrl) {
-                preloadRightRef.current.src = resolveUrl(dataFromQuery.nextRightUrl);
-                preloadRightRef.current.load();
-            }
-        }
-        setLeft(resolvedLeft);
-        setRight(resolvedRight);
-        setCurrentIteration(dataFromQuery.currentIteration);
-
-
-        // If page just loaded, do not auto-select
-        if (internalNavigationRef.current) {
-            // Auto-select left when navigating between comparisons (next/goBack)
-            setSelected("left");
-        } else if (isFirstLoadRef.current) {
-            // Initial load: no selection
+        // ---------- INITIAL LOAD (no navigation) ----------
+        if (!internalNavigationRef.current && isFirstLoadRef.current) {
+            // Directly set state - no overlay, no pending
+            setLeft(resolvedLeft);
+            setRight(resolvedRight);
+            setCurrentIteration(dataFromQuery.currentIteration);
             setSelected(null);
             isFirstLoadRef.current = false;
-        } else {
-            setSelected(null);
+
+            // Preload next pair into preload slots for future navigation
+            if (dataFromQuery.hasNext && preloadLeftRef.current && preloadRightRef.current) {
+                if (nextLeft) {
+                    preloadLeftRef.current.src = nextLeft;
+                    preloadLeftRef.current.load();
+                }
+                if (nextRight) {
+                    preloadRightRef.current.src = nextRight;
+                    preloadRightRef.current.load();
+                }
+            }
+            return;
         }
 
-        internalNavigationRef.current = false;
+        // ---------- NAVIGATION (next / back) ----------
+        // Store pending data (will be applied after overlay closes)
+        pendingLeftUrlRef.current = resolvedLeft;
+        pendingRightUrlRef.current = resolvedRight;
+        pendingIterationRef.current = dataFromQuery.currentIteration;
+        pendingNextLeftUrlRef.current = nextLeft;
+        pendingNextRightUrlRef.current = nextRight;
+        pendingHasNextRef.current = dataFromQuery.hasNext;
+        pendingInternalNavRef.current = internalNavigationRef.current;
 
+        // Start loading the pending audio into preload slots
+        preparePendingAudio(resolvedLeft, resolvedRight);
     };
 
     // Query for getting comparison data with React Query
     const { data, isLoading: isQueryLoading, refetch } = useQuery({
         queryKey: ["comparison", numSurveyId, userId],
         queryFn: () => getNextComparison(numSurveyId, userId),
-        enabled: false, // Disable automatic fetching
+        enabled: false,
         retry: false,
     });
 
@@ -351,7 +468,6 @@ export default function SurveyIterationPage() {
 
     // Logic to go to previous iteration
     const handleGoBack = async () => {
-
         // First iteration has no "previous" -> ignore back navigation
         if (currentIteration <= 1) return;
         lockButtons();
@@ -379,72 +495,133 @@ export default function SurveyIterationPage() {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, [left, right]);
 
-    // Update audio sources when left/right URLs change
+    // Update audio sources when left/right URLs change (for initial load or goBack).
+    // `selected` is intentionally NOT a dependency: selection changes are handled
+    // exclusively by the mute/play effect below. Including it here would cause this
+    // effect to re-run after setSelected("left") fires from the overlay commit,
+    // falling through to the NORMAL PATH and reloading the already-playing audio.
     useEffect(() => {
         const leftEl = audioLeftRef.current;
         const rightEl = audioRightRef.current;
         if (!leftEl || !rightEl || !left || !right) return;
 
-        // SEAMLESS PATH: skip all src/load operations (pre-buffered element already ready)
+        // SEAMLESS PATH: the overlay commit already swapped refs, set currentTime,
+        // set volumes, and called play(). Nothing left to do here.
         if (seamlessRef.current) {
-            // Swap done -> adjust volume and sync time to the last captured timestamp for continuity
-            const time = sharedTimeRef.current ?? 0;
-            leftEl.currentTime = time;
-            rightEl.currentTime = time;
-
-            // Apply volume based on current selection (fade out the unselected one)
-            leftEl.volume = selected === "left" ? 1.0 : 0.0;
-            rightEl.volume = selected === "right" ? 1.0 : 0.0;
-
-            // Make sure any paused element starts playing (can happen if user switched selection while paused)
-            if (selected !== null) {
-                if (leftEl.paused) leftEl.play().catch(() => { });
-                if (rightEl.paused) rightEl.play().catch(() => { });
-            }
-
             seamlessRef.current = false;
             return;
         }
 
-        // NORMAL PATH (initial load or goBack)
-        // 1. Pause both first
+        // PRELOAD-SWAP PATH (goBack)
+        if (loadingNewAudioRef.current) {
+            const preloadLeft = preloadLeftRef.current;
+            const preloadRight = preloadRightRef.current;
+            if (!preloadLeft || !preloadRight) return;
+
+            leftEl.volume = 0;
+            rightEl.volume = 0;
+
+            preloadLeft.pause();
+            preloadRight.pause();
+            preloadLeft.src = left;
+            preloadRight.src = right;
+            if (left) preloadLeft.load();
+            if (right) preloadRight.load();
+
+            // Use readyState >= 4 (HAVE_ENOUGH_DATA) so the full audio is buffered
+            // before swapping, preventing seeks to advanced timestamps from stalling.
+            let preloadLeftReady = preloadLeft.readyState >= 4;
+            let preloadRightReady = preloadRight.readyState >= 4;
+
+            const doSwap = () => {
+                const time = sharedTimeRef.current ?? 0;
+                preloadLeft.currentTime = time;
+                preloadRight.currentTime = time;
+                preloadLeft.muted = false;
+                preloadRight.muted = false;
+
+                audioLeftRef.current = preloadLeft;
+                audioRightRef.current = preloadRight;
+                preloadLeftRef.current = leftEl;
+                preloadRightRef.current = rightEl;
+
+                preloadLeft.loop = true;
+                preloadRight.loop = true;
+                leftEl.loop = false;
+                rightEl.loop = false;
+
+                leftEl.pause();
+                rightEl.pause();
+                leftEl.volume = 0;
+                rightEl.volume = 0;
+
+                loadingNewAudioRef.current = false;
+                setAudiosReady(true);
+                setButtonsLocked(false);
+
+                if (!showOverlayRef.current) {
+                    audioLeftRef.current.play().catch(() => { });
+                    audioRightRef.current.play().catch(() => { });
+                }
+            };
+
+            const onLeftCanPlayThrough = () => { preloadLeftReady = true; if (preloadRightReady) doSwap(); };
+            const onRightCanPlayThrough = () => { preloadRightReady = true; if (preloadLeftReady) doSwap(); };
+
+            if (!preloadLeftReady) preloadLeft.addEventListener("canplaythrough", onLeftCanPlayThrough, { once: true });
+            if (!preloadRightReady) preloadRight.addEventListener("canplaythrough", onRightCanPlayThrough, { once: true });
+
+            if (preloadLeftReady && preloadRightReady) doSwap();
+            return;
+        }
+
+        // ORIGINAL NORMAL PATH (initial load)
         leftEl.pause();
         rightEl.pause();
-        // 2. Change source
         leftEl.src = left;
         rightEl.src = right;
-        // 3. Force load (important in many browsers)
         if (left) leftEl.load();
         if (right) rightEl.load();
 
-        leftEl.volume = selected === "left" ? 1.0 : 0.0;
-        rightEl.volume = selected === "right" ? 1.0 : 0.0;
+        leftEl.volume = 0;
+        rightEl.volume = 0;
 
-        // Wait until we can actually play before setting time & playing
-        const onCanPlay = () => {
+        // Use a single shared flag so only one canplaythrough handler fires the setup,
+        // preventing double-execution when both elements fire the event close together.
+        let setupDone = false;
+        const onCanPlayThrough = () => {
+            if (setupDone) return;
+            // Wait until both are fully buffered before seeking
+            if (leftEl.readyState < 4 || rightEl.readyState < 4) return;
+            setupDone = true;
+
             const time = sharedTimeRef.current ?? 0;
             leftEl.currentTime = time;
             rightEl.currentTime = time;
-            leftEl.muted = selected !== "left";
-            rightEl.muted = selected !== "right";
-            // Only auto-play if a selection is active (prevents automatic muted playback on initial page entry)
-            if (selected !== null) {
+            leftEl.muted = false;
+            rightEl.muted = false;
+
+            // Start playback immediately if the user already selected a side while
+            // audio was still loading (common on the very first iteration).
+            if (selectedRef.current !== null) {
+                leftEl.volume = selectedRef.current === "left" ? 1.0 : 0.0;
+                rightEl.volume = selectedRef.current === "right" ? 1.0 : 0.0;
                 leftEl.play().catch(() => { });
                 rightEl.play().catch(() => { });
             }
-            leftEl.removeEventListener("canplay", onCanPlay);
-            rightEl.removeEventListener("canplay", onCanPlay);
+
+            leftEl.removeEventListener("canplaythrough", onCanPlayThrough);
+            rightEl.removeEventListener("canplaythrough", onCanPlayThrough);
         };
 
-        leftEl.addEventListener("canplay", onCanPlay, { once: true });
-        rightEl.addEventListener("canplay", onCanPlay, { once: true });
+        leftEl.addEventListener("canplaythrough", onCanPlayThrough, { once: true });
+        rightEl.addEventListener("canplaythrough", onCanPlayThrough, { once: true });
 
-        // Immediate trigger if already ready
-        if (leftEl.readyState >= 2 && rightEl.readyState >= 2)
-            onCanPlay();
-    }, [left, right, selected]);
+        if (leftEl.readyState >= 4 && rightEl.readyState >= 4)
+            onCanPlayThrough();
+    }, [left, right]);
 
-    // Handle mute / play logic when selection changes
+    // Handle mute / play logic when selection changes or overlay is dismissed
     useEffect(() => {
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
@@ -456,13 +633,16 @@ export default function SurveyIterationPage() {
             return;
         }
 
+        // Do not start playback while the transition overlay is visible
+        if (showOverlay) return;
+
         if (leftAudio.paused) leftAudio.play().catch(() => { });
         if (rightAudio.paused) rightAudio.play().catch(() => { });
 
         // Adjust volume depending on user selection (fade out the unselected one)
         leftAudio.volume = selected === "left" ? 1.0 : 0.0;
         rightAudio.volume = selected === "right" ? 1.0 : 0.0;
-    }, [selected]);
+    }, [selected, showOverlay]);
 
     // useEffect to constantly keep sharedTimeRef updated
     useEffect(() => {
@@ -496,33 +676,36 @@ export default function SurveyIterationPage() {
         }
     }, [left, right, audiosReady, initialLoadComplete]);
 
-
+    // Change audio when radio button is changed
     const handleSelect = (side: "left" | "right") => {
-
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
 
-        const currentTime = sharedTimeRef.current;
-        if (side === "left" && Math.abs(leftAudio.currentTime - currentTime) > 0.1) {
-            leftAudio.currentTime = currentTime;
-        } else if (side === "right" && Math.abs(rightAudio.currentTime - currentTime) > 0.1) {
-            rightAudio.currentTime = currentTime;
+        // Align both audios to the same currentTime before switching volumes to avoid drift-induced repetition
+        if (leftAudio && rightAudio) {
+            // Determine which audio is currently active (volume > 0)
+            let activeTime = null;
+            if (leftAudio.volume > 0 && !leftAudio.paused) {
+                activeTime = leftAudio.currentTime;
+            } else if (rightAudio.volume > 0 && !rightAudio.paused) {
+                activeTime = rightAudio.currentTime;
+            } else if (selected) {
+                // If no volume > 0 but a side was selected, use that side's currentTime
+                activeTime = selected === "left" ? leftAudio.currentTime : rightAudio.currentTime;
+            }
+            if (activeTime !== null) {
+                // Only seek if the other audio's currentTime differs significantly (more than 20ms)
+                const otherTime = side === "left" ? rightAudio.currentTime : leftAudio.currentTime;
+                if (Math.abs(otherTime - activeTime) > 0.02) {
+                    leftAudio.currentTime = activeTime;
+                    rightAudio.currentTime = activeTime;
+                }
+            }
         }
 
-        if (leftAudio.paused) {
-            leftAudio.play().catch(() => { });
-        }
-        if (rightAudio.paused) {
-            rightAudio.play().catch(() => { });
-        }
-
-        if (side === "left") {
-            leftAudio.volume = 1;
-            rightAudio.volume = 0;
-        } else {
-            rightAudio.volume = 1;
-            leftAudio.volume = 0;
-        }
+        // Ensure playback
+        if (leftAudio.paused) leftAudio.play().catch(e => console.log("Left play error:", e));
+        if (rightAudio.paused) rightAudio.play().catch(e => console.log("Right play error:", e));
 
         setSelected(side);
     };
@@ -548,7 +731,6 @@ export default function SurveyIterationPage() {
         if (!selected || !left || !right) return;
         lockButtons();
         await recordChoiceMutation.mutateAsync({
-
             preferRight: selected === "right",
         });
     };
@@ -589,7 +771,7 @@ export default function SurveyIterationPage() {
         setSelected(null);
     };
 
-    //  Dynamic button order based on single vs multi column layout 
+    // Dynamic button order based on single vs multi column layout
     const buttonContainerRef = useRef<HTMLDivElement>(null);
     const [isSingleColumn, setIsSingleColumn] = useState(false);
 
@@ -623,25 +805,7 @@ export default function SurveyIterationPage() {
         };
     }, [left, right]); // re-run when content changes (e.g., after next/back)
 
-    // Show loading until first comparison's audio elements are fully ready
-    if (!initialLoadComplete) {
-        return (
-            <div className="container">
-                <div className="card relative">
-                    {/* Audio elements are always rendered so they can load in background */}
-                    <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
-                    <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
-                    <audio ref={audioLeftRef} loop style={{ display: "none" }} />
-                    <audio ref={audioRightRef} loop style={{ display: "none" }} />
-                    <div className="transition-opacity duration-200">
-                        <div>{t.loading}</div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading;
+    const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading || showOverlay;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
 
     const actionButtonStyle = (
@@ -702,93 +866,118 @@ export default function SurveyIterationPage() {
 
     return (
         <div className="container">
-            <div className="card relative">
-                <div className="transition-opacity duration-200">
+            {/* Audio elements are always rendered outside any conditional so refs remain
+                stable across the loading → ready transition and never point to stale
+                elements after initialLoadComplete flips to true. */}
+            <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
+            <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+            <audio ref={audioLeftRef} loop style={{ display: "none" }} />
+            <audio ref={audioRightRef} loop style={{ display: "none" }} />
 
-                    <h2 className="title">
-                        {t.surveyComparisonTitle}
-                    </h2>
-                    <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
-                        {t.selectionInstruction}
-                    </p>
-                    <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
-                        {`${t.iteration} ${currentIteration}`}
-                    </p>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
-                        {/* Preload elements - hidden */}
-                        <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
-                        <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
-
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                            <audio ref={audioLeftRef} loop style={PRIMARY_SELECTION_STYLE} />
-                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                <input
-                                    type="radio"
-                                    checked={selected === "left"}
-                                    onChange={() => handleSelect("left")}
-                                    disabled={isInputDisabled}
-                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                />
-                                <span
-                                    style={{
-                                        ...SELECTED_LABEL_STYLE,
-                                        color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                    }}
-                                >
-                                    {t.preferThis}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                            <audio ref={audioRightRef} loop style={PRIMARY_SELECTION_STYLE} />
-                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                <input
-                                    type="radio"
-                                    checked={selected === "right"}
-                                    onChange={() => handleSelect("right")}
-                                    disabled={isInputDisabled}
-                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                />
-                                <span
-                                    style={{
-                                        ...SELECTED_LABEL_STYLE,
-                                        color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                    }}
-                                >
-                                    {t.preferThis}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div
-                        ref={buttonContainerRef}
-                        style={{
+            {!initialLoadComplete ? (
+                // Show loading text until the first comparison's audio is fully ready
+                <div>{t.loading}</div>
+            ) : (
+                <div className="card" style={{ position: "relative" }}>
+                    {/* Transition overlay: shown for at least 650ms between iteration changes.
+                        Fills the card (top/left/right/bottom: 0) so it centers relative to the
+                        card itself rather than the viewport, regardless of the TopBar height. */}
+                    {showOverlay && (
+                        <div style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
                             display: "flex",
-                            flexWrap: "wrap",
+                            alignItems: "center",
                             justifyContent: "center",
-                            gap: "24px",
-                            marginTop: "24px",
-                            maxWidth: "800px",
-                            marginLeft: "auto",
-                            marginRight: "auto",
-                        }}
-                    >
-                        {getOrderedButtons().map((btn) => (
-                            <button
-                                key={btn.key}
-                                onClick={btn.onClick}
-                                disabled={btn.disabled}
-                                className={btn.className}
-                                style={btn.style}
-                            >
-                                {btn.label}
-                            </button>
-                        ))}
+                            zIndex: 10,
+                            borderRadius: "inherit",
+                        }}>
+                            <span style={{ fontSize: "20px" }}>{t.loading}</span>
+                        </div>
+                    )}
+                    <div className="transition-opacity duration-200" style={{ opacity: showOverlay ? 0.4 : 1 }}>
+                        <h2 className="title">
+                            {t.surveyComparisonTitle}
+                        </h2>
+                        <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
+                            {t.selectionInstruction}
+                        </p>
+                        <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
+                            {`${t.iteration} ${currentIteration}`}
+                        </p>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                    <input
+                                        type="radio"
+                                        checked={selected === "left"}
+                                        onChange={() => handleSelect("left")}
+                                        disabled={isInputDisabled}
+                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                    />
+                                    <span
+                                        style={{
+                                            ...SELECTED_LABEL_STYLE,
+                                            color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                        }}
+                                    >
+                                        {t.preferThis}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                    <input
+                                        type="radio"
+                                        checked={selected === "right"}
+                                        onChange={() => handleSelect("right")}
+                                        disabled={isInputDisabled}
+                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                    />
+                                    <span
+                                        style={{
+                                            ...SELECTED_LABEL_STYLE,
+                                            color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                        }}
+                                    >
+                                        {t.preferThis}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            ref={buttonContainerRef}
+                            style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                justifyContent: "center",
+                                gap: "24px",
+                                marginTop: "24px",
+                                maxWidth: "800px",
+                                marginLeft: "auto",
+                                marginRight: "auto",
+                            }}
+                        >
+                            {getOrderedButtons().map((btn) => (
+                                <button
+                                    key={btn.key}
+                                    onClick={btn.onClick}
+                                    disabled={btn.disabled}
+                                    className={btn.className}
+                                    style={btn.style}
+                                >
+                                    {btn.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }

@@ -308,12 +308,12 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     { 2, 1, "Flamenco (Intense)", "Flamenco (Energético)", "Flamenc (Energètic)" },
                     { 3, 2, "Piano (Lively)", "Piano (Animado)", "Piano (Animat)" },
                     { 4, 2, "Piano (Sad)", "Piano (Triste)", "Piano (Trist)" },
-                    { 5, 3, "Opera (Soprano solo)", "Ópera (Sólo soprano)", "Òpera (Només soprano)" },
-                    { 6, 3, "Opera (Accompanied soprano)", "Ópera (Soprano acompañado)", "Òpera (Soprano amb acompanyament)" },
-                    { 7, 4, "Blues (Harmonica solo)", "Blues (Sólo armónica)", "Blues (Només harmònica)" },
+                    { 5, 3, "Opera (Soprano solo)", "Ópera (Solo soprano)", "Òpera (Només soprano)" },
+                    { 6, 3, "Opera (Accompanied soprano)", "Ópera (Soprano acompañada)", "Òpera (Soprano amb acompanyament)" },
+                    { 7, 4, "Blues (Harmonica solo)", "Blues (Solo armónica)", "Blues (Solo harmònica)" },
                     { 8, 4, "Blues (Voice + Guitar)", "Blues (Voz + Guitarra)", "Blues (Veu i guitarra)" },
                     { 9, 5, "Gregorian chant (Male chorus)", "Canto gregoriano (Coro masculino)", "Cant gregorià (Cor masculí)" },
-                    { 10, 5, "Gregorian chant (Female)", "Canto gregoriano (Mujer)", "Cant gregorià (Veu femenina)" }
+                    { 10, 5, "Gregorian chant (Child)", "Canto gregoriano (Niño)", "Cant gregorià (Xiquet)" }
                 });
 
             migrationBuilder.InsertData(

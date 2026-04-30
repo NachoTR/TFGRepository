@@ -599,7 +599,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 5,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Soprano solo)",
-                            TitleEs = "Ópera (Sólo soprano)",
+                            TitleEs = "Ópera (Solo soprano)",
                             TitleVa = "Òpera (Només soprano)"
                         },
                         new
@@ -607,7 +607,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 6,
                             MusicalGenreId = 3,
                             TitleEn = "Opera (Accompanied soprano)",
-                            TitleEs = "Ópera (Soprano acompañado)",
+                            TitleEs = "Ópera (Soprano acompañada)",
                             TitleVa = "Òpera (Soprano amb acompanyament)"
                         },
                         new
@@ -615,8 +615,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
                             Id = 7,
                             MusicalGenreId = 4,
                             TitleEn = "Blues (Harmonica solo)",
-                            TitleEs = "Blues (Sólo armónica)",
-                            TitleVa = "Blues (Només harmònica)"
+                            TitleEs = "Blues (Solo armónica)",
+                            TitleVa = "Blues (Solo harmònica)"
                         },
                         new
                         {
@@ -638,9 +638,9 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         {
                             Id = 10,
                             MusicalGenreId = 5,
-                            TitleEn = "Gregorian chant (Female)",
-                            TitleEs = "Canto gregoriano (Mujer)",
-                            TitleVa = "Cant gregorià (Veu femenina)"
+                            TitleEn = "Gregorian chant (Child)",
+                            TitleEs = "Canto gregoriano (Niño)",
+                            TitleVa = "Cant gregorià (Xiquet)"
                         });
                 });
 
