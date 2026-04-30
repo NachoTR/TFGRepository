@@ -77,6 +77,7 @@ public static class SurveyFactory
     {
         var survey = new UserSurvey(DefaultUserId, DefaultSurveyId);
         survey.Start(audioIds);
+        survey.Progress.SetStartedAt(DateTime.UtcNow.AddSeconds(-16));
         return survey;
     }
 
@@ -127,10 +128,9 @@ public static class SurveyDriver
 
             // Lower index in preferenceOrder = more preferred.
             bool preferRight = preferenceOrder.IndexOf(right) < preferenceOrder.IndexOf(left);
-
             steps++;
             bool finished = survey.RecordChoice(preferRight);
-            if (finished) return steps;
+            if (finished) {  return steps; }
         }
     }
 }
