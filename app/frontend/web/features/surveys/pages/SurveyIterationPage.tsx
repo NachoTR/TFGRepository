@@ -681,15 +681,26 @@ export default function SurveyIterationPage() {
         const leftAudio = audioLeftRef.current;
         const rightAudio = audioRightRef.current;
 
-        // Only adjust volumes — do NOT touch currentTime.
-        // Both audios are already playing in sync; changing currentTime here
-        // would introduce a tiny offset and cause a note to repeat on selection change.
-        if (side === "left") {
-            leftAudio.volume = 1;
-            rightAudio.volume = 0;
-        } else {
-            rightAudio.volume = 1;
-            leftAudio.volume = 0;
+        // Align both audios to the same currentTime before switching volumes to avoid drift-induced repetition
+        if (leftAudio && rightAudio) {
+            // Determine which audio is currently active (volume > 0)
+            let activeTime = null;
+            if (leftAudio.volume > 0 && !leftAudio.paused) {
+                activeTime = leftAudio.currentTime;
+            } else if (rightAudio.volume > 0 && !rightAudio.paused) {
+                activeTime = rightAudio.currentTime;
+            } else if (selected) {
+                // If no volume > 0 but a side was selected, use that side's currentTime
+                activeTime = selected === "left" ? leftAudio.currentTime : rightAudio.currentTime;
+            }
+            if (activeTime !== null) {
+                // Only seek if the other audio's currentTime differs significantly (more than 20ms)
+                const otherTime = side === "left" ? rightAudio.currentTime : leftAudio.currentTime;
+                if (Math.abs(otherTime - activeTime) > 0.02) {
+                    leftAudio.currentTime = activeTime;
+                    rightAudio.currentTime = activeTime;
+                }
+            }
         }
 
         // Ensure playback
