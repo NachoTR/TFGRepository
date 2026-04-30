@@ -26,6 +26,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     name_es = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     name_en = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    NameVa = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -63,7 +65,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_user", x => x.id);
-                    table.CheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es')");
+                    table.CheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es','va')");
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -76,6 +78,8 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     title_es = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     title_en = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    TitleVa = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     musical_genre_id = table.Column<int>(type: "int", nullable: false)
                 },
@@ -179,7 +183,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         column: x => x.user_id,
                         principalTable: "user",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -202,7 +206,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_user_survey_user",
+                        name: "fk_user_user_survey",
                         column: x => x.user_id,
                         principalTable: "user",
                         principalColumn: "id",
@@ -237,7 +241,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_user_survey_progress", x => new { x.user_id, x.survey_id });
                     table.ForeignKey(
-                        name: "fk_progress_user_survey",
+                        name: "fk_user_survey_progress_user_survey",
                         columns: x => new { x.user_id, x.survey_id },
                         principalTable: "user_survey",
                         principalColumns: new[] { "user_id", "survey_id" },
@@ -264,7 +268,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_ranking_user_survey",
+                        name: "fk_user_survey_user_survey_ranking",
                         columns: x => new { x.user_id, x.survey_id },
                         principalTable: "user_survey",
                         principalColumns: new[] { "user_id", "survey_id" },
@@ -274,14 +278,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "musical_genre",
-                columns: new[] { "id", "name_en", "name_es" },
+                columns: new[] { "id", "name_en", "name_es", "NameVa" },
                 values: new object[,]
                 {
-                    { 1, "Flamenco", "Flamenco" },
-                    { 2, "Piano", "Piano" },
-                    { 3, "Opera", "Ópera" },
-                    { 4, "Blues", "Blues" },
-                    { 5, "Gregorian chant", "Canto Gregoriano" }
+                    { 1, "Flamenco", "Flamenco", "Flamenc" },
+                    { 2, "Piano", "Piano", "Piano" },
+                    { 3, "Opera", "Ópera", "Òpera" },
+                    { 4, "Blues", "Blues", "Blues" },
+                    { 5, "Gregorian chant", "Canto Gregoriano", "Cant gregorià" }
                 });
 
             migrationBuilder.InsertData(
@@ -289,27 +293,27 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 columns: new[] { "id", "gmid", "lf", "name", "trmid" },
                 values: new object[,]
                 {
-                    { 1, 8.5m, 0.24m, "Parainfo", 1.19m },
+                    { 1, 8.5m, 0.24m, "Paraninfo", 1.19m },
                     { 2, 13.5m, 0.18m, "Lonja", 3.08m },
                     { 3, 6m, 0.18m, "Torrent", 1.87m },
-                    { 4, -2m, 0.01m, "Principal", 0.35m }
+                    { 4, 3.5m, 0.02m, "Principal", 0.49m }
                 });
 
             migrationBuilder.InsertData(
                 table: "survey",
-                columns: new[] { "id", "musical_genre_id", "title_en", "title_es" },
+                columns: new[] { "id", "musical_genre_id", "title_en", "title_es", "TitleVa" },
                 values: new object[,]
                 {
-                    { 1, 1, "Flamenco (Relaxed)", "Flamenco (Calmado)" },
-                    { 2, 1, "Flamenco (Intense)", "Flamenco (Energético)" },
-                    { 3, 2, "Piano (Lively)", "Piano (Animado)" },
-                    { 4, 2, "Piano (Sad)", "Piano (Triste)" },
-                    { 5, 3, "Opera (Soprano solo)", "Ópera (Sólo soprano)" },
-                    { 6, 3, "Opera (Accompanied soprano)", "Ópera (Soprano acompañado)" },
-                    { 7, 4, "Blues (Harmonica solo)", "Blues (Sólo armónica)" },
-                    { 8, 4, "Blues (Voice + Guitar)", "Blues (Voz + Guitarra)" },
-                    { 9, 5, "Gregorian chant (Male chorus)", "Canto gregoriano (Coro masculino)" },
-                    { 10, 5, "Gregorian chant (Female)", "Canto gregoriano (Mujer)" }
+                    { 1, 1, "Flamenco (Relaxed)", "Flamenco (Calmado)", "Flamenc (Relaxat)" },
+                    { 2, 1, "Flamenco (Intense)", "Flamenco (Energético)", "Flamenc (Energètic)" },
+                    { 3, 2, "Piano (Lively)", "Piano (Animado)", "Piano (Animat)" },
+                    { 4, 2, "Piano (Sad)", "Piano (Triste)", "Piano (Trist)" },
+                    { 5, 3, "Opera (Soprano solo)", "Ópera (Solo soprano)", "Òpera (Només soprano)" },
+                    { 6, 3, "Opera (Accompanied soprano)", "Ópera (Soprano acompañada)", "Òpera (Soprano amb acompanyament)" },
+                    { 7, 4, "Blues (Harmonica solo)", "Blues (Solo armónica)", "Blues (Solo harmònica)" },
+                    { 8, 4, "Blues (Voice + Guitar)", "Blues (Voz + Guitarra)", "Blues (Veu i guitarra)" },
+                    { 9, 5, "Gregorian chant (Male chorus)", "Canto gregoriano (Coro masculino)", "Cant gregorià (Cor masculí)" },
+                    { 10, 5, "Gregorian chant (Child)", "Canto gregoriano (Niño)", "Cant gregorià (Xiquet)" }
                 });
 
             migrationBuilder.InsertData(

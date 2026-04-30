@@ -19,7 +19,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             var userRepo = new Mock<IUserRepository>();
             var genreRepo = new Mock<IMusicalGenreRepository>();
             genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock") });
+                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") });
 
             var result = await new CreateUserUseCase(userRepo.Object, genreRepo.Object)
                 .ExecuteAsync(new() { PreferredLanguage = "es", MusicalGenreIds = new() { 1 } });
@@ -33,7 +33,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             var userRepo = new Mock<IUserRepository>();
             var genreRepo = new Mock<IMusicalGenreRepository>();
             genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock") });
+                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") });
 
             await new CreateUserUseCase(userRepo.Object, genreRepo.Object)
                 .ExecuteAsync(new() { PreferredLanguage = "es", MusicalGenreIds = new() { 1 } });
@@ -101,7 +101,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             var userRepo = new Mock<IUserRepository>();
             var genreRepo = new Mock<IMusicalGenreRepository>();
             genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock") }); // only 1 found
+                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") }); // only 1 found
 
             var ex = await Assert.ThrowsAsync<HttpException>(() =>
                 new CreateUserUseCase(userRepo.Object, genreRepo.Object)

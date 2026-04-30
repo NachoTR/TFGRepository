@@ -80,7 +80,7 @@ namespace TFG.Infrastructure.Persistence
                 {
                     t.HasCheckConstraint(
                         "chk_user_preferred_language",
-                        "`preferred_language` IN ('en','es')");
+                        "`preferred_language` IN ('en','es','va')");
                 });
 
                 entity.HasMany(u => u.MusicalGenres)
@@ -267,15 +267,20 @@ namespace TFG.Infrastructure.Persistence
                 entity.HasOne(e => e.Progress)
                       .WithOne(s => s.UserSurvey) 
                       .HasForeignKey<UserSurveyProgress>(s => new { s.UserId, s.SurveyId })
-                      .HasConstraintName("fk_progress_user_survey")
+                      .HasConstraintName("fk_user_survey_progress_user_survey")
                       .OnDelete(DeleteBehavior.Cascade);
 
                entity.HasMany(e => e.Rankings)
                      .WithOne(s => s.UserSurvey)
                      .HasForeignKey(e => new { e.UserId, e.SurveyId })
-                     .HasConstraintName("fk_ranking_user_survey")
+                     .HasConstraintName("fk_user_survey_ranking_user_survey")
                      .OnDelete(DeleteBehavior.Cascade);
-               
+
+                entity.HasOne(us => us.User)
+                      .WithMany(u => u.UserSurveys)
+                      .HasForeignKey(us => us.UserId)
+                      .HasConstraintName("fk_user_user_survey")
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             // ────────────────────────────────────────────
@@ -306,6 +311,12 @@ namespace TFG.Infrastructure.Persistence
                       .HasForeignKey(e => e.AudioId)
                       .HasConstraintName("fk_audio_user_survey_ranking")
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(ur => ur.UserSurvey)
+                      .WithMany(us => us.Rankings)
+                      .HasForeignKey(ur => new { ur.UserId, ur.SurveyId })
+                      .HasConstraintName("fk_user_survey_user_survey_ranking")
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             var options = new JsonSerializerOptions();
@@ -460,26 +471,26 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("timestamp")
                       .IsRequired();
 
-                // Indices for the most frequent queries
+                // Indexes for the most frequent queries
                 entity.HasIndex(e => new { e.UserId, e.SurveyId, e.Algorithm })
                       .HasDatabaseName("ix_prediction_log_user_survey_algo");
 
                 entity.HasIndex(e => new { e.SurveyId, e.Algorithm, e.Timestamp })
                       .HasDatabaseName("ix_prediction_log_survey_algo_ts");
 
-                // FK → user (no cascade – keep logs even if user is deleted for research purposes)
+                // FK → user
                 entity.HasOne<User>()
                       .WithMany()
                       .HasForeignKey(e => e.UserId)
                       .HasConstraintName("fk_prediction_log_user")
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .OnDelete(DeleteBehavior.Cascade);  // Delete user's prediction logs along with them
 
                 // FK → survey
                 entity.HasOne<Survey>()
                       .WithMany()
                       .HasForeignKey(e => e.SurveyId)
                       .HasConstraintName("fk_prediction_log_survey")
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .OnDelete(DeleteBehavior.Restrict); // Keep Restrict for survey (don't delete surveys)
             });
         }
 
@@ -488,39 +499,39 @@ namespace TFG.Infrastructure.Persistence
             // Musical genres
             modelBuilder.Entity<MusicalGenre>().HasData(
 
-                new MusicalGenre(1, "Flamenco", "Flamenco"),
-                new MusicalGenre(2, "Piano", "Piano"),
-                new MusicalGenre(3, "Ópera", "Opera"),
-                new MusicalGenre(4, "Blues", "Blues"),
-                new MusicalGenre(5, "Canto Gregoriano", "Gregorian chant")
+                 new MusicalGenre(1, "Flamenco", "Flamenco", "Flamenc"),
+                 new MusicalGenre(2, "Piano", "Piano", "Piano"),
+                 new MusicalGenre(3, "Ópera", "Opera", "Òpera"),
+                 new MusicalGenre(4, "Blues", "Blues", "Blues"),
+                 new MusicalGenre(5, "Canto Gregoriano", "Gregorian chant", "Cant gregorià")
             );
 
             // Rooms
             modelBuilder.Entity<Room>().HasData(
 
-                new Room(1, "Parainfo", 1.19m, 8.5m, 0.24m),
+                new Room(1, "Paraninfo", 1.19m, 8.5m, 0.24m),
                 new Room(2, "Lonja", 3.08m, 13.5m, 0.18m),
                 new Room(3, "Torrent", 1.87m, 6m, 0.18m),
-                new Room(4, "Principal", 0.35m, -2m, 0.01m)
+                new Room(4, "Principal", 0.49m, 3.5m, 0.02m)
             );
 
             // Survey
             modelBuilder.Entity<Survey>().HasData(
 
-                new Survey(1, "Flamenco (Calmado)", "Flamenco (Relaxed)", 1),
-                new Survey(2, "Flamenco (Energético)", "Flamenco (Intense)", 1),
+                new Survey(1, "Flamenco (Calmado)", "Flamenco (Relaxed)","Flamenc (Relaxat)", 1),
+                new Survey(2, "Flamenco (Energético)", "Flamenco (Intense)", "Flamenc (Energètic)", 1),
 
-                new Survey(3, "Piano (Animado)", "Piano (Lively)", 2),
-                new Survey(4, "Piano (Triste)", "Piano (Sad)", 2),
+                new Survey(3, "Piano (Animado)", "Piano (Lively)", "Piano (Animat)", 2),
+                new Survey(4, "Piano (Triste)", "Piano (Sad)", "Piano (Trist)", 2),
 
-                new Survey(5, "Ópera (Sólo soprano)", "Opera (Soprano solo)", 3),
-                new Survey(6, "Ópera (Soprano acompañado)","Opera (Accompanied soprano)", 3),
+                new Survey(5, "Ópera (Solo soprano)", "Opera (Soprano solo)", "Òpera (Només soprano)", 3),
+                new Survey(6, "Ópera (Soprano acompañada)","Opera (Accompanied soprano)", "Òpera (Soprano amb acompanyament)", 3),
 
-                new Survey(7, "Blues (Sólo armónica)","Blues (Harmonica solo)", 4),
-                new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", 4),
+                new Survey(7, "Blues (Solo armónica)","Blues (Harmonica solo)", "Blues (Solo harmònica)", 4),
+                new Survey(8, "Blues (Voz + Guitarra)","Blues (Voice + Guitar)", "Blues (Veu i guitarra)", 4),
 
-                new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", 5),
-                new Survey(10, "Canto gregoriano (Mujer)", "Gregorian chant (Female)", 5)
+                new Survey(9, "Canto gregoriano (Coro masculino)", "Gregorian chant (Male chorus)", "Cant gregorià (Cor masculí)", 5),
+                new Survey(10, "Canto gregoriano (Niño)", "Gregorian chant (Child)", "Cant gregorià (Xiquet)", 5)
 
             );
 

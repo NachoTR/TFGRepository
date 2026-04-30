@@ -27,6 +27,7 @@ export default function LanguageSelector() {
                     className="border rounded px-2 py-1 text-sm block"
                 >
                     <option value="es">Español</option>
+                    <option value="va">Valencià</option>
                     <option value="en">English</option>
                 </select>
             </div>
