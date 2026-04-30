@@ -75,6 +75,10 @@ export default function SurveyIterationPage() {
     // Flag to detect seamless forward transitions (NEXT only)
     const seamlessRef = useRef(false);
 
+    // Ref that mirrors `selected` so async canplaythrough callbacks can read the
+    // current selection without stale closure values.
+    const selectedRef = useRef<"left" | "right" | null>(null);
+
     // Overlay state and refs: showOverlay controls visibility, showOverlayRef mirrors it
     // for use inside async callbacks; overlayMinTimeElapsed tracks the 650ms minimum delay
     const [showOverlay, setShowOverlay] = useState(false);
@@ -107,6 +111,11 @@ export default function SurveyIterationPage() {
     const pendingInternalNavRef = useRef<boolean>(false);
     const [pendingAudioReady, setPendingAudioReady] = useState(false);
     const pendingAudioReadyRef = useRef(false);
+
+    // Keep selectedRef in sync with the selected state
+    useEffect(() => {
+        selectedRef.current = selected;
+    }, [selected]);
 
     // Pre-fetch all 4 audio files as blobs on mount.
     useEffect(() => {
@@ -592,6 +601,15 @@ export default function SurveyIterationPage() {
             leftEl.muted = false;
             rightEl.muted = false;
 
+            // Start playback immediately if the user already selected a side while
+            // audio was still loading (common on the very first iteration).
+            if (selectedRef.current !== null) {
+                leftEl.volume = selectedRef.current === "left" ? 1.0 : 0.0;
+                rightEl.volume = selectedRef.current === "right" ? 1.0 : 0.0;
+                leftEl.play().catch(() => { });
+                rightEl.play().catch(() => { });
+            }
+
             leftEl.removeEventListener("canplaythrough", onCanPlayThrough);
             rightEl.removeEventListener("canplaythrough", onCanPlayThrough);
         };
@@ -776,24 +794,6 @@ export default function SurveyIterationPage() {
         };
     }, [left, right]); // re-run when content changes (e.g., after next/back)
 
-    // Show loading until first comparison's audio elements are fully ready
-    if (!initialLoadComplete) {
-        return (
-            <div className="container">
-                <div className="card relative">
-                    {/* Audio elements are always rendered so they can load in background */}
-                    <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
-                    <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
-                    <audio ref={audioLeftRef} loop style={{ display: "none" }} />
-                    <audio ref={audioRightRef} loop style={{ display: "none" }} />
-                    <div className="transition-opacity duration-200">
-                        <div>{t.loading}</div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading || showOverlay;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
 
@@ -855,111 +855,118 @@ export default function SurveyIterationPage() {
 
     return (
         <div className="container">
-            <div className="card" style={{ position: "relative" }}>
-                {/* Transition overlay: shown for at least 650ms between iteration changes.
-                    Fills the card (top/left/right/bottom: 0) so it centers relative to the
-                    card itself rather than the viewport, regardless of the TopBar height. */}
-                {showOverlay && (
-                    <div style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        zIndex: 10,
-                        borderRadius: "inherit",
-                    }}>
-                        <span style={{ fontSize: "20px" }}>{t.loading}</span>
-                    </div>
-                )}
-                <div className="transition-opacity duration-200" style={{ opacity: showOverlay ? 0.4 : 1 }}>
-                    <h2 className="title">
-                        {t.surveyComparisonTitle}
-                    </h2>
-                    <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
-                        {t.selectionInstruction}
-                    </p>
-                    <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
-                        {`${t.iteration} ${currentIteration}`}
-                    </p>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
-                        {/* Preload elements - hidden */}
-                        <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
-                        <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+            {/* Audio elements are always rendered outside any conditional so refs remain
+                stable across the loading → ready transition and never point to stale
+                elements after initialLoadComplete flips to true. */}
+            <audio ref={preloadLeftRef} preload="auto" style={{ display: "none" }} />
+            <audio ref={preloadRightRef} preload="auto" style={{ display: "none" }} />
+            <audio ref={audioLeftRef} loop style={{ display: "none" }} />
+            <audio ref={audioRightRef} loop style={{ display: "none" }} />
 
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                            <audio ref={audioLeftRef} loop style={PRIMARY_SELECTION_STYLE} />
-                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                <input
-                                    type="radio"
-                                    checked={selected === "left"}
-                                    onChange={() => handleSelect("left")}
-                                    disabled={isInputDisabled}
-                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                />
-                                <span
-                                    style={{
-                                        ...SELECTED_LABEL_STYLE,
-                                        color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                    }}
-                                >
-                                    {t.preferThis}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                            <audio ref={audioRightRef} loop style={PRIMARY_SELECTION_STYLE} />
-                            <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
-                                <input
-                                    type="radio"
-                                    checked={selected === "right"}
-                                    onChange={() => handleSelect("right")}
-                                    disabled={isInputDisabled}
-                                    style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
-                                />
-                                <span
-                                    style={{
-                                        ...SELECTED_LABEL_STYLE,
-                                        color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
-                                    }}
-                                >
-                                    {t.preferThis}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div
-                        ref={buttonContainerRef}
-                        style={{
+            {!initialLoadComplete ? (
+                // Show loading text until the first comparison's audio is fully ready
+                <div>{t.loading}</div>
+            ) : (
+                <div className="card" style={{ position: "relative" }}>
+                    {/* Transition overlay: shown for at least 650ms between iteration changes.
+                        Fills the card (top/left/right/bottom: 0) so it centers relative to the
+                        card itself rather than the viewport, regardless of the TopBar height. */}
+                    {showOverlay && (
+                        <div style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
                             display: "flex",
-                            flexWrap: "wrap",
+                            alignItems: "center",
                             justifyContent: "center",
-                            gap: "24px",
-                            marginTop: "24px",
-                            maxWidth: "800px",
-                            marginLeft: "auto",
-                            marginRight: "auto",
-                        }}
-                    >
-                        {getOrderedButtons().map((btn) => (
-                            <button
-                                key={btn.key}
-                                onClick={btn.onClick}
-                                disabled={btn.disabled}
-                                className={btn.className}
-                                style={btn.style}
-                            >
-                                {btn.label}
-                            </button>
-                        ))}
+                            zIndex: 10,
+                            borderRadius: "inherit",
+                        }}>
+                            <span style={{ fontSize: "20px" }}>{t.loading}</span>
+                        </div>
+                    )}
+                    <div className="transition-opacity duration-200" style={{ opacity: showOverlay ? 0.4 : 1 }}>
+                        <h2 className="title">
+                            {t.surveyComparisonTitle}
+                        </h2>
+                        <p style={{ fontSize: "16px", marginBottom: "8px", color: "#555", textAlign: "justify", hyphens: "auto" }}>
+                            {t.selectionInstruction}
+                        </p>
+                        <p style={{ fontSize: "20px", marginBottom: "24px", marginTop: "20px" }}>
+                            {`${t.iteration} ${currentIteration}`}
+                        </p>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem", marginTop: "2rem", marginBottom: "4rem" }}>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                    <input
+                                        type="radio"
+                                        checked={selected === "left"}
+                                        onChange={() => handleSelect("left")}
+                                        disabled={isInputDisabled}
+                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                    />
+                                    <span
+                                        style={{
+                                            ...SELECTED_LABEL_STYLE,
+                                            color: selected === "left" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                        }}
+                                    >
+                                        {t.preferThis}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                <div style={{ ...RADIO_ROW_STYLE, opacity: radioOpacity }}>
+                                    <input
+                                        type="radio"
+                                        checked={selected === "right"}
+                                        onChange={() => handleSelect("right")}
+                                        disabled={isInputDisabled}
+                                        style={{ marginRight: "0.7rem", transform: "scale(1.9)" }}
+                                    />
+                                    <span
+                                        style={{
+                                            ...SELECTED_LABEL_STYLE,
+                                            color: selected === "right" ? SELECTED_LABEL_COLOR : UNSELECTED_LABEL_COLOR,
+                                        }}
+                                    >
+                                        {t.preferThis}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            ref={buttonContainerRef}
+                            style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                justifyContent: "center",
+                                gap: "24px",
+                                marginTop: "24px",
+                                maxWidth: "800px",
+                                marginLeft: "auto",
+                                marginRight: "auto",
+                            }}
+                        >
+                            {getOrderedButtons().map((btn) => (
+                                <button
+                                    key={btn.key}
+                                    onClick={btn.onClick}
+                                    disabled={btn.disabled}
+                                    className={btn.className}
+                                    style={btn.style}
+                                >
+                                    {btn.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }
