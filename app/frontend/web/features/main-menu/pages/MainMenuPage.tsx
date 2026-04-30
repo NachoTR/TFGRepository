@@ -126,7 +126,13 @@ export default function MainMenuPage() {
         <div className="container">
             <div className="card">
                 <h2 className="title">{t.mainMenuTitle}</h2>
-                <h3 style={{ ...textStyle, marginBottom: "16px" }}>
+                <h3
+                    style={{
+                        ...textStyle,
+                        marginBottom: "16px",
+                        textAlign: allCompleted ? "center" : textStyle.textAlign,
+                    }}
+                >
                     {allCompleted ? t.mainMenuAllSurveysCompleted : t.mainMenuSuggestion}
                 </h3>
 
