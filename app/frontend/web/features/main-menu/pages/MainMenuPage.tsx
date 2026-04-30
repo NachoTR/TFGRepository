@@ -130,55 +130,57 @@ export default function MainMenuPage() {
                     {allCompleted ? t.mainMenuAllSurveysCompleted : t.mainMenuSuggestion}
                 </h3>
 
-                <div key={gridKey} className="surveys-grid">
-                    {surveys.map((survey, index) => {
-                        const isHovered = hoveredSurveyId === survey.surveyId;
-                        return (
-                            <div
-                                key={survey.surveyId}
-                                onClick={() => handleClick(survey)}
-                                onMouseEnter={() => setHoveredSurveyId(survey.surveyId)}
-                                onMouseLeave={() => setHoveredSurveyId(null)}
-                                ref={(el) => (cardRefs.current[index] = el!)}
-                                className="survey-card"
-                                style={{
-                                    backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
-                                    boxShadow: isHovered
-                                        ? "0 4px 6px rgba(0, 0, 0, 0.1)"
-                                        : "none",
-                                    height: maxHeight > 0 ? maxHeight : "auto",
-                                }}
-                            >
-                                <div className="survey-card-content">
-                                    <h3>
-                                        {getLocalizedName(survey)}
-                                    </h3>
-                                </div>
+                {!allCompleted && (
+                    <div key={gridKey} className="surveys-grid">
+                        {surveys.map((survey, index) => {
+                            const isHovered = hoveredSurveyId === survey.surveyId;
+                            return (
+                                <div
+                                    key={survey.surveyId}
+                                    onClick={() => handleClick(survey)}
+                                    onMouseEnter={() => setHoveredSurveyId(survey.surveyId)}
+                                    onMouseLeave={() => setHoveredSurveyId(null)}
+                                    ref={(el) => (cardRefs.current[index] = el!)}
+                                    className="survey-card"
+                                    style={{
+                                        backgroundColor: isHovered ? "#f1f5f9" : "#f8fafc",
+                                        boxShadow: isHovered
+                                            ? "0 4px 6px rgba(0, 0, 0, 0.1)"
+                                            : "none",
+                                        height: maxHeight > 0 ? maxHeight : "auto",
+                                    }}
+                                >
+                                    <div className="survey-card-content">
+                                        <h3>
+                                            {getLocalizedName(survey)}
+                                        </h3>
+                                    </div>
 
-                                <div className="survey-card-status">
-                                    <span
-                                        style={{
-                                            wordBreak: "break-word",
-                                            overflowWrap: "break-word",
-                                            maxWidth: "calc(100% - 20px)",
-                                        }}
-                                    >
-                                        {t.statusLabels[survey.status]}
-                                    </span>
-                                    <div
-                                        style={{
-                                            width: "12px",
-                                            height: "12px",
-                                            borderRadius: "50%",
-                                            backgroundColor: getStatusColor(survey.status),
-                                            flexShrink: 0,
-                                        }}
-                                    />
+                                    <div className="survey-card-status">
+                                        <span
+                                            style={{
+                                                wordBreak: "break-word",
+                                                overflowWrap: "break-word",
+                                                maxWidth: "calc(100% - 20px)",
+                                            }}
+                                        >
+                                            {t.statusLabels[survey.status]}
+                                        </span>
+                                        <div
+                                            style={{
+                                                width: "12px",
+                                                height: "12px",
+                                                borderRadius: "50%",
+                                                backgroundColor: getStatusColor(survey.status),
+                                                flexShrink: 0,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );
