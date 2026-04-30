@@ -27,7 +27,6 @@ type TranslationKeys = {
     editTitle: string;
     deleteButton: string;
     updateButton: string;
-    deleteWarning: string;
 
     //Survey intro text
     surveyInstructions: string
@@ -55,8 +54,17 @@ type TranslationKeys = {
     userNotFound: string;
     serverError: string;
 
-    pageNotFound: string
-    anotherTabOpen: string
+    pageNotFound: string;
+    anotherTabOpen: string;
+
+    // Options button
+    optionsButton: string;
+    optionsPrompt: string;
+    createNewAccount: string;
+    deleteAccount: string;
+    createNewAccountWarning: string;
+    deleteWarning: string;
+    cancel: string;
 };
 
 export const translations: Record<Language, TranslationKeys> = {
@@ -77,7 +85,6 @@ export const translations: Record<Language, TranslationKeys> = {
             "Tus preferencias han sido guardadas. Tu identificador es:",
 
         loading: "Cargando...",
-        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
 
         // Main menu
         mainMenuTitle: "Menú principal",
@@ -123,6 +130,15 @@ export const translations: Record<Language, TranslationKeys> = {
         userNotFound: "No se pudo encontrar al usuario autentificado. Se le reenviará a la página de creación de cuenta.",
         serverError: "Hubo un error en el servidor. Por favor, cierre la ventana y abra la página web de nuevo.",
 
+        // Options button
+        optionsButton: "Opciones",
+        optionsPrompt: "Selecciona una opción:",
+        createNewAccount: "Crear nueva cuenta",
+        deleteAccount: "Eliminar cuenta",
+        createNewAccountWarning: "¿Seguro que quiere crear una nueva cuenta? Perderá el acceso a su cuenta actual y por ello a eliminar toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
+        cancel: "Cancelar",
+
     },
     en: {
 
@@ -141,7 +157,7 @@ export const translations: Record<Language, TranslationKeys> = {
             "Your preferences have been saved. Your identifier is:",
 
         loading: "Loading...",
-        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
+      
 
         // Main menu
         mainMenuTitle: "Main menu",
@@ -185,6 +201,15 @@ export const translations: Record<Language, TranslationKeys> = {
         invalidSurveyId: "Invalid survey ID. You will be redirected to the main menu.",
         userNotFound: "Authenticated user could not be found. You will be redirected to the account creation page.",
         serverError: "There was an error in the server. Please, close this tab and open the web page again.",
+
+        // Options button
+        optionsButton: "Options",
+        optionsPrompt: "Select an option:",
+        createNewAccount: "Create new account",
+        deleteAccount: "Delete account",
+        createNewAccountWarning: "Are you sure you want to create a new account? You will lose access to your current account and therefore you will not be able to delete all the information obtained in the surveys and your musical/instrument preferences.",
+        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
+        cancel: "Cancel"
     },
     va: {
         pageNotFound: "Pàgina no trobada",
@@ -203,8 +228,6 @@ export const translations: Record<Language, TranslationKeys> = {
         accountCreatedDescription: "Les teues preferències han sigut guardades. El teu identificador és:",
 
         loading: "Carregant...",
-
-        deleteWarning: "Eliminar el compte esborrarà tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals. Aquesta informació és important per a la investigació. Està segur que vol continuar?",
 
         mainMenuTitle: "Menú principal",
         mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge.",
@@ -246,5 +269,14 @@ export const translations: Record<Language, TranslationKeys> = {
         invalidSurveyId: "ID d'enquesta no vàlid. Se li redirigirà al menú principal.",
         userNotFound: "No s'ha pogut trobar l'usuari autenticat. Se li redirigirà a la pàgina de creació de compte.",
         serverError: "Hi ha hagut un error en el servidor. Per favor, tanque la pestanya i torne a obrir la pàgina web.",
+
+        optionsButton: "Opcions",
+        optionsPrompt: "Seleccione una opció:",
+        createNewAccount: "Crear nou compte",
+        deleteAccount: "Eliminar compte",
+        createNewAccountWarning: "¿Segur que vol crear un nou compte? Perdrà l'accés al seu compte actual i per tant a eliminar tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals.",
+        deleteWarning: "Eliminar el compte esborrarà tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals. Aquesta informació és important per a la investigació. Està segur que vol continuar?",
+        cancel: "Cancel·lar",
+
     },
 };
