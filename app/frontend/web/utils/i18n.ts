@@ -230,7 +230,7 @@ export const translations: Record<Language, TranslationKeys> = {
         loading: "Carregant...",
 
         mainMenuTitle: "Menú principal",
-        mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge.",
+        mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge. Cadascuna que completeu aporta més informació valuosa per a la investigació.",
         mainMenuAllSurveysCompleted: "Ha completat totes les enquestes. Moltes gràcies per la seua participació!",
 
         surveyAlreadyCompletedWarning: "Ja ha realitzat aquesta enquesta. Està segur que vol tornar a fer-la? Els resultats anteriors es mantindran llevat que finalitze completament el nou intent.",
