@@ -68,6 +68,11 @@ public class UserSurveyProgress
         IsFinished = false;
     }
 
+    public void SetStartedAt(DateTime startedAt)
+    {
+        StartedAt = startedAt;
+    }
+
     // Returns the next pair of audios to show to the user
     internal (int leftAudioId, int rightAudioId) GetNextPair()
     {

@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import LanguageSelector from "./LanguageSelector";
 import { translations } from "../../utils/i18n";
-import DeleteUserButton from "./DeleteUserButton";
+import OptionsButton from "./OptionsButton";
 import { useUser } from "../../context/user/useUser";
 
 export default function TopBar() {
@@ -46,7 +46,7 @@ export default function TopBar() {
                             transform: "translateY(-50%)",
                         }}
                     >
-                        <DeleteUserButton />
+                        <OptionsButton />
                     </div>
                 )}
             </div>
