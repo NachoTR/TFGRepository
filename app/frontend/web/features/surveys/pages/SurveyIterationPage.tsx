@@ -775,35 +775,63 @@ export default function SurveyIterationPage() {
     const buttonContainerRef = useRef<HTMLDivElement>(null);
     const [isSingleColumn, setIsSingleColumn] = useState(false);
 
-    useEffect(() => {
+    // Function to check and update column layout
+    const updateColumnLayout = () => {
         const container = buttonContainerRef.current;
         if (!container) return;
 
-        const checkColumnLayout = () => {
-            // Get all direct button children (the buttons inside the container)
-            const buttons = Array.from(container.children) as HTMLElement[];
-            if (buttons.length < 2) return;
+        // Get all direct button children (the buttons inside the container)
+        const buttons = Array.from(container.children) as HTMLElement[];
+        if (buttons.length < 2) return;
 
-            const firstTop = buttons[0].getBoundingClientRect().top;
-            const secondTop = buttons[1].getBoundingClientRect().top;
-            // If the second button is not on the same row (top differs significantly), it's single column.
-            const single = Math.abs(secondTop - firstTop) > 5; // tolerance for subpixel differences
-            setIsSingleColumn(single);
-        };
+        const firstRect = buttons[0].getBoundingClientRect();
+        const secondRect = buttons[1].getBoundingClientRect();
 
-        // Initial check after layout
-        const rafId = requestAnimationFrame(checkColumnLayout);
-        // Observe resize of the container
-        const resizeObserver = new ResizeObserver(() => {
-            requestAnimationFrame(checkColumnLayout);
-        });
-        resizeObserver.observe(container);
+        // If the second button is not on the same row (top differs significantly), it's single column.
+        const single = Math.abs(secondRect.top - firstRect.top) > 5; // tolerance for subpixel differences
+        setIsSingleColumn(single);
+    };
+
+    // Effect to detect column layout changes
+    useEffect(() => {
+        // Initial check after component mounts and whenever dependencies change
+        const timer = setTimeout(() => {
+            updateColumnLayout();
+        }, 100); // Small delay to ensure DOM is fully rendered
+
+        // Setup resize observer to detect container size changes
+        const container = buttonContainerRef.current;
+        let resizeObserver: ResizeObserver | null = null;
+
+        if (container) {
+            resizeObserver = new ResizeObserver(() => {
+                updateColumnLayout();
+            });
+            resizeObserver.observe(container);
+        }
+
+        // Also listen to window resize events
+        window.addEventListener('resize', updateColumnLayout);
 
         return () => {
-            cancelAnimationFrame(rafId);
-            resizeObserver.disconnect();
+            clearTimeout(timer);
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
+            window.removeEventListener('resize', updateColumnLayout);
         };
-    }, [left, right]); // re-run when content changes (e.g., after next/back)
+    }, [left, right, initialLoadComplete]); // Re-run when content changes or initial load completes
+
+    // Additional effect to re-run layout detection after initialLoadComplete becomes true
+    useEffect(() => {
+        if (initialLoadComplete) {
+            // Give the DOM a moment to fully render the buttons before checking layout
+            const timer = setTimeout(() => {
+                updateColumnLayout();
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [initialLoadComplete]);
 
     const isInputDisabled = buttonsLocked || recordChoiceMutation.isLoading || !audiosReady || goBackMutation.isLoading || cancelMutation.isLoading || isQueryLoading || showOverlay;
     const radioOpacity = isInputDisabled ? 0.6 : 1;
@@ -855,11 +883,13 @@ export default function SurveyIterationPage() {
         style: actionButtonStyle(isInputDisabled),
     };
 
-    // Order depends on layout: single column -> [next, prev, stop, cancel]; multi column -> [prev, next, stop, cancel]
+    // Order depends on layout: single column (mobile) -> [next, prev, stop, cancel]; multi column (desktop) -> [prev, next, stop, cancel]
     const getOrderedButtons = () => {
         if (isSingleColumn) {
+            // Mobile layout: Next first, then Previous
             return [nextButton, prevButton, stopButton, cancelButton];
         } else {
+            // Desktop layout: Previous first, then Next
             return [prevButton, nextButton, stopButton, cancelButton];
         }
     };
