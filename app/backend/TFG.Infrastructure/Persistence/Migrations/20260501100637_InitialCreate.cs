@@ -300,6 +300,15 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "id", "preferred_language" },
+                values: new object[,]
+                {
+                    { new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), "en" },
+                    { new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), "en" }
+                });
+
+            migrationBuilder.InsertData(
                 table: "survey",
                 columns: new[] { "id", "musical_genre_id", "title_en", "title_es", "TitleVa" },
                 values: new object[,]
@@ -361,6 +370,120 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     { 38, "gregorian-female/3.mp3", 2, 10 },
                     { 39, "gregorian-female/4.mp3", 3, 10 },
                     { 40, "gregorian-female/1.mp3", 4, 10 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "user_survey",
+                columns: new[] { "survey_id", "user_id", "completed_at", "started_at" },
+                values: new object[,]
+                {
+                    { 1, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 2, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 3, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 4, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 5, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 6, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 7, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 8, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 9, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 10, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), null, null },
+                    { 1, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 2, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 3, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 4, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 5, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 6, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 7, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 8, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 9, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null },
+                    { 10, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), null, null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "user_survey_ranking",
+                columns: new[] { "audio_id", "survey_id", "user_id", "position" },
+                values: new object[,]
+                {
+                    { 1, 1, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 2, 1, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 3, 1, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 4, 1, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 5, 2, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 6, 2, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 7, 2, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 8, 2, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 9, 3, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 10, 3, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 11, 3, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 12, 3, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 13, 4, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 14, 4, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 15, 4, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 16, 4, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 17, 5, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 18, 5, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 19, 5, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 20, 5, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 21, 6, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 22, 6, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 23, 6, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 24, 6, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 25, 7, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 26, 7, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 27, 7, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 28, 7, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 29, 8, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 30, 8, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 31, 8, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 32, 8, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 33, 9, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 34, 9, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 35, 9, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 36, 9, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 37, 10, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3 },
+                    { 38, 10, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2 },
+                    { 39, 10, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1 },
+                    { 40, 10, new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4 },
+                    { 1, 1, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 2, 1, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 3, 1, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 4, 1, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 5, 2, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 6, 2, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 7, 2, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 8, 2, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 9, 3, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 10, 3, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 11, 3, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 12, 3, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 13, 4, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 14, 4, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 15, 4, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 16, 4, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 17, 5, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 18, 5, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 19, 5, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 20, 5, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 21, 6, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 22, 6, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 23, 6, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 24, 6, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 25, 7, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 26, 7, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 27, 7, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 28, 7, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 29, 8, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 30, 8, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 31, 8, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 32, 8, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 33, 9, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 34, 9, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 35, 9, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 36, 9, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 },
+                    { 37, 10, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3 },
+                    { 38, 10, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1 },
+                    { 39, 10, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2 },
+                    { 40, 10, new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4 }
                 });
 
             migrationBuilder.CreateIndex(

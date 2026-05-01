@@ -667,6 +667,108 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasIndex("SurveyId");
 
                     b.ToTable("user_survey", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 10
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 5
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 6
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 7
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 8
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 9
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 10
+                        });
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.UserSurveyProgress", b =>
@@ -767,6 +869,568 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.HasIndex("AudioId");
 
                     b.ToTable("user_survey_ranking", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 1,
+                            AudioId = 1,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 1,
+                            AudioId = 2,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 1,
+                            AudioId = 3,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 1,
+                            AudioId = 4,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 2,
+                            AudioId = 5,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 2,
+                            AudioId = 6,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 2,
+                            AudioId = 7,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 2,
+                            AudioId = 8,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 3,
+                            AudioId = 9,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 3,
+                            AudioId = 10,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 3,
+                            AudioId = 11,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 3,
+                            AudioId = 12,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 4,
+                            AudioId = 13,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 4,
+                            AudioId = 14,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 4,
+                            AudioId = 15,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 4,
+                            AudioId = 16,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 5,
+                            AudioId = 17,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 5,
+                            AudioId = 18,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 5,
+                            AudioId = 19,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 5,
+                            AudioId = 20,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 6,
+                            AudioId = 21,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 6,
+                            AudioId = 22,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 6,
+                            AudioId = 23,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 6,
+                            AudioId = 24,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 7,
+                            AudioId = 25,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 7,
+                            AudioId = 26,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 7,
+                            AudioId = 27,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 7,
+                            AudioId = 28,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 8,
+                            AudioId = 29,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 8,
+                            AudioId = 30,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 8,
+                            AudioId = 31,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 8,
+                            AudioId = 32,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 9,
+                            AudioId = 33,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 9,
+                            AudioId = 34,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 9,
+                            AudioId = 35,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 9,
+                            AudioId = 36,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 10,
+                            AudioId = 37,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 10,
+                            AudioId = 38,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 10,
+                            AudioId = 39,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            SurveyId = 10,
+                            AudioId = 40,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 1,
+                            AudioId = 1,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 1,
+                            AudioId = 2,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 1,
+                            AudioId = 3,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 1,
+                            AudioId = 4,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 2,
+                            AudioId = 5,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 2,
+                            AudioId = 6,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 2,
+                            AudioId = 7,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 2,
+                            AudioId = 8,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 3,
+                            AudioId = 9,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 3,
+                            AudioId = 10,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 3,
+                            AudioId = 11,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 3,
+                            AudioId = 12,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 4,
+                            AudioId = 13,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 4,
+                            AudioId = 14,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 4,
+                            AudioId = 15,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 4,
+                            AudioId = 16,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 5,
+                            AudioId = 17,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 5,
+                            AudioId = 18,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 5,
+                            AudioId = 19,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 5,
+                            AudioId = 20,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 6,
+                            AudioId = 21,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 6,
+                            AudioId = 22,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 6,
+                            AudioId = 23,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 6,
+                            AudioId = 24,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 7,
+                            AudioId = 25,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 7,
+                            AudioId = 26,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 7,
+                            AudioId = 27,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 7,
+                            AudioId = 28,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 8,
+                            AudioId = 29,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 8,
+                            AudioId = 30,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 8,
+                            AudioId = 31,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 8,
+                            AudioId = 32,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 9,
+                            AudioId = 33,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 9,
+                            AudioId = 34,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 9,
+                            AudioId = 35,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 9,
+                            AudioId = 36,
+                            Position = 4
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 10,
+                            AudioId = 37,
+                            Position = 3
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 10,
+                            AudioId = 38,
+                            Position = 2
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 10,
+                            AudioId = 39,
+                            Position = 1
+                        },
+                        new
+                        {
+                            UserId = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            SurveyId = 10,
+                            AudioId = 40,
+                            Position = 4
+                        });
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.User", b =>
@@ -787,6 +1451,18 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.ToTable("user", null, t =>
                         {
                             t.HasCheckConstraint("chk_user_preferred_language", "`preferred_language` IN ('en','es','va')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("548a6f59-4d37-4a46-8cf9-f297699a4ee3"),
+                            PreferredLanguage = "en"
+                        },
+                        new
+                        {
+                            Id = new Guid("080513d6-4487-411d-bbf8-168bdcc6eed7"),
+                            PreferredLanguage = "en"
                         });
                 });
 
