@@ -109,6 +109,9 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         {
             var us = new UserSurvey(userId, surveyId);
             us.Start(AudioIds.ToList());
+
+            us.Progress.SetStartedAt(DateTime.UtcNow.AddSeconds(-16));
+
             return us;
         }
 

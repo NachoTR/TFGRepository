@@ -75,7 +75,7 @@ public class SurveyCompletionTests
     {
         // First run (descending preference)
         var survey = SurveyFactory.StartedWithFixedOrder(AudioIds.ToList());
-        var pref1  = AudioIds.OrderByDescending(x => x).ToList();
+        var pref1 = AudioIds.OrderByDescending(x => x).ToList();
         SurveyDriver.Run(survey, pref1);
         var first = UserSurveyAccessor.Rankings(survey)
                         .OrderBy(r => r.Position).Select(r => r.AudioId).ToList();
@@ -83,6 +83,8 @@ public class SurveyCompletionTests
         // Second run (ascending preference – opposite order)
         var pref2 = AudioIds.OrderBy(x => x).ToList();
         survey.Start(AudioIds);
+        // Change DateTime.Now to DateTime.UtcNow
+        survey.Progress.SetStartedAt(DateTime.UtcNow.AddSeconds(-16));
         SurveyFactory.OverrideInitialOrder(survey, AudioIds.ToList());
         SurveyDriver.Run(survey, pref2);
         var second = UserSurveyAccessor.Rankings(survey)
