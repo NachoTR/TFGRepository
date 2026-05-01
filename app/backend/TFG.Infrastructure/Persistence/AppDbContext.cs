@@ -596,6 +596,145 @@ namespace TFG.Infrastructure.Persistence
                 new Audio(39, 10, "gregorian-female/4.mp3", 3),
                 new Audio(40, 10, "gregorian-female/1.mp3", 4)
             );
+
+            // DATA FOR TRAINING PREDICTION MODELS
+
+            // Add users
+            modelBuilder.Entity<User>().HasData(
+                  new User(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), PreferredLanguage.En),
+                  new User(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), PreferredLanguage.En)
+            );
+
+            // Add UserSurvey participations
+            modelBuilder.Entity<UserSurvey>().HasData(
+                // User 1 - Surveys 1-10
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1,
+                    new DateTime(2026, 3, 30, 16, 1, 0, 982),
+                    new DateTime(2026, 3, 30, 16, 2, 15, 545)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2,
+                    new DateTime(2026, 3, 28, 18, 6, 16, 463),
+                    new DateTime(2026, 3, 30, 16, 0, 54, 990)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3,
+                    new DateTime(2026, 3, 28, 17, 36, 13, 805),
+                    new DateTime(2026, 3, 28, 17, 38, 18, 245)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4,
+                    new DateTime(2026, 3, 28, 17, 59, 22, 155),
+                    new DateTime(2026, 3, 28, 18, 2, 22, 859)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 5,
+                    new DateTime(2026, 3, 30, 16, 3, 27, 449),
+                    new DateTime(2026, 3, 30, 16, 4, 25, 970)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 6,
+                    new DateTime(2026, 3, 30, 16, 2, 21, 449),
+                    new DateTime(2026, 3, 30, 16, 3, 23, 372)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 7,
+                    new DateTime(2026, 3, 28, 17, 47, 6, 907),
+                    new DateTime(2026, 3, 28, 17, 49, 48, 191)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 8,
+                    new DateTime(2026, 3, 28, 17, 57, 47, 126),
+                    new DateTime(2026, 3, 28, 17, 58, 58, 355)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 9,
+                    new DateTime(2026, 3, 28, 18, 4, 51, 62),
+                    new DateTime(2026, 3, 28, 18, 6, 2, 401)),
+                CreateUserSurvey(Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 10,
+                    new DateTime(2026, 3, 28, 18, 3, 8, 659),
+                    new DateTime(2026, 3, 28, 18, 4, 42, 251)),
+
+                // User 2 - Surveys 1-10 (with April dates)
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1,
+                    new DateTime(2026, 4, 30, 16, 1, 0, 982),
+                    new DateTime(2026, 4, 30, 16, 2, 15, 545)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2,
+                    new DateTime(2026, 4, 28, 18, 6, 16, 463),
+                    new DateTime(2026, 4, 30, 16, 0, 54, 990)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3,
+                    new DateTime(2026, 4, 28, 17, 36, 13, 805),
+                    new DateTime(2026, 4, 28, 17, 38, 18, 245)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4,
+                    new DateTime(2026, 4, 28, 17, 59, 22, 155),
+                    new DateTime(2026, 4, 28, 18, 2, 22, 859)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 5,
+                    new DateTime(2026, 4, 30, 16, 3, 27, 449),
+                    new DateTime(2026, 4, 30, 16, 4, 25, 970)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 6,
+                    new DateTime(2026, 4, 30, 16, 2, 21, 449),
+                    new DateTime(2026, 4, 30, 16, 3, 23, 372)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 7,
+                    new DateTime(2026, 4, 28, 17, 47, 6, 907),
+                    new DateTime(2026, 4, 28, 17, 49, 48, 191)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 8,
+                    new DateTime(2026, 4, 28, 17, 57, 47, 126),
+                    new DateTime(2026, 4, 28, 17, 58, 58, 355)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 9,
+                    new DateTime(2026, 4, 28, 18, 4, 51, 62),
+                    new DateTime(2026, 4, 28, 18, 6, 2, 401)),
+                CreateUserSurvey(Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 10,
+                    new DateTime(2026, 4, 28, 18, 3, 8, 659),
+                    new DateTime(2026, 4, 28, 18, 4, 42, 251))
+            );
+
+            // Add rankings (UserSurveyRanking)
+            // User 1
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 1,
+                new Dictionary<int, int> { { 1, 2 }, { 2, 3 }, { 3, 1 }, { 4, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 2,
+                new Dictionary<int, int> { { 5, 1 }, { 6, 2 }, { 7, 3 }, { 8, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 3,
+                new Dictionary<int, int> { { 9, 1 }, { 10, 3 }, { 11, 2 }, { 12, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 4,
+                new Dictionary<int, int> { { 13, 3 }, { 14, 2 }, { 15, 1 }, { 16, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 5,
+                new Dictionary<int, int> { { 17, 2 }, { 18, 3 }, { 19, 1 }, { 20, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 6,
+                new Dictionary<int, int> { { 21, 2 }, { 22, 3 }, { 23, 1 }, { 24, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 7,
+                new Dictionary<int, int> { { 25, 1 }, { 26, 3 }, { 27, 2 }, { 28, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 8,
+                new Dictionary<int, int> { { 29, 1 }, { 30, 3 }, { 31, 2 }, { 32, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 9,
+                new Dictionary<int, int> { { 33, 3 }, { 34, 1 }, { 35, 2 }, { 36, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("548a6f59-4d37-4a46-8cf9-f297699a4ee3"), 10,
+                new Dictionary<int, int> { { 37, 3 }, { 38, 1 }, { 39, 2 }, { 40, 4 } });
+
+            // User 2
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 1,
+                new Dictionary<int, int> { { 1, 1 }, { 2, 3 }, { 3, 4 }, { 4, 2 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 2,
+                new Dictionary<int, int> { { 5, 1 }, { 6, 4 }, { 7, 2 }, { 8, 3 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 3,
+                new Dictionary<int, int> { { 9, 2 }, { 10, 4 }, { 11, 3 }, { 12, 1 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 4,
+                new Dictionary<int, int> { { 13, 2 }, { 14, 1 }, { 15, 3 }, { 16, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 5,
+                new Dictionary<int, int> { { 17, 3 }, { 18, 1 }, { 19, 2 }, { 20, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 6,
+                new Dictionary<int, int> { { 21, 4 }, { 22, 2 }, { 23, 1 }, { 24, 3 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 7,
+                new Dictionary<int, int> { { 25, 3 }, { 26, 2 }, { 27, 1 }, { 28, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 8,
+                new Dictionary<int, int> { { 29, 1 }, { 30, 4 }, { 31, 3 }, { 32, 2 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 9,
+                new Dictionary<int, int> { { 33, 3 }, { 34, 1 }, { 35, 2 }, { 36, 4 } });
+            AddRankingsForUser(modelBuilder, Guid.Parse("080513d6-4487-411d-bbf8-168bdcc6eed7"), 10,
+                new Dictionary<int, int> { { 37, 3 }, { 38, 2 }, { 39, 1 }, { 40, 4 } });
+        }
+
+        // Helper methods
+        private UserSurvey CreateUserSurvey(Guid userId, int surveyId, DateTime startedAt, DateTime completedAt)
+        {
+            var userSurvey = new UserSurvey(userId, surveyId);
+            // You'll need to make the Start method accessible or use reflection
+            // Or create a public constructor for seed data
+            return userSurvey;
+        }
+
+        private void AddRankingsForUser(ModelBuilder modelBuilder, Guid userId, int surveyId, Dictionary<int, int> rankings)
+        {
+            foreach (var (audioId, position) in rankings)
+            {
+                modelBuilder.Entity<UserSurveyRanking>().HasData(
+                    new UserSurveyRanking(userId, surveyId, audioId, position)
+                );
+            }
         }
     }
 }

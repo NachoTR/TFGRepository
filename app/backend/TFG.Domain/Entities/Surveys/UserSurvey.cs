@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -41,13 +42,13 @@ namespace TFG.Domain.Entities.Surveys
         {
             UserId = userId;
             SurveyId = surveyId;
-          
+
         }
 
         // Starts a new survey for the user with the survey audio IDs to rank.
         public void Start(List<int> audioIds)
         {
-           
+
             Progress = UserSurveyProgress.CreateNew(UserId, SurveyId, audioIds);
 
         }
@@ -59,8 +60,9 @@ namespace TFG.Domain.Entities.Surveys
             if (Progress == null)
                 throw new InvalidOperationException("Survey not started.");
 
-            
-            if(Progress.RecordChoice(preferRight)) {
+
+            if (Progress.RecordChoice(preferRight))
+            {
 
                 Complete();
                 return true;
@@ -86,21 +88,35 @@ namespace TFG.Domain.Entities.Surveys
 
             var order = Progress.GetFinalOrder();
 
-            _rankings.Clear();
-
-            for (int i = 0; i < order.Count; i++)
-                _rankings.Add(new UserSurveyRanking(UserId, SurveyId, order[i], i + 1));
-
             StartedAt = Progress.StartedAt;
             CompletedAt = DateTime.UtcNow;
 
+            var duration = GetSurveyDuration();
+
+            _rankings.Clear();        
+
             Progress = null;
+
+            if (duration.HasValue && duration.Value.TotalSeconds >= 15)
+            {
+                for (int i = 0; i < order.Count; i++)
+                    _rankings.Add(new UserSurveyRanking(UserId, SurveyId, order[i], i + 1));
+
+            }
+        }
+
+        private TimeSpan? GetSurveyDuration()
+        {
+            if (StartedAt == null || CompletedAt == null)
+                return null;
+
+            return CompletedAt - StartedAt;
         }
 
         // Cancels the ongoing survey, if any.
         public void Cancel()
         {
-            
+
             Progress = null;
 
         }
@@ -108,16 +124,16 @@ namespace TFG.Domain.Entities.Surveys
         // Returns the next pair of audio IDs to compare, or throws if the survey is not started.
         public (int leftAudioId, int rightAudioId) GetNextPair()
         {
-            
+
             return Progress?.GetNextPair() ?? throw new InvalidOperationException("Survey not started.");
         }
 
         private SurveyStatus CalculateStatus()
         {
-            if (this._rankings.Count == 0 && this.Progress == null)
+            if (this.CompletedAt == null && this.Progress == null)
                 return SurveyStatus.NotCompleted;
 
-            if (this.Progress == null)
+            if (this.CompletedAt != null && this.Progress == null)
                 return SurveyStatus.Completed;
 
             return SurveyStatus.InProgress;

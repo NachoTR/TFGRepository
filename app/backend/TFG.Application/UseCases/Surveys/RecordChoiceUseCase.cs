@@ -28,14 +28,14 @@ namespace TFG.Application.UseCases.Surveys
         private readonly IEnumerable<IPredictionModel> _models;
 
         public RecordChoiceUseCase(
-                IUserSurveyRepository userSurveyRepository, 
-                ISurveyRepository surveyRepository, 
-                IUserRepository userRepository, 
+                IUserSurveyRepository userSurveyRepository,
+                ISurveyRepository surveyRepository,
+                IUserRepository userRepository,
                 IPredictionLogRepository predictionLogRepository,
                 IEnumerable<IPredictionModel> models
             )
         {
-            
+
             _userSurveyRepository = userSurveyRepository;
             _surveyRepository = surveyRepository;
             _userRepository = userRepository;
@@ -62,15 +62,17 @@ namespace TFG.Application.UseCases.Surveys
             }
 
             // Record the user's choice for the current comparison
-            bool Finished = userSurvey.RecordChoice(request.PreferRight);
+            bool finished = userSurvey.RecordChoice(request.PreferRight);
 
             await _userSurveyRepository.UpdateAsync(userSurvey);
 
             // On completion: run leave-one-out evaluation for every model 
-            if (Finished)
+            if (finished && userSurvey.Rankings.Any())
+            {
                 await LogPredictionsAsync(guid, surveyId, userSurvey, survey);
+            }
 
-            return Finished;
+            return finished;
         }
 
         private async Task LogPredictionsAsync(
@@ -97,7 +99,7 @@ namespace TFG.Application.UseCases.Surveys
                 r.UserId,
                 r.SurveyId,
                 r.AudioId,
-                PredictionMetricsService.ConvertDomainRankToModelRank(r.Rank)   
+                PredictionMetricsService.ConvertDomainRankToModelRank(r.Rank)
             ))
             .ToList();
 
