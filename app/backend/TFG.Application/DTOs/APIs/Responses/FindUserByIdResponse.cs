@@ -12,6 +12,5 @@ namespace TFG.Application.DTOs.APIs.Responses
         [JsonPropertyName("userId")]
         public Guid Id { get; set; }
         public string PreferredLanguage { get; set; }
-        public List<MusicalGenreDTO> MusicalGenres { get; set; } = new List<MusicalGenreDTO>();
     }
 }

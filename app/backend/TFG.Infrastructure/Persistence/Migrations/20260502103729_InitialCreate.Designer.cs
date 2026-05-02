@@ -11,7 +11,7 @@ using TFG.Infrastructure.Persistence;
 namespace TFG.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260501100637_InitialCreate")]
+    [Migration("20260502103729_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -29,27 +29,13 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
-                    b.Property<string>("NameEn")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
-                        .HasColumnName("name_en");
-
-                    b.Property<string>("NameEs")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("name_es");
-
-                    b.Property<string>("NameVa")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnName("name");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("NameEs")
-                        .IsUnique()
-                        .HasDatabaseName("uq_musical_genre_name");
 
                     b.ToTable("musical_genre", (string)null);
 
@@ -57,37 +43,27 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            NameEn = "Flamenco",
-                            NameEs = "Flamenco",
-                            NameVa = "Flamenc"
+                            Name = "Flamenco"
                         },
                         new
                         {
                             Id = 2,
-                            NameEn = "Piano",
-                            NameEs = "Piano",
-                            NameVa = "Piano"
+                            Name = "Piano"
                         },
                         new
                         {
                             Id = 3,
-                            NameEn = "Opera",
-                            NameEs = "Ópera",
-                            NameVa = "Òpera"
+                            Name = "Ópera"
                         },
                         new
                         {
                             Id = 4,
-                            NameEn = "Blues",
-                            NameEs = "Blues",
-                            NameVa = "Blues"
+                            Name = "Blues"
                         },
                         new
                         {
                             Id = 5,
-                            NameEn = "Gregorian chant",
-                            NameEs = "Canto Gregoriano",
-                            NameVa = "Cant gregorià"
+                            Name = "Canto Gregoriano"
                         });
                 });
 
@@ -1469,21 +1445,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("user_musical_genre", b =>
-                {
-                    b.Property<int>("musical_genre_id")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("user_id")
-                        .HasColumnType("char(36)");
-
-                    b.HasKey("musical_genre_id", "user_id");
-
-                    b.HasIndex("user_id");
-
-                    b.ToTable("user_musical_genre");
-                });
-
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Audio", b =>
                 {
                     b.HasOne("TFG.Domain.Entities.Surveys.Room", "Room")
@@ -1584,21 +1545,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                     b.Navigation("Audio");
 
                     b.Navigation("UserSurvey");
-                });
-
-            modelBuilder.Entity("user_musical_genre", b =>
-                {
-                    b.HasOne("TFG.Domain.Entities.MusicalGenre", null)
-                        .WithMany()
-                        .HasForeignKey("musical_genre_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("TFG.Domain.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("user_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("TFG.Domain.Entities.Surveys.Survey", b =>

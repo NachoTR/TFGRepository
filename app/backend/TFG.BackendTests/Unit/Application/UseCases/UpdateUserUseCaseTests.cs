@@ -22,9 +22,8 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             var userRepo = new Mock<IUserRepository>();
             userRepo.Setup(r => r.GetByIdAsync(userId))
                     .ReturnsAsync(TestFactories.MakeUser(userId));
-            var genreRepo = new Mock<IMusicalGenreRepository>();
 
-            await new UpdateUserUseCase(userRepo.Object, genreRepo.Object)
+            await new UpdateUserUseCase(userRepo.Object)
                 .ExecuteAsync(userId, new() { PreferredLanguage = "en" });
 
             userRepo.Verify(r => r.UpdateAsync(It.IsAny<User>()), Times.Once);
@@ -35,10 +34,9 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         {
             var userRepo = new Mock<IUserRepository>();
             userRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((User?)null);
-            var genreRepo = new Mock<IMusicalGenreRepository>();
 
             var ex = await Assert.ThrowsAsync<HttpException>(() =>
-                new UpdateUserUseCase(userRepo.Object, genreRepo.Object)
+                new UpdateUserUseCase(userRepo.Object)
                     .ExecuteAsync(Guid.NewGuid(), new() { PreferredLanguage = "en" }));
 
             Assert.Equal(404, ex.StatusCode);
@@ -52,9 +50,8 @@ namespace TFG.BackendTests.Unit.Application.UseCases
 
             var userRepo = new Mock<IUserRepository>();
             userRepo.Setup(r => r.GetByIdAsync(userId)).ReturnsAsync(user);
-            var genreRepo = new Mock<IMusicalGenreRepository>();
 
-            await new UpdateUserUseCase(userRepo.Object, genreRepo.Object)
+            await new UpdateUserUseCase(userRepo.Object)
                 .ExecuteAsync(userId, new() { PreferredLanguage = null });
 
             userRepo.Verify(r => r.UpdateAsync(It.Is<User>(u =>

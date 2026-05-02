@@ -18,13 +18,11 @@ using TFG.Domain.Services;
 
 namespace TFG.Application.UseCases.Surveys
 {
-    // Returns surveys ordered to maximise information gain for all prediction
-    // models while keeping engagement high (genre preference respected).
+    // Returns surveys ordered to maximise information gain for all prediction models
     //
     // Ordering pipeline:
-    //  1. Group surveys into [preferred-genres | other-genres].
-    //  2. Sort each sub-group by the scoring formula (highest score first).
-    //  3. Append completed surveys or those in progress that were completed before at the very bottom.
+    //  1. Group surveys by the scoring formula (highest score first).
+    //  2. Append completed surveys or those in progress that were completed before at the very bottom.
     //
     // Scoring formula within each sub-group:
     //
@@ -77,11 +75,7 @@ namespace TFG.Application.UseCases.Surveys
 
             var user = await _userRepository.GetByIdAsync(userId)
                          ?? throw UserHttpExceptionMessages.NotFound();
-
-            var preferredGenreIds = user.MusicalGenres
-                .Select(g => g.Id)
-                .ToHashSet();
-
+        
             var userSurveysDict = userSurveys.ToDictionary(us => us.SurveyId);
 
             var allSurveys = (await _surveyRepository.GetAllAsync()).ToList();
@@ -102,7 +96,6 @@ namespace TFG.Application.UseCases.Surveys
                     var status = us?.Status ?? SurveyStatus.NotCompleted;
                     bool isCompleted = status == SurveyStatus.Completed;
                     bool isInProgress = status == SurveyStatus.InProgress;
-                    bool isPreferred = preferredGenreIds.Contains(s.MusicalGenreId);
 
                     // A survey is "previously completed" if:
                     //   (a) its status is Completed, or
@@ -120,12 +113,10 @@ namespace TFG.Application.UseCases.Surveys
                         PreviouslyCompleted: previouslyCompleted,
                         IsCompleted: isCompleted,
                         IsInProgress: isInProgress,
-                        IsPreferred: isPreferred,
                         Score: scores.GetValueOrDefault(s.Id, 1.0)
                     );
                 })
                 .OrderBy(e => e.PreviouslyCompleted ? 1 : 0)   // completed → bottom
-                .ThenByDescending(e => e.IsPreferred)  // preferred genres first
                 .ThenByDescending(e => e.Score)        // then by formula score
                 .ThenBy(e => e.SurveyId)
                 .Select(e => new UserSurveyStatusDTO
@@ -422,7 +413,7 @@ namespace TFG.Application.UseCases.Surveys
 
         private record SurveyOrderingEntry(
             int SurveyId, string TitleEs, string TitleEn,string TitleVa,string StatusString, bool PreviouslyCompleted,
-            bool IsCompleted, bool IsInProgress, bool IsPreferred, double Score);
+            bool IsCompleted, bool IsInProgress, double Score);
 
         private record SurveyLogSummary(
             Guid UserId, PredictionAlgorithm Algorithm,

@@ -23,11 +23,11 @@ namespace TFG.BackendTests.Integration.Infrastructure
             await _db.Rooms.AddRangeAsync(rooms);
 
             var flamenco = await _db.MusicalGenres
-                .FirstOrDefaultAsync(g => g.NameEs == "Flamenco");
+                .FirstOrDefaultAsync(g => g.Name == "Flamenco");
 
             if (flamenco == null)
             {
-                flamenco = new MusicalGenre(0, "Flamenco", "Flamenco", "Flamenco");
+                flamenco = new MusicalGenre(0, "Flamenco");
                 await _db.MusicalGenres.AddAsync(flamenco);
             }
 

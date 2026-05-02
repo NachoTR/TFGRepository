@@ -17,12 +17,9 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         public async Task ExecuteAsync_ValidRequest_ReturnsNonEmptyId()
         {
             var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") });
 
-            var result = await new CreateUserUseCase(userRepo.Object, genreRepo.Object)
-                .ExecuteAsync(new() { PreferredLanguage = "es", MusicalGenreIds = new() { 1 } });
+            var result = await new CreateUserUseCase(userRepo.Object)
+                .ExecuteAsync(new() { PreferredLanguage = "es" });
 
             Assert.NotEqual(Guid.Empty, result.Id);
         }
@@ -31,88 +28,29 @@ namespace TFG.BackendTests.Unit.Application.UseCases
         public async Task ExecuteAsync_CallsAddAsync()
         {
             var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") });
-
-            await new CreateUserUseCase(userRepo.Object, genreRepo.Object)
-                .ExecuteAsync(new() { PreferredLanguage = "es", MusicalGenreIds = new() { 1 } });
+  
+            await new CreateUserUseCase(userRepo.Object)
+                .ExecuteAsync(new() { PreferredLanguage = "es" });
 
             userRepo.Verify(r => r.AddAsync(It.IsAny<User>()), Times.Once);
         }
 
-        [Fact]
-        public async Task ExecuteAsync_EmptyGenres_StillCreatesUser()
-        {
-            var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(Array.Empty<MusicalGenre>());
-
-            var result = await new CreateUserUseCase(userRepo.Object, genreRepo.Object)
-                .ExecuteAsync(new() { PreferredLanguage = "en", MusicalGenreIds = new() });
-
-            Assert.NotEqual(Guid.Empty, result.Id);
-        }
-
-        [Fact]
-        public async Task ExecuteAsync_InvalidGenre_ThrowsBadRequest()
-        {
-            var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(Array.Empty<MusicalGenre>());
-
-            var ex = await Assert.ThrowsAsync<HttpException>(() =>
-                new CreateUserUseCase(userRepo.Object, genreRepo.Object)
-                    .ExecuteAsync(new()
-                    {
-                        PreferredLanguage = "es",
-                        MusicalGenreIds = new() { -2 }
-                    }));
-
-            Assert.Equal(400, ex.StatusCode);
-            Assert.Equal("INVALID_MUSICAL_GENRES", ex.ErrorCode);
-        }
-
+      
         [Fact]
         public async Task ExecuteAsync_InvalidLanguage_ThrowsBadRequest()
         {
             var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(Array.Empty<MusicalGenre>());
 
             var ex = await Assert.ThrowsAsync<HttpException>(() =>
-                new CreateUserUseCase(userRepo.Object, genreRepo.Object)
+                new CreateUserUseCase(userRepo.Object)
                     .ExecuteAsync(new()
                     {
-                        PreferredLanguage = "xx",
-                        MusicalGenreIds = new()
+                        PreferredLanguage = "xx"
                     }));
 
             Assert.Equal(400, ex.StatusCode);
         }
 
-        [Fact]
-        public async Task ExecuteAsync_PartialGenreMatch_ThrowsBadRequest()
-        {
-            // Request has 2 genres but only 1 found in DB
-            var userRepo = new Mock<IUserRepository>();
-            var genreRepo = new Mock<IMusicalGenreRepository>();
-            genreRepo.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<int>>()))
-                     .ReturnsAsync(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock") }); // only 1 found
-
-            var ex = await Assert.ThrowsAsync<HttpException>(() =>
-                new CreateUserUseCase(userRepo.Object, genreRepo.Object)
-                    .ExecuteAsync(new()
-                    {
-                        PreferredLanguage = "es",
-                        MusicalGenreIds = new() { 1, 2 } // 2 does not exist
-                    }));
-
-            Assert.Equal(400, ex.StatusCode);
-        }
     }
 
 }
