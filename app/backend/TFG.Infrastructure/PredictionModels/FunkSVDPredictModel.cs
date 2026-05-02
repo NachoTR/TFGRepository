@@ -32,11 +32,11 @@ namespace TFG.Infrastructure.PredictionModels
     //    - known users: r̂(u,a) = bₐ + pᵤ · q
     //
     // Hyperparameters chosen for the expected dataset size (50–80 users, 40 items):
-    //   k=15, lr=0.005, reg=0.02, epochs=150
+    //   k=5, lr=0.005, reg=0.02, epochs=150
     public sealed class FunkSVDPredictionModel : IPredictionModel
     {
         // Hyperparameters
-        private const int Factors = 15;
+        private const int Factors = 5;
         private const double Lr = 0.005;
         private const double Reg = 0.02;
         private const int Epochs = 150;
