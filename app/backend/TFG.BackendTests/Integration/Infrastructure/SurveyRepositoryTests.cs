@@ -44,7 +44,7 @@ namespace TFG.BackendTests.Integration.Infrastructure
             var survey = await repo.GetByIdAsync(1);
 
             Assert.NotNull(survey!.MusicalGenre);
-            Assert.Equal("Flamenco", survey.MusicalGenre.NameEs);
+            Assert.Equal("Flamenco", survey.MusicalGenre.Name);
         }
 
         [Fact]

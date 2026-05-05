@@ -23,11 +23,7 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    name_es = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    name_en = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    NameVa = table.Column<string>(type: "longtext", nullable: false)
+                    name = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -90,31 +86,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                         name: "FK_survey_musical_genre_musical_genre_id",
                         column: x => x.musical_genre_id,
                         principalTable: "musical_genre",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "user_musical_genre",
-                columns: table => new
-                {
-                    musical_genre_id = table.Column<int>(type: "int", nullable: false),
-                    user_id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_user_musical_genre", x => new { x.musical_genre_id, x.user_id });
-                    table.ForeignKey(
-                        name: "FK_user_musical_genre_musical_genre_musical_genre_id",
-                        column: x => x.musical_genre_id,
-                        principalTable: "musical_genre",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_user_musical_genre_user_user_id",
-                        column: x => x.user_id,
-                        principalTable: "user",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 })
@@ -278,14 +249,14 @@ namespace TFG.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "musical_genre",
-                columns: new[] { "id", "name_en", "name_es", "NameVa" },
+                columns: new[] { "id", "name" },
                 values: new object[,]
                 {
-                    { 1, "Flamenco", "Flamenco", "Flamenc" },
-                    { 2, "Piano", "Piano", "Piano" },
-                    { 3, "Opera", "Ópera", "Òpera" },
-                    { 4, "Blues", "Blues", "Blues" },
-                    { 5, "Gregorian chant", "Canto Gregoriano", "Cant gregorià" }
+                    { 1, "Flamenco" },
+                    { 2, "Piano" },
+                    { 3, "Ópera" },
+                    { 4, "Blues" },
+                    { 5, "Canto Gregoriano" }
                 });
 
             migrationBuilder.InsertData(
@@ -497,12 +468,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 column: "survey_id");
 
             migrationBuilder.CreateIndex(
-                name: "uq_musical_genre_name",
-                table: "musical_genre",
-                column: "name_es",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "ix_prediction_log_survey_algo_ts",
                 table: "prediction_log",
                 columns: new[] { "survey_id", "algorithm", "timestamp" });
@@ -516,11 +481,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
                 name: "IX_survey_musical_genre_id",
                 table: "survey",
                 column: "musical_genre_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_user_musical_genre_user_id",
-                table: "user_musical_genre",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_user_survey_survey_id",
@@ -538,9 +498,6 @@ namespace TFG.Infrastructure.Persistence.Migrations
         {
             migrationBuilder.DropTable(
                 name: "prediction_log");
-
-            migrationBuilder.DropTable(
-                name: "user_musical_genre");
 
             migrationBuilder.DropTable(
                 name: "user_survey_progress");

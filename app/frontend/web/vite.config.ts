@@ -4,12 +4,22 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import legacy from '@vitejs/plugin-legacy';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [react()],
+    plugins: [
+        react(),
+        legacy({
+            targets: ['Safari >= 13'],
+        })
+    ],
+
+    build: {
+        target: "es2019"
+    },
 
     root: ".",
 

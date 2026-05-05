@@ -82,25 +82,7 @@ namespace TFG.Infrastructure.Persistence
                         "chk_user_preferred_language",
                         "`preferred_language` IN ('en','es','va')");
                 });
-
-                entity.HasMany(u => u.MusicalGenres)
-                     .WithMany()
-                     .UsingEntity<Dictionary<string, object>>(
-                         "user_musical_genre",
-                         j => j
-                             .HasOne<MusicalGenre>()
-                             .WithMany()
-                             .HasForeignKey("musical_genre_id"),
-                         j => j
-                             .HasOne<User>()
-                             .WithMany()
-                             .HasForeignKey("user_id")
-                     );
-
-                entity.Navigation(u => u.MusicalGenres)
-                      .HasField("_musicalGenres")
-                      .UsePropertyAccessMode(PropertyAccessMode.Field);
-
+            
             });
 
             // ────────────────────────────────────────────
@@ -115,19 +97,10 @@ namespace TFG.Infrastructure.Persistence
                       .HasColumnName("id")
                       .ValueGeneratedOnAdd();
 
-                entity.Property(e => e.NameEs)
-                      .HasColumnName("name_es")
+                entity.Property(e => e.Name)
+                      .HasColumnName("name")
                       .HasMaxLength(50)
                       .IsRequired();
-
-                entity.Property(e => e.NameEn)
-                      .HasColumnName("name_en")
-                      .HasMaxLength(50)
-                      .IsRequired();
-
-                entity.HasIndex(e => e.NameEs)
-                      .IsUnique()
-                      .HasDatabaseName("uq_musical_genre_name");
             });
 
             // Survey related entities
@@ -499,11 +472,11 @@ namespace TFG.Infrastructure.Persistence
             // Musical genres
             modelBuilder.Entity<MusicalGenre>().HasData(
 
-                 new MusicalGenre(1, "Flamenco", "Flamenco", "Flamenc"),
-                 new MusicalGenre(2, "Piano", "Piano", "Piano"),
-                 new MusicalGenre(3, "Ópera", "Opera", "Òpera"),
-                 new MusicalGenre(4, "Blues", "Blues", "Blues"),
-                 new MusicalGenre(5, "Canto Gregoriano", "Gregorian chant", "Cant gregorià")
+                 new MusicalGenre(1, "Flamenco"),
+                 new MusicalGenre(2, "Piano"),
+                 new MusicalGenre(3, "Ópera"),
+                 new MusicalGenre(4, "Blues"),
+                 new MusicalGenre(5, "Canto Gregoriano")
             );
 
             // Rooms

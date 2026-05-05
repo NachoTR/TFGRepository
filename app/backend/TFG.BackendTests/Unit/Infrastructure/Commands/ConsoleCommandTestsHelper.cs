@@ -51,7 +51,7 @@ namespace TFG.BackendTests.Unit.Infrastructure.Commands
                  });
 
             Survey survey = new Survey(1, "Flamenco 1", "Flamenco 1","Flamenco 1", 4);
-            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco", "Flamenco", "Flamenco");
+            MusicalGenre musicalGenre = new MusicalGenre(4, "Flamenco");
             survey.SetMusicalGenre(musicalGenre);
 
             // ── ISurveyRepository mock ────────────────────────────────────────

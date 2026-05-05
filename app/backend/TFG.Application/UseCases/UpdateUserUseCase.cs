@@ -16,14 +16,10 @@ namespace TFG.Application.UseCases
     public class UpdateUserUseCase : IUpdateUserUseCase
     {
         private readonly IUserRepository _userRepository;
-        private readonly IMusicalGenreRepository _musicalGenreRepository;
 
-        public UpdateUserUseCase(
-            IUserRepository userRepository,
-            IMusicalGenreRepository musicalGenreRepository)
+        public UpdateUserUseCase(IUserRepository userRepository)
         {
             _userRepository = userRepository;
-            _musicalGenreRepository = musicalGenreRepository;
         }
 
         public async Task ExecuteAsync(Guid id, UpdateUserRequest request)

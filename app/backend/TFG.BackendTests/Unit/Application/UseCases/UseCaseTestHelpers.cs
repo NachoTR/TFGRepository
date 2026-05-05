@@ -98,13 +98,6 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             return log;
         }
 
-        public static User MakeUserWithGenres(Guid id, params (int Id, string Name)[] genres)
-        {
-            var user = TestFactories.MakeUser(id);
-            user.AddMultipleGenres(genres.Select(g => new MusicalGenre(g.Id, g.Name, g.Name,g.Name)));
-            return user;
-        }
-
         public static UserSurvey StartedSurvey(Guid userId, int surveyId = 1)
         {
             var us = new UserSurvey(userId, surveyId);

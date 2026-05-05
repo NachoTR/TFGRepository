@@ -55,39 +55,6 @@ namespace TFG.BackendTests.Integration.Infrastructure
         }
 
         [Fact]
-        public async Task UpdateAsync_ReplacesGenres()
-        {
-            _db.ChangeTracker.Clear();
-
-            var user = TestFactories.MakeUser();
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
-
-            var rock = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Rock");
-            var jazz = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Jazz");
-
-            user.AddGenre(rock);
-            await _db.SaveChangesAsync();
-
-            _db.ChangeTracker.Clear();
-            var updated = await _db.Users
-                .Include(u => u.MusicalGenres)
-                .FirstAsync(u => u.Id == user.Id);
-            Assert.Single(updated.MusicalGenres);
-            Assert.Equal("Rock", updated.MusicalGenres.Single().NameEs);
-
-            updated.ReplaceGenres(new[] { jazz });
-            await _db.SaveChangesAsync();
-
-            _db.ChangeTracker.Clear();
-            var final = await _db.Users
-                .Include(u => u.MusicalGenres)
-                .FirstAsync(u => u.Id == user.Id);
-            Assert.Single(final.MusicalGenres);
-            Assert.Equal("Jazz", final.MusicalGenres.Single().NameEs);
-        }
-
-        [Fact]
         public async Task UpdateAsync_UnknownUser_ThrowsEntityNotFoundException()
         {
             var repo = new UserRepository(_db);
@@ -118,35 +85,6 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             await Assert.ThrowsAsync<EntityNotFoundException>(
                 () => repo.DeleteAsync(Guid.NewGuid()));
-        }
-
-        // ── Includes ─────────────────────────────────────────────────────────
-
-        [Fact]
-        public async Task GetByIdAsync_IncludesMusicalGenres()
-        {
-            _db.ChangeTracker.Clear();
-
-            var user = TestFactories.MakeUser();
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
-
-            var rock = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Rock");
-            var pop = await _db.MusicalGenres.FirstAsync(g => g.NameEs == "Pop");
-
-            user.AddGenre(rock);
-            user.AddGenre(pop);
-            await _db.SaveChangesAsync();
-
-            _db.ChangeTracker.Clear();
-            var found = await _db.Users
-                .Include(u => u.MusicalGenres)
-                .FirstOrDefaultAsync(u => u.Id == user.Id);
-
-            Assert.NotNull(found);
-            Assert.Equal(2, found!.MusicalGenres.Count);
-            Assert.Contains(found.MusicalGenres, g => g.NameEs == "Rock");
-            Assert.Contains(found.MusicalGenres, g => g.NameEs == "Pop");
         }
     }
 }

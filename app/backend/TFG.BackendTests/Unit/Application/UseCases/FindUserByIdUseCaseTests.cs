@@ -40,20 +40,5 @@ namespace TFG.BackendTests.Unit.Application.UseCases
             Assert.Equal(404, ex.StatusCode);
         }
 
-        [Fact]
-        public async Task ExecuteAsync_UserWithGenres_ReturnsMappedGenreNames()
-        {
-            var userId = Guid.NewGuid();
-            var user = TestFactories.MakeUser(userId);
-            user.AddMultipleGenres(new[] { new MusicalGenre(1, "Rock", "Rock", "Rock"), new MusicalGenre(2, "Pop", "Pop", "Pop") });
-
-            var userRepo = new Mock<IUserRepository>();
-            userRepo.Setup(r => r.GetByIdAsync(userId)).ReturnsAsync(user);
-
-            var result = await new FindUserByIdUseCase(userRepo.Object).ExecuteAsync(userId);
-
-            Assert.Contains("Rock", result.MusicalGenres.Select(g => g.NameEs));
-            Assert.Contains("Pop", result.MusicalGenres.Select(g => g.NameEs));
-        }
     }
 }

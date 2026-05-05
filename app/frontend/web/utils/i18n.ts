@@ -2,8 +2,6 @@ export type Language = "es" | "en" | "va";
 
 type TranslationKeys = {
     title: string;
-    attendanceLabel: string;
-    genresLabel: string;
     consentText: string;
     submit: string;
     acceptConsent: string;
@@ -74,9 +72,7 @@ export const translations: Record<Language, TranslationKeys> = {
         anotherTabOpen: "Solo puede haber una pestaña abierta de esta aplicación",
 
         title: "Crear cuenta",
-        attendanceLabel: "Frecuencia anual de asistencia a conciertos",
-        genresLabel: "¿Qué géneros musicales/instrumentos prefiere escuchar?",
-        consentText: `Los datos introducidos (preferencias de género musical/instrumento y respuestas a las encuestas, en las cuales únicamente se indica el orden de preferencia de una serie de audios) se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas y evitar duplicados sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG), así como para mejorar la experiencia de usuario mostrando primero en el menú principal las encuestas de los géneros/instrumentos que el usuario prefiere. No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación mediante el botón de opciones, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página o cree una nueva cuenta.  Si crea su cuenta en una sesión en modo incógnito/privado, al cerrar dicha sesión perderá el acceso a su cuenta y no podrá recuperar sus respuestas.`,
+        consentText: `Sus respuestas a las encuestas (en las cuales únicamente se indica el orden de preferencia de una serie de audios) e idioma seleccionado se almacenan asociados a un identificador técnico aleatorio (UUID). Este identificador permite recordar tus respuestas sin necesidad de crear una cuenta con email. Estos datos se utilizan exclusivamente con fines de investigación académica en el marco de un Trabajo de Fin de Grado (TFG). No se utilizan para fines publicitarios ni se ceden a terceros. El usuario puede eliminar sus datos en cualquier momento desde la aplicación mediante el botón de opciones, siempre y cuando no borre el almacenamiento local del navegador asociado a esta página o cree una nueva cuenta.  Si crea su cuenta en una sesión en modo incógnito/privado, al cerrar dicha sesión perderá el acceso a su cuenta y no podrá recuperar sus respuestas.`,
         submit: "Guardar",
         acceptConsent: "Aceptar consentimiento",
         consentNotAcceptedWarning: "Debes aceptar el consentimiento para crear una cuenta.",
@@ -135,8 +131,8 @@ export const translations: Record<Language, TranslationKeys> = {
         optionsPrompt: "Selecciona una opción:",
         createNewAccount: "Crear nueva cuenta",
         deleteAccount: "Eliminar cuenta",
-        createNewAccountWarning: "¿Seguro que quiere crear una nueva cuenta? Perderá el acceso a su cuenta actual y por ello a eliminar toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos",
-        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas y sus preferencias musicales/de instrumentos. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
+        createNewAccountWarning: "¿Seguro que quiere crear una nueva cuenta? Perderá el acceso a su cuenta actual y por ello a eliminar toda la información obtenida en las encuestas",
+        deleteWarning: "Eliminar la cuenta borrará toda la información obtenida en las encuestas. Esta información es importante para la investigación. ¿Está seguro de que desea continuar?",
         cancel: "Cancelar",
 
     },
@@ -146,9 +142,7 @@ export const translations: Record<Language, TranslationKeys> = {
         anotherTabOpen: "Only one tab of this application can be open",
 
         title: "Create account",
-        attendanceLabel: "Annual concert attendance frequency",
-        genresLabel: "Which musical genres/instruments do you prefer to listen?",
-        consentText: `The data provided (musical genre/instrument preferences and survey responses, in which only the order of preference of a set of audio samples is indicated) are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses and prevent duplicate submissions without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis, as well as to improve the user experience by showing first, on the main menu, surveys related to the user’s preferred musical genres/instruments. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as they do not delete the browser's local storage associated with this page or create a new account. If you create your account in an incognito/private browsing session, closing that session will cause you to lose access to your account and you will not be able to recover your responses.`,
+        consentText: `Your survey responses (in which only the order of a preference of a set of audio samples is indicated) and chosen language are stored and associated with a randomly generated technical identifier (UUID). This identifier allows the application to remember your responses without requiring the creation of an account with an email address. These data are used exclusively for academic research purposes as part of a Bachelor’s Thesis. They are not used for advertising purposes nor shared with third parties. The user may delete their data at any time from within the application, as long as they do not delete the browser's local storage associated with this page or create a new account. If you create your account in an incognito/private browsing session, closing that session will cause you to lose access to your account and you will not be able to recover your responses.`,
         submit: "Save",
         acceptConsent: "Accept consent",
         consentNotAcceptedWarning: "You must accept the consent to create an account.",
@@ -207,8 +201,8 @@ export const translations: Record<Language, TranslationKeys> = {
         optionsPrompt: "Select an option:",
         createNewAccount: "Create new account",
         deleteAccount: "Delete account",
-        createNewAccountWarning: "Are you sure you want to create a new account? You will lose access to your current account and therefore you will not be able to delete all the information obtained in the surveys and your musical/instrument preferences.",
-        deleteWarning: "Deleting your account will erase all collected information and your musical/instrument preferences.This information is valuable for the research. Are you sure you want to continue?",
+        createNewAccountWarning: "Are you sure you want to create a new account? You will lose access to your current account and therefore you will not be able to delete all the information obtained in the surveys.",
+        deleteWarning: "Deleting your account will erase all the information obtained in the surveys. This information is valuable for the research. Are you sure you want to continue?",
         cancel: "Cancel"
     },
     va: {
@@ -216,9 +210,7 @@ export const translations: Record<Language, TranslationKeys> = {
         anotherTabOpen: "Només pot haver una pestanya oberta d'aquesta aplicació",
 
         title: "Crear compte",
-        attendanceLabel: "Freqüència anual d'assistència a concerts",
-        genresLabel: "Quins gèneres musicals/instruments prefereix escoltar?",
-        consentText: `Les dades introduïdes (preferències de gènere musical/instrument i respostes a les enquestes, en les quals únicament s'indica l'ordre de preferència d'una sèrie d'àudios) s'emmagatzemen associades a un identificador tècnic aleatori (UUID). Aquest identificador permet recordar les seues respostes i evitar duplicats sense necessitat de crear un compte amb correu electrònic. Aquestes dades s'utilitzen exclusivament amb finalitats d'investigació acadèmica en el marc d'un Treball de Fi de Grau (TFG), així com per a millorar l'experiència d'usuari mostrant primer en el menú principal les enquestes dels gèneres/instruments que l'usuari prefereix. No s'utilitzen amb finalitats publicitàries ni es cedeixen a tercers. L'usuari pot eliminar les seues dades en qualsevol moment des de l'aplicació mitjançant el botó d'opcions, sempre que no esborre l'emmagatzematge local del navegador associat a aquesta pàgina o cree un nou compte. Si crea el seu compte en una sessió en mode incògnit/privat, en tancar-la perdrà l'accés al seu compte i no podrà recuperar les seues respostes.`,
+        consentText: `Les seues respostes a les enquestes (en les quals únicament s'indica l'ordre de preferència d'una sèrie d'àudios) i idioma seleccionat s'emmagatzemen associades a un identificador tècnic aleatori (UUID). Aquest identificador permet recordar les seues respostes sense necessitat de crear un compte amb correu electrònic. Aquestes dades s'utilitzen exclusivament amb finalitats d'investigació acadèmica en el marc d'un Treball de Fi de Grau (TFG). No s'utilitzen amb finalitats publicitàries ni es cedeixen a tercers. L'usuari pot eliminar les seues dades en qualsevol moment des de l'aplicació mitjançant el botó d'opcions, sempre que no esborre l'emmagatzematge local del navegador associat a aquesta pàgina o cree un nou compte. Si crea el seu compte en una sessió en mode incògnit/privat, en tancar-la perdrà l'accés al seu compte i no podrà recuperar les seues respostes.`,
 
         submit: "Guardar",
         acceptConsent: "Acceptar consentiment",
@@ -230,7 +222,7 @@ export const translations: Record<Language, TranslationKeys> = {
         loading: "Carregant...",
 
         mainMenuTitle: "Menú principal",
-        mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge.",
+        mainMenuSuggestion: "Per a maximitzar l'obtenció d'informació rellevant per al TFG, li suggerim realitzar les enquestes no completades en el següent ordre (pot variar cada vegada que entre). Pot fer tantes enquestes com desitge. Cadascuna que completeu aporta més informació valuosa per a la investigació.",
         mainMenuAllSurveysCompleted: "Ha completat totes les enquestes. Moltes gràcies per la seua participació!",
 
         surveyAlreadyCompletedWarning: "Ja ha realitzat aquesta enquesta. Està segur que vol tornar a fer-la? Els resultats anteriors es mantindran llevat que finalitze completament el nou intent.",
@@ -274,8 +266,8 @@ export const translations: Record<Language, TranslationKeys> = {
         optionsPrompt: "Seleccione una opció:",
         createNewAccount: "Crear nou compte",
         deleteAccount: "Eliminar compte",
-        createNewAccountWarning: "¿Segur que vol crear un nou compte? Perdrà l'accés al seu compte actual i per tant a eliminar tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals.",
-        deleteWarning: "Eliminar el compte esborrarà tota la informació obtinguda en les enquestes i les seues preferències musicals/instrumentals. Aquesta informació és important per a la investigació. Està segur que vol continuar?",
+        createNewAccountWarning: "¿Segur que vol crear un nou compte? Perdrà l'accés al seu compte actual i per tant a eliminar tota la informació obtinguda en les enquestes.",
+        deleteWarning: "Eliminar el compte esborrarà tota la informació obtinguda en les enquestes. Aquesta informació és important per a la investigació. Està segur que vol continuar?",
         cancel: "Cancel·lar",
 
     },

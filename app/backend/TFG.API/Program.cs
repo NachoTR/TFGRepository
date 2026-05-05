@@ -40,7 +40,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 //Use Cases
 builder.Services.AddScoped<ICreateUserUseCase, CreateUserUseCase>();
-builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenresUseCase>();
 builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
 builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
@@ -52,7 +51,6 @@ builder.Services.AddScoped<IGetUserSurveyStatusesUseCase, GetUserSurveyStatusesU
 
 // Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
 builder.Services.AddScoped<IPredictionLogRepository, PredictionLogRepository>();
