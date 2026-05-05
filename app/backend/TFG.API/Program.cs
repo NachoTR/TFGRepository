@@ -110,16 +110,6 @@ var app = builder.Build();
 
 var env = app.Environment;
 
-if (!env.IsEnvironment("Testing"))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(
-        Path.Combine(env.ContentRootPath, "../../audios")),
-        RequestPath = "/api/v1/audios"
-    });
-}
-
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
@@ -132,6 +122,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("ConfiguredPolicy");
 
+if (!env.IsEnvironment("Testing"))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(
+        Path.Combine(env.ContentRootPath, "../../audios")),
+        RequestPath = "/api/v1/audios"
+    });
+}
+
 app.UseAuthorization();
 
 app.MapControllers();
@@ -141,7 +141,7 @@ if (!env.IsEnvironment("Testing"))
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-   
+
     if (db.Database.IsRelational())
     {
         db.Database.Migrate();
