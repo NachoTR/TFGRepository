@@ -34,7 +34,7 @@ export function useErrorHandler() {
 
             case "UNEXPECTED_ERROR":
             default:
-                navigate("/error");
+                navigate(ROUTES.ERROR);
                 break;
 
 

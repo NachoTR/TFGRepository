@@ -5,6 +5,9 @@ WORKDIR /app
 ARG VITE_API_BASE
 ENV VITE_API_BASE=$VITE_API_BASE
 
+ARG VITE_BASE_PATH
+ENV VITE_BASE_PATH=$VITE_BASE_PATH
+
 # Copy package.json and package-lock.json
 COPY app/frontend/web/package*.json ./
 RUN npm install

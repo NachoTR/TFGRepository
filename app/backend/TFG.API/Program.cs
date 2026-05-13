@@ -159,6 +159,15 @@ if (args.Contains("--command"))
     return;
 }
 
+app.UseRouting();
+
+var basePath = builder.Configuration["App:BasePath"];
+
+if (!string.IsNullOrEmpty(basePath))
+{
+    app.UsePathBase(basePath);
+}
+
 app.Run();
 
 public partial class Program { }
