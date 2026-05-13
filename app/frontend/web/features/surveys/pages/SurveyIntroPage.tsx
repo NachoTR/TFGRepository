@@ -26,7 +26,7 @@ export function SurveyIntroPage() {
         enabled: !!userId,
     });
 
-    const volumeTestAudio = new URL("../components/audio/volume-test.mp3", import.meta.url).href;
+    const volumeTestAudio = `${import.meta.env.BASE_URL}audio/volume-test.mp3`;
 
     const audioRef = useRef(null);
 
