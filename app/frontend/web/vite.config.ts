@@ -17,7 +17,7 @@ export default defineConfig({
         })
     ],
 
-    base: process.env.NODE_ENV === "production" ? "/encuesta/" : "/",
+    base: "/encuesta/",
 
     build: {
         target: "es2019"
