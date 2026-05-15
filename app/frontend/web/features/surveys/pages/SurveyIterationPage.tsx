@@ -103,6 +103,8 @@ export default function SurveyIterationPage() {
     const [pendingAudioReady, setPendingAudioReady] = useState(false);
     const pendingAudioReadyRef = useRef(false);
 
+    const pausedRef = useRef(false);
+
     // Detect Firefox
     const isFirefox = typeof InstallTrigger !== 'undefined';
 
@@ -269,6 +271,8 @@ export default function SurveyIterationPage() {
                     // Start new buffers at the saved position
                     startBuffers(leftBuffer, rightBuffer, currentPos);
 
+                    pausedRef.current = false;
+
                     // Set gains (left preselected)
                     const ctx = audioCtxRef.current;
                     if (ctx) {
@@ -366,16 +370,31 @@ export default function SurveyIterationPage() {
             rightGainRef.current!.gain.setValueAtTime(selected === "right" ? 1.0 : 0.0, ctx.currentTime);
 
             const startTime = ctx.currentTime + 0.01;
-            leftSource.start(startTime, 0);
-            rightSource.start(startTime, 0);
+
+            // Resume from paused position OR start from beginning
+            const offset = pausedRef.current
+                ? sharedTimeRef.current
+                : 0;
+
+            // Prevent invalid offsets near buffer end
+            const safeOffset = Math.max(
+                0,
+                Math.min(offset, leftBuffer.duration - 0.1)
+            );
+
+            leftSource.start(startTime, safeOffset);
+            rightSource.start(startTime, safeOffset);
 
             leftSourceRef.current = leftSource;
             rightSourceRef.current = rightSource;
 
             (leftSource as any)._startTime = startTime;
-            (leftSource as any)._startOffset = 0;
+            (leftSource as any)._startOffset = safeOffset;
             (rightSource as any)._startTime = startTime;
-            (rightSource as any)._startOffset = 0;
+            (rightSource as any)._startOffset = safeOffset;
+
+            // Playback has resumed
+            pausedRef.current = false;
         }
     }, [initialLoadComplete, selected, left, right]);
 
@@ -552,13 +571,48 @@ export default function SurveyIterationPage() {
         await cancelMutation.mutateAsync();
     };
 
+    const stopSource = (source: AudioBufferSourceNode | null) => {
+        if (!source) return;
+
+        try {
+            source.stop();
+        } catch {
+            // ignore
+        }
+
+        try {
+            source.disconnect();
+        } catch {
+            // ignore
+        }
+    };
+
     const handleStopAndMute = () => {
         const ctx = audioCtxRef.current;
-        if (ctx && leftGainRef.current && rightGainRef.current) {
-            const now = ctx.currentTime;
+        if (!ctx) return;
+
+        // Save current synchronized playback position
+        sharedTimeRef.current = getCurrentPosition();
+
+        // Mark playback as paused
+        pausedRef.current = true;
+
+        // Mute immediately
+        const now = ctx.currentTime;
+
+        if (leftGainRef.current && rightGainRef.current) {
             leftGainRef.current.gain.setValueAtTime(0, now);
             rightGainRef.current.gain.setValueAtTime(0, now);
         }
+
+        // Stop BOTH synchronized sources
+        stopSource(leftSourceRef.current);
+        stopSource(rightSourceRef.current);
+
+        // Clear refs so playback can later be recreated
+        leftSourceRef.current = null;
+        rightSourceRef.current = null;
+
         setSelected(null);
     };
 
