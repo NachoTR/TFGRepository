@@ -228,6 +228,19 @@ namespace TFG.Application.UseCases.Surveys
                 s => s.Id,
                 s => ComputeValidationBonus(userId, s.Id, logsBySurvey[s.Id]));
 
+            // DEBUG LOGS
+            foreach (var s in allSurveys)
+            {
+                Console.WriteLine(
+                    $"Survey {s.Id} | " +
+                    $"dis={disagreement[s.Id]} | " +
+                    $"cov={coverageDeficit[s.Id]} | " +
+                    $"info={infoGain[s.Id]} | " +
+                    $"val={validation[s.Id]}"
+                );
+            }
+
+
             // ── Combine ────────────────────────────────────────────────────
             return allSurveys.ToDictionary(
                 s => s.Id,
