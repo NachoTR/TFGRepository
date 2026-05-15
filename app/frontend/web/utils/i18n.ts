@@ -101,7 +101,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
 
         //Survey intro text
-        surveyInstructions: `A continuación, se le mostrará un máximo de 5 pares de comparaciones (mínimo 4) donde en cada una deberá elegir cuál de las dos versiones de un mismo audio, reproducido en diferentes entornos acústicos, prefiere. Todas las grabaciones se repiten al menos una vez para poder obtener el orden de preferencia. Para resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo y si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
+        surveyInstructions: `A continuación, se le mostrará un máximo de 5 pares de comparaciones (mínimo 4) donde en cada una deberá elegir cuál de las dos versiones de una misma canción, sonando en diferentes salas/entornos acústicos, prefiere. Todas las versiones se repiten al menos una vez para poder obtener el orden de preferencia. Para resultados más fiables, intenta realizar la encuesta en un entorno tranquilo y sin ruido de fondo. Ajusta el volumen a un nivel cómodo y si es posible, utiliza auriculares o altavoces externos de buena calidad para escuchar las pistas de audio.`,
         listeningMethodLabel: "Método de escucha",
         headphones: "Auriculares",
         speakers: "Altavoces",
@@ -111,7 +111,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         //Survey iteration text
         surveyComparisonTitle: "Seleccione qué versión prefiere",
-        selectionInstruction: "Seleccione uno de los círculos para escuchar una de las versiones de la canción. Una vez tenga claro cuál prefiere, pulse el botón de comparación siguiente (o seleccione comparación anterior si se equivocó)",
+        selectionInstruction: "Al seleccionar uno de los círculos, escuchará una versión de la canción sonando en una sala/entorno acústico determinado, y al seleccionar el otro escuchará una versión diferente de esa misma canción. Después de escuchar ambas versiones, decida cuál prefiere y pulse el botón de siguiente comparación (o seleccione comparación anterior si se equivocó).",
         preferThis: "Prefiero este",
         iteration: "Iteración",
         cancelSurveyConfirm: "¿Está seguro de que deseas cancelar la encuesta? Se perderá todo el progreso.",
@@ -171,7 +171,7 @@ export const translations: Record<Language, TranslationKeys> = {
         updateButton: "Update data",
 
         // Survey intro text
-        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same audio, played in different acoustic environments, you prefer. All recordings are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level and if it is possible, use good quality headphones or external speakers to listen to the tracks.`,
+        surveyInstructions: `Next, you will be shown a maximum of 5 comparisons (a minimum of 4), and for each one, you must choose which of the two versions of the same song, played in different rooms/acoustic environments, you prefer. All versions are shown at least twice to obtain the preference order. For more reliable results, try to complete the survey in a quiet environment without background noise. Adjust the volume to a comfortable level and if it is possible, use good quality headphones or external speakers to listen to the tracks.`,
         listeningMethodLabel: "Listening method",
         headphones: "Headphones",
         speakers: "Speakers",
@@ -181,7 +181,7 @@ export const translations: Record<Language, TranslationKeys> = {
 
         //Survey iteration text
         surveyComparisonTitle: "Select which version you prefer",
-        selectionInstruction: "Select one of the circles to listen to one of the versions of the song. Once you know which one you prefer, press the next comparison button (or select previous comparison if you made a mistake)",
+        selectionInstruction: "By selecting one of the circles, you will listen to one version of the song played in a specific room/acoustic environment, and by selecting the other, you will listen to a different version of the same song. After listening to both versions, decide which one you prefer and press the next comparison button (or select previous comparison if you made a mistake).",
         preferThis: "I prefer this one",
         iteration: "Iteration",
         cancelSurveyConfirm: "Are you sure you want to cancel the survey? All progress will be lost.",
@@ -237,7 +237,7 @@ export const translations: Record<Language, TranslationKeys> = {
         deleteButton: "Eliminar compte",
         updateButton: "Actualitzar dades",
 
-        surveyInstructions: `A continuació, se li mostraran un màxim de 5 parelles de comparacions (mínim 4) en què en cada una haurà d'escollir quina de les dues versions d'un mateix àudio, reproduït en diferents entorns acústics, prefereix. Totes les gravacions es repeteixen almenys una vegada per a poder obtindre l'ordre de preferència. Per a resultats més fiables, intente realitzar l'enquesta en un entorn tranquil i sense soroll de fons. Ajuste el volum a un nivell còmode i, si és possible, utilitze auriculars o altaveus externs de bona qualitat per a escoltar les pistes d'àudio.`,
+        surveyInstructions: `A continuació, se li mostraran un màxim de 5 parelles de comparacions (mínim 4) en què en cada una haurà d'escollir quina de les dues versions d'una cançó, sonant en diferents sales/entorns acústics, prefereix. Totes les versions es repeteixen almenys una vegada per a poder obtindre l'ordre de preferència. Per a resultats més fiables, intente realitzar l'enquesta en un entorn tranquil i sense soroll de fons. Ajuste el volum a un nivell còmode i, si és possible, utilitze auriculars o altaveus externs de bona qualitat per a escoltar les pistes d'àudio.`,
 
         listeningMethodLabel: "Mètode d'escolta",
         headphones: "Auriculars",
@@ -247,7 +247,7 @@ export const translations: Record<Language, TranslationKeys> = {
         volumeTestInfo: "(Aquest àudio és només una referència per a ajustar el volum. No està relacionat amb l'enquesta.)",
 
         surveyComparisonTitle: "Seleccione quina versió prefereix",
-        selectionInstruction: "Seleccione un dels cercles per a escoltar una de les versions de la cançó. Una vegada tinga clar quina prefereix, polse el botó de comparació següent (o seleccione comparació anterior si s'ha equivocat)",
+        selectionInstruction: "En seleccionar un dels cercles, escoltarà una versió de la cançó sonant en una sala/entorn acústic determinat, i en seleccionar l'altre escoltarà una versió diferent d'aquesta mateixa cançó. Després d'escoltar ambdues versions, decidisca quina prefereix i polse el botó de comparació següent (o seleccione comparació anterior si s'ha equivocat).",
         preferThis: "Preferisc aquesta",
         iteration: "Iteració",
 
