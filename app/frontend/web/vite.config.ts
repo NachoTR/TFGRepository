@@ -17,7 +17,7 @@ export default defineConfig({
         })
     ],
 
-    base: '/',
+    base: "/encuesta/",
 
     build: {
         target: "es2019"

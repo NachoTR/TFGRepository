@@ -36,6 +36,7 @@ services:
       dockerfile: deploy/app/frontend/Dockerfile
       args:
         - VITE_API_BASE=/api/v1
+        - VITE_BASE_PATH=/encuesta/
     container_name: frontend_web
     depends_on:
       - backend
