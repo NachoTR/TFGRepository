@@ -30,18 +30,17 @@ namespace TFG.BackendTests.Integration.API.Controllers
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
+            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.Name == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock", "Rock", "Rock");
+                rockGenre = new MusicalGenre(0, "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }
 
             var request = new CreateUserRequest
             {
-                PreferredLanguage = "es",
-                MusicalGenreIds = rockGenre.Id != 0 ? new List<int> { rockGenre.Id } : new List<int>()
+                PreferredLanguage = "es"
             };
 
             var response = await _client.PostAsJsonAsync("/api/v1/users", request);
@@ -146,17 +145,16 @@ namespace TFG.BackendTests.Integration.API.Controllers
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
+            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.Name == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock", "Rock", "Rock");
+                rockGenre = new MusicalGenre(0, "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }
 
             var userId = Guid.NewGuid();
             var user = new User(userId, PreferredLanguage.Es);
-            user.AddGenre(rockGenre);
 
             db.Users.Add(user);
             await db.SaveChangesAsync();

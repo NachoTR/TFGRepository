@@ -140,16 +140,15 @@ namespace TFG.BackendTests.Integration.API.Controllers
 
             var userId = Guid.NewGuid();
 
-            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "Rock");
+            var rockGenre = await db.MusicalGenres.FirstOrDefaultAsync(g => g.Name == "Rock");
             if (rockGenre == null)
             {
-                rockGenre = new MusicalGenre(0, "Rock", "Rock", "Rock");
+                rockGenre = new MusicalGenre(0, "Rock");
                 db.MusicalGenres.Add(rockGenre);
                 await db.SaveChangesAsync();
             }
 
             var user = new User(userId, PreferredLanguage.Es);
-            user.AddGenre(rockGenre);
             db.Users.Add(user);
             await db.SaveChangesAsync();
 

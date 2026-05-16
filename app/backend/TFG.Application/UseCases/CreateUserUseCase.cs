@@ -16,14 +16,10 @@ namespace TFG.Application.UseCases
     public class CreateUserUseCase : ICreateUserUseCase
     {
         private readonly IUserRepository _userRepository;
-        private readonly IMusicalGenreRepository _musicalGenreRepository;
 
-        public CreateUserUseCase(
-            IUserRepository userRepository,
-            IMusicalGenreRepository musicalGenreRepository)
+        public CreateUserUseCase(IUserRepository userRepository)
         {
             _userRepository = userRepository;
-            _musicalGenreRepository = musicalGenreRepository;
         }
 
         public async Task<CreateUserResponse> ExecuteAsync(CreateUserRequest request) 
@@ -31,16 +27,6 @@ namespace TFG.Application.UseCases
             var userId = Guid.NewGuid();
 
             var user = UserDTOMapper.FromCreateRequestToDomain(userId, request);
-
-            // Resolve genres from DB
-            var genres = await _musicalGenreRepository.GetByIdsAsync(request.MusicalGenreIds);
-         
-            if (genres.Count() != request.MusicalGenreIds.Count())
-            {
-                throw MusicalGenreHttpExceptionMessages.InvalidGenres();
-            }
-
-           user.AddMultipleGenres(genres);
           
            await _userRepository.AddAsync(user);
 

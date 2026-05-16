@@ -40,7 +40,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 //Use Cases
 builder.Services.AddScoped<ICreateUserUseCase, CreateUserUseCase>();
-builder.Services.AddScoped<IObtainAllMusicalGenresUseCase, ObtainAllMusicalGenresUseCase>();
 builder.Services.AddScoped<IFindUserByIdUseCase, FindUserByIdUseCase>();
 builder.Services.AddScoped<IUpdateUserUseCase, UpdateUserUseCase>();
 builder.Services.AddScoped<IDeleteUserUseCase, DeleteUserUseCase>();
@@ -52,7 +51,6 @@ builder.Services.AddScoped<IGetUserSurveyStatusesUseCase, GetUserSurveyStatusesU
 
 // Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IMusicalGenreRepository, MusicalGenreRepository>();
 builder.Services.AddScoped<ISurveyRepository, SurveyRepository>();
 builder.Services.AddScoped<IUserSurveyRepository, UserSurveyRepository>();
 builder.Services.AddScoped<IPredictionLogRepository, PredictionLogRepository>();
@@ -112,16 +110,6 @@ var app = builder.Build();
 
 var env = app.Environment;
 
-if (!env.IsEnvironment("Testing"))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(
-        Path.Combine(env.ContentRootPath, "../../audios")),
-        RequestPath = "/api/v1/audios"
-    });
-}
-
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
@@ -134,6 +122,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("ConfiguredPolicy");
 
+if (!env.IsEnvironment("Testing"))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(
+        Path.Combine(env.ContentRootPath, "../../audios")),
+        RequestPath = "/api/v1/audios"
+    });
+}
+
 app.UseAuthorization();
 
 app.MapControllers();
@@ -143,7 +141,7 @@ if (!env.IsEnvironment("Testing"))
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-   
+
     if (db.Database.IsRelational())
     {
         db.Database.Migrate();
@@ -159,6 +157,15 @@ if (args.Contains("--command"))
 {
     await ConsoleCommandRunner.RunAsync(args, app);
     return;
+}
+
+app.UseRouting();
+
+var basePath = builder.Configuration["App:BasePath"];
+
+if (!string.IsNullOrEmpty(basePath))
+{
+    app.UsePathBase(basePath);
 }
 
 app.Run();

@@ -73,11 +73,11 @@ namespace TFG.BackendTests.Integration.Infrastructure
 
             // Get or create Flamenco genre
             var flamenco = await _db.MusicalGenres
-                .FirstOrDefaultAsync(g => g.NameEs == "Flamenco");
+                .FirstOrDefaultAsync(g => g.Name == "Flamenco");
 
             if (flamenco == null)
             {
-                flamenco = new MusicalGenre(0, "Flamenco", "Flamenco", "Flamenco");
+                flamenco = new MusicalGenre(0, "Flamenco");
                 await _db.MusicalGenres.AddAsync(flamenco);
             }
 
@@ -119,11 +119,11 @@ namespace TFG.BackendTests.Integration.Infrastructure
             if (!await _db.MusicalGenres.AnyAsync())
             {
                 await _db.MusicalGenres.AddRangeAsync(
-                    new MusicalGenre(1, "Rock", "Rock", "Rock"),
-                    new MusicalGenre(2, "Pop", "Pop", "Pop"),
-                    new MusicalGenre(3, "Jazz","Jazz", "Jazz"),
-                    new MusicalGenre(4,"Classical" ,"Classical", "Classical"),
-                    new MusicalGenre(5,"Electronic" ,"Electronic", "Electronic")
+                    new MusicalGenre(1, "Rock"),
+                    new MusicalGenre(2, "Pop"),
+                    new MusicalGenre(3, "Jazz"),
+                    new MusicalGenre(4, "Classical"),
+                    new MusicalGenre(5, "Electronic")
                 );
                 await _db.SaveChangesAsync();
             }
@@ -133,11 +133,11 @@ namespace TFG.BackendTests.Integration.Infrastructure
 public async Task VerifyDbContextConfiguration()
 {
     // Verificar que podemos guardar y recuperar datos
-    var genre = new MusicalGenre(100, "TestGenre", "TestGenre", "TestGenre");
+    var genre = new MusicalGenre(100, "TestGenre");
     await _db.MusicalGenres.AddAsync(genre);
     await _db.SaveChangesAsync();
     
-    var retrieved = await _db.MusicalGenres.FirstOrDefaultAsync(g => g.NameEs == "TestGenre");
+    var retrieved = await _db.MusicalGenres.FirstOrDefaultAsync(g => g.Name == "TestGenre");
     Assert.NotNull(retrieved);
 }
 
@@ -154,21 +154,6 @@ public async Task VerifyDbContextConfiguration()
             await repo.AddAsync(us);
 
             return (user, us);
-        }
-
-        // Helper to add genres to a user.
-        protected async Task AddGenresToUser(User user, params string[] genreNames)
-        {
-            var genres = await _db.MusicalGenres
-                .Where(g => genreNames.Contains(g.NameEs))
-                .ToListAsync();
-
-            foreach (var genre in genres)
-            {
-                user.AddGenre(genre);
-            }
-
-            await _db.SaveChangesAsync();
         }
     }
 }

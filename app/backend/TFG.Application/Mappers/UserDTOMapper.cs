@@ -28,18 +28,11 @@ namespace TFG.Application.Mappers
               ? MapPreferredLanguage(request.PreferredLanguage)
               : existingUser.PreferredLanguage;
 
-
             var updatedUser = new User(
                existingUser.Id,
                preferredLanguage
             );
-
-            // Preserve existing musical genres
-            if (existingUser.MusicalGenres != null && existingUser.MusicalGenres.Any())
-            {
-                updatedUser.AddMultipleGenres(existingUser.MusicalGenres);
-            }
-
+      
             return updatedUser;
         }
 
@@ -58,19 +51,10 @@ namespace TFG.Application.Mappers
                 _ => "es"
             };
 
-            var musicalGenres = user.MusicalGenres.Select(g => new MusicalGenreDTO
-            {
-                MusicalGenreId = g.Id,
-                NameEs = g.NameEs,
-                NameEn = g.NameEn,
-                NameVa = g.NameVa
-            }).ToList();
-
             return new FindUserByIdResponse
             {
                 Id = user.Id,
-                PreferredLanguage = preferredLanguage,
-                MusicalGenres = musicalGenres
+                PreferredLanguage = preferredLanguage
             };
         }
 

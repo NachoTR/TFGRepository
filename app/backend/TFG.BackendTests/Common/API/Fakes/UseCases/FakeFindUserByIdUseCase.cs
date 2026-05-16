@@ -20,8 +20,7 @@ namespace TFG.BackendTests.Common.API.Fakes.UseCases
             return Task.FromResult(new FindUserByIdResponse
             {
                 Id = id,
-                PreferredLanguage = "en",
-                MusicalGenres = new List<MusicalGenreDTO> { new MusicalGenreDTO {MusicalGenreId = 1,NameEn = "rock" , NameEs = "rock"} }
+                PreferredLanguage = "en"
             });
         }
     }

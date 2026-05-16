@@ -199,34 +199,7 @@ namespace TFG.BackendTests.Unit.Application.UseCases.Surveys
             Assert.True(lastNonCompleted < firstCompleted,
                 "All non-completed surveys must appear before any completed survey.");
         }
-
-        // ── Ordering: preferred genres first ──────────────────────────────────
-
-        [Fact]
-        public async Task ExecuteAsync_PreferredGenreSurvey_AppearsBeforeOthers()
-        {
-            var userId = Guid.NewGuid();
-            var user = UseCaseTestHelpers.MakeUserWithGenres(userId, (1, "Rock"));
-
-            // Survey 1 is preferred (genre 1), Survey 2 is not (genre 4)
-            var s1 = UseCaseTestHelpers.SurveyWithAudios(1, "Rock Survey", genreId: 1);
-            var s2 = UseCaseTestHelpers.SurveyWithAudios(2, "Flamenco Survey", genreId: 4);
-
-            // Set MusicalGenreId so IsPreferred check in the use case matches
-            typeof(Survey).GetProperty("MusicalGenreId",
-                BindingFlags.Public | BindingFlags.Instance)
-                ?.SetValue(s1, 1);
-
-            var uc = Build(userId, user, new[] { s1, s2 });
-            var result = await uc.ExecuteAsync(userId);
-
-            var pos1 = result.UserSurveyStatuses.FindIndex(s => s.SurveyId == 1);
-            var pos2 = result.UserSurveyStatuses.FindIndex(s => s.SurveyId == 2);
-
-            Assert.True(pos1 < pos2,
-                $"Preferred-genre survey should rank before non-preferred (got {pos1} vs {pos2}).");
-        }
-
+   
         // ── Scoring: model disagreement ───────────────────────────────────────
 
         [Fact]
