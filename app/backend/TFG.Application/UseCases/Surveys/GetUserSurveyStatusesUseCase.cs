@@ -187,6 +187,18 @@ namespace TFG.Application.UseCases.Surveys
                 logsBySurvey[s.Id] = BuildSummaries(logs);
             }
 
+            // Gather all latest prediction logs per survey
+            // (one per user per survey per algorithm)
+            // excludeFistSurveyPerUser = false → include all logs for information gain 
+            var logsBySurveyForCoverageDeficit = new Dictionary<int, List<SurveyLogSummary>>();
+            foreach (var s in allSurveys)
+            {
+                var logs = (await _predictionLogRepository
+                    .GetLatestPerUserForSurveyAsync(s.Id, excludeFirstSurveyPerUser: false))
+                    .ToList();
+                logsBySurveyForCoverageDeficit[s.Id] = BuildSummaries(logs);
+            }
+
             // ── Component 1: Model disagreement for this user ──────────────
             // Variance of predicted rank (position 1-4) across algorithms,
             // averaged over the 4 audios.  High variance = uncertain.
@@ -201,7 +213,7 @@ namespace TFG.Application.UseCases.Surveys
             // 1 / (distinct users who completed this survey + 1)
             var rawCoverage = allSurveys.ToDictionary(
                 s => s.Id,
-                s => logsBySurvey[s.Id].Select(l => l.UserId).Distinct().Count());
+                s => logsBySurveyForCoverageDeficit[s.Id].Select(l => l.UserId).Distinct().Count());
 
             int maxCount = rawCoverage.Values.DefaultIfEmpty(0).Max();
             var coverageDeficit = allSurveys.ToDictionary(
