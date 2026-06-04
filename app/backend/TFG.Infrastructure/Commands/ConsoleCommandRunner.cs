@@ -250,27 +250,56 @@ namespace TFG.Infrastructure.Commands
         }
 
         // ── Print ─────────────────────────
-
         private static void PrintSnapshot(dynamic s)
         {
             Console.WriteLine($"\n═══ MODEL SNAPSHOT ─ {s.Algorithm} ───");
-            Console.WriteLine($"Users: {s.NumUsers} | Ratings: {s.NumRatings}");
-            Console.WriteLine($"MAE: {s.GlobalMae:F4} | Spearman: {s.SpearmanAvg:F4}");
-            Console.WriteLine($"Top1: {s.Top1Accuracy:P1}");
+            Console.WriteLine($"Generated at    : {s.GeneratedAt:dd/MM/yy HH:mm} UTC");
+            Console.WriteLine($"Users           : {s.NumUsers}");
+            Console.WriteLine($"Ratings         : {s.NumRatings}");
+            Console.WriteLine($"Global MAE      : {s.GlobalMae:F4}  (variance = {s.GlobalMaeVariance:F4})");
+            Console.WriteLine($"Spearman avg    : {s.SpearmanAvg:F4}");
+            Console.WriteLine($"Kendall τ avg   : {s.KendallAvg:F4}");
+            Console.WriteLine($"Top-1 accuracy  : {s.Top1Accuracy:P1}");
 
-            foreach (var ps in s.PerSurvey)
+            if (s.AvgDeltaMae != null)
+                Console.WriteLine($"Avg Delta MAE   : {s.AvgDeltaMae:F4} (negative = improvement)");
+            Console.WriteLine();
+
+            if (s.PerSurvey.Count > 0)
             {
-                Console.WriteLine(
-                    $"{ps.SurveyTitle} → MAE={ps.Mae:F3} | Top1={ps.Top1Accuracy:P0}");
+                Console.WriteLine("Per survey breakdown:");
+                Console.WriteLine($"{"Survey",-25} {"Responses",8} {"MAE",10} {"MAE variance",12} {"Spearman avg",12} {"Kendall τ avg",12} {"Top-1 accuracy",14} {"Avg Delta MAE",12} {"Last update",17}");
+                Console.WriteLine(new string('─', 132));
+                foreach (var ps in s.PerSurvey)
+                {
+                    string improvement = ps.AvgImprovement != null ? ps.AvgImprovement.ToString("F4") : "—";
+                    string surveyTitle = ps.SurveyTitle;
+                    if (surveyTitle.Length > 25)
+                        surveyTitle = surveyTitle.Substring(0, 22) + "...";
+
+                    Console.WriteLine(
+                        $"{surveyTitle,-25} {ps.Responses,8} {ps.Mae,10:F3} {ps.MaeVariance,12:F3} " +
+                        $"{ps.Spearman,12:F3} {ps.KendallTau,12:F3} {ps.Top1Accuracy,14:P0} {improvement,12} " +
+                        $"{ps.LastUpdated:dd/MM/yy HH:mm}");
+                }
+                Console.WriteLine();
             }
         }
 
         private static void PrintSurveyStats(dynamic s)
         {
-            Console.WriteLine($"\n═══ SURVEY {s.SurveyTitle} ─ {s.Algorithm} ───");
-            Console.WriteLine($"Users: {s.TimesAnswered}");
-            Console.WriteLine($"MAE: {s.AvgMae:F4} | Var: {s.VarianceMae:F4}");
-            Console.WriteLine($"Top1: {s.Top1Accuracy:P1}");
+            Console.WriteLine($"\n═══ SURVEY STATS ─ {s.SurveyTitle} (id={s.SurveyId}) ─ {s.Algorithm} ───");
+            Console.WriteLine($"Generated at    : {s.GeneratedAt:dd/MM/yy HH:mm} UTC");
+            Console.WriteLine($"Last log        : {s.LastUpdated:dd/MM/yy HH:mm} UTC");
+            Console.WriteLine($"Users           : {s.TimesAnswered}");
+            Console.WriteLine($"MAE             : {s.AvgMae:F4}  (variance = {s.VarianceMae:F4})");
+            Console.WriteLine($"Spearman avg    : {s.AvgSpearman:F4}");
+            Console.WriteLine($"Kendall τ avg   : {s.AvgKendallTau:F4}");
+            Console.WriteLine($"Top-1 accuracy  : {s.Top1Accuracy:P1}");
+
+            if (s.AvgImprovement != null)
+                Console.WriteLine($"Avg Delta MAE   : {s.AvgImprovement:F4} (negative = improvement)");
+            Console.WriteLine();
         }
 
         private static void PrintSvdMatrix(SvdMatrix r)

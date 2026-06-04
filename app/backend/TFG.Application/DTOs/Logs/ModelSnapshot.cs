@@ -26,6 +26,9 @@ namespace TFG.Application.DTOs.Logs
         // Mean Absolute Error across all logs.
         public double GlobalMae { get; init; }
 
+        // Variance of MAE across all logs.
+        public double GlobalMaeVariance { get; init; }
+
         // Average Spearman correlation.
         public double SpearmanAvg { get; init; }
 
@@ -47,10 +50,13 @@ namespace TFG.Application.DTOs.Logs
     public record SurveySnapshot(
         int SurveyId,
         string SurveyTitle,
-        int Responses,
-        double Mae,
+        int Responses,               // number of users who answered this survey
+        double Mae,                  // average MAE
+        double MaeVariance,          // variance of MAE for this survey
         double Spearman,
         double KendallTau,
-        double Top1Accuracy
+        double Top1Accuracy,
+        double? AvgImprovement,      // average DeltaMae (negative = improvement)
+        DateTime LastUpdated         // most recent PredictionLog timestamp for this survey
     );
 }
