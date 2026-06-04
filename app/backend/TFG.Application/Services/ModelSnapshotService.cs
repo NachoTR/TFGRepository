@@ -53,6 +53,8 @@ namespace TFG.Application.Services
                     GeneratedAt = DateTime.UtcNow,
                 };
 
+            double globalMae = logs.Average(l => l.Mae);
+
             var surveys = (await _surveyRepo.GetAllAsync())
                 .ToDictionary(s => s.Id);
 
@@ -62,7 +64,8 @@ namespace TFG.Application.Services
                 GeneratedAt = DateTime.UtcNow,
                 NumUsers = userIds.Count,
                 NumRatings = logs.Count,
-                GlobalMae = logs.Average(l => l.Mae),
+                GlobalMae = globalMae,
+                GlobalMaeVariance = logs.Average(l => Math.Pow(l.Mae - globalMae, 2)),
                 SpearmanAvg = logs.Average(l => l.Spearman),
                 KendallAvg = logs.Average(l => l.KendallTau),
                 Top1Accuracy = logs.Average(l => l.Top1Correct ? 1.0 : 0.0),
@@ -71,17 +74,30 @@ namespace TFG.Application.Services
                     : null,
 
                 PerSurvey = logs
-                    .GroupBy(l => l.SurveyId)
-                    .OrderBy(g => g.Key)
-                    .Select(g => new SurveySnapshot(
-                        g.Key,
-                        surveys.TryGetValue(g.Key, out var s) ? s.TitleEs : "?",
-                        g.Count(),
-                        g.Average(l => l.Mae),
-                        g.Average(l => l.Spearman),
-                        g.Average(l => l.KendallTau),
-                        g.Average(l => l.Top1Correct ? 1.0 : 0.0)
-                    ))
+                     .GroupBy(l => l.SurveyId)
+                     .OrderBy(g => g.Key)
+                     .Select(g =>
+                     {
+                         double surveyMae = g.Average(l => l.Mae);
+                         double surveyMaeVariance = g.Average(l => Math.Pow(l.Mae - surveyMae, 2));
+                         double? avgImprovement = g.Any(l => l.DeltaMae.HasValue)
+                             ? g.Where(l => l.DeltaMae.HasValue).Average(l => l.DeltaMae!.Value)
+                             : null;
+                         DateTime lastUpdated = g.Max(l => l.Timestamp);
+
+                         return new SurveySnapshot(
+                             g.Key,
+                             surveys.TryGetValue(g.Key, out var s) ? s.TitleEs : "?",
+                             g.Count(),
+                             surveyMae,
+                             surveyMaeVariance,
+                             g.Average(l => l.Spearman),
+                             g.Average(l => l.KendallTau),
+                             g.Average(l => l.Top1Correct ? 1.0 : 0.0),
+                             avgImprovement,
+                             lastUpdated
+                         );
+                     })
                     .ToList()
             };
         }
